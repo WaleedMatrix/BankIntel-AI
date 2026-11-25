@@ -31,7 +31,7 @@ The monorepo uses a Python `src/` layout and a modular monolith for the backend.
 
 ## Development status
 
-Phase 1, Task 001 establishes the repository layout, engineering standards, and first architecture decision. Application setup, dependency configuration, and runnable features are scheduled for later tasks.
+Phase 1, Task 002 adds an installable Python package, validated settings, and a FastAPI service with a liveness endpoint. See [ADR 0002](docs/adr/0002-python-packaging-and-api-foundation.md) for the packaging and API decisions.
 
 ## Prerequisites
 
@@ -39,12 +39,43 @@ Phase 1, Task 001 establishes the repository layout, engineering standards, and 
 - Windows 11 with PowerShell for the reference development environment.
 - VS Code is the reference editor. Use a project-local `.venv` for Python commands.
 
-Check the existing workspace tools from PowerShell.
+## Local setup
+
+From the repository root in PowerShell, create `.venv` if needed, then activate it.
 
 ```powershell
-git --version
-.\.venv\Scripts\python.exe --version
+if (-not (Test-Path .\.venv\Scripts\python.exe)) { py -3.11 -m venv .venv }
+.\.venv\Scripts\Activate.ps1
+python --version
+python -m pip install pip==26.0.1
+python -m pip install --constraint constraints-windows-py311.txt --build-constraint constraints-windows-py311.txt -e '.[dev]'
+python -m pip check
 ```
+
+The constraints file pins the runtime, development, and isolated Hatchling build dependencies resolved on Windows x64 with CPython 3.11. Use a clean virtual environment to reproduce that dependency set. If script activation is unavailable, use `.\.venv\Scripts\python.exe` in place of `python`.
+
+## Configuration and local server
+
+Defaults work for local development. To customize them, copy `.env.example` to the Git-ignored `.env` in the repository root. Operating-system variables with the `BANKINTEL_` prefix take precedence over the file. Use `development`, `test`, `staging`, or `production` for `BANKINTEL_ENVIRONMENT` and `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` for `BANKINTEL_LOG_LEVEL`. Production rejects debug mode. Restart the service after changing startup settings.
+
+```powershell
+python -m uvicorn bankintel.main:app --reload
+```
+
+- Liveness is available at `http://127.0.0.1:8000/health/live`. It returns HTTP 200 and the service name and installed package version.
+- Swagger UI is at `http://127.0.0.1:8000/docs`, ReDoc at `/redoc`, and the OpenAPI schema at `/openapi.json`. These routes are enabled in development and test.
+
+## Engineering checks
+
+```powershell
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy src
+python -m pytest -v
+python -m pytest --cov=bankintel --cov-report=term-missing
+```
+
+Run `python -m ruff format .` to apply formatting.
 
 ## Portfolio demonstration
 
