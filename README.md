@@ -1,8 +1,10 @@
 # BankIntel AI
 
+[![CI](https://github.com/WaleedMatrix/BankIntel-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/WaleedMatrix/BankIntel-AI/actions/workflows/ci.yml)
+
 BankIntel AI is a portfolio project for a production-oriented banking intelligence platform. The goal is to help banking teams find evidence in documents, assess policy and financial risks, and route consequential actions to authorized reviewers.
 
-## Banking use cases
+## Planned banking use cases
 
 - **Document review** — Extract and summarize information from policies, financial statements, and credit memos with references to the source.
 - **Compliance analysis** — Compare internal policies and controls against public regulatory guidance and flag potential gaps for analyst review.
@@ -21,7 +23,7 @@ BankIntel AI is a portfolio project for a production-oriented banking intelligen
 
 The monorepo uses a Python `src/` layout and a modular monolith for the backend. See [ADR 0001](docs/adr/0001-modular-monolith.md) for the rationale and trade-offs.
 
-| Area | Planned stack |
+| Area | Stack |
 | --- | --- |
 | Backend | Python 3.11, FastAPI, Pydantic v2 |
 | Persistence and retrieval | PostgreSQL with pgvector, SQLAlchemy 2, Alembic |
@@ -31,7 +33,12 @@ The monorepo uses a Python `src/` layout and a modular monolith for the backend.
 
 ## Development status
 
-Phase 1, Task 004 adds reproducible Windows and Linux builds, a non-root application image, dependency auditing, and GitHub Actions CI. [ADR 0004](docs/adr/0004-continuous-integration-and-containerization.md)
+Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The implemented scope covers the FastAPI factory and health API, validated settings, async PostgreSQL persistence, the pgvector migration, cross-platform tooling, and a non-root Linux image with GitHub Actions validation. The banking workflows above are planned.
+
+- [System overview](docs/architecture/01-system-overview.md) and [target architecture](docs/architecture/02-target-architecture.md)
+- [Security threat model](docs/architecture/03-security-and-threat-model.md) and [data governance](docs/architecture/04-data-governance.md)
+- [Engineering roadmap](docs/roadmap.md), [local development runbook](docs/runbooks/local-development.md), and [technical debt](docs/technical-debt.md)
+- [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites
 
@@ -185,11 +192,11 @@ python scripts/audit_dependencies.py constraints-linux-py311.txt --dev
 
 The audit checks published Python package advisories for the versions selected by pip. It requires network access. OS packages, bundled native libraries, and unpublished vulnerabilities fall outside that scope.
 
-After the workflow lands on GitHub, open **Actions → CI**, watch the first push or pull request run, and review its reports. **Run workflow** becomes available once the workflow exists on the default branch. Configure a `main` ruleset that requires a reviewed pull request and the successful quality, both platform test, PostgreSQL, and container checks. Verify the names in the first hosted run before making them required.
+Hosted CI evidence for the Task 004 commit is recorded in the [foundation validation report](reports/phase-01-foundation-validation.md). The private remote requires repository access to view run evidence.
 
 ## Known limitations
 
-The pins and runtime image target CPython 3.11 on Windows x64 or glibc-based Linux x64 as applicable. They omit artifact hashes. PostgreSQL readiness checks connectivity and query execution, while Alembic verifies migration state separately. Hosted workflow execution and branch protection require verification in GitHub.
+The pins and runtime image target CPython 3.11 on Windows x64 or glibc-based Linux x64 as applicable. They omit artifact hashes. PostgreSQL readiness checks connectivity and query execution, while Alembic verifies migration state separately. GitHub reports that the default branch is unprotected. See the [technical debt register](docs/technical-debt.md) for the enforcement gap.
 
 ## Portfolio demonstration
 
