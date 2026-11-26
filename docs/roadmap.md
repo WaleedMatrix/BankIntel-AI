@@ -1,6 +1,6 @@
 # Engineering roadmap
 
-Phase 1 foundation implementation is present in version 0.1.0. See the [acceptance evidence](../reports/phase-01-foundation-validation.md). Phases 2–10 are planned. Each phase carries forward applicable security and data controls, tests its new behavior using synthetic or suitable public inputs, and instruments failure paths without recording sensitive content.
+Phase 1 foundation implementation is present in version 0.1.0. See the [acceptance evidence](../reports/phase-01-foundation-validation.md). Phase 2 Task 201 establishes [document and provenance contracts](architecture/05-document-ingestion-contracts.md). Extraction and the remaining Phase 2 deliverables are planned, along with Phases 3–10. Each phase carries forward applicable security and data controls, tests its new behavior using synthetic or suitable public inputs, and instruments failure paths without recording sensitive content.
 
 | Phase | Objective | Deliverables | Dependencies | Acceptance criteria | Principal risks |
 | --- | --- | --- | --- | --- | --- |

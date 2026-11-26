@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "version": {
+    "document": {
+      "source_id": "synthetic-bankintel-lab",
+      "document_key": "public-metadata"
+    },
+    "version_key": "metadata-example"
+  },
+  "title": "SYNTHETIC placeholder for public-source metadata",
+  "institution": "SYNTHETIC BankIntel Training Bank",
+  "provenance": {
+    "kind": "synthetic",
+    "generator": "hand-authored",
+    "generator_version": "task-201-v1",
+    "created_at": "2026-11-27T00:00:00Z"
+  },
+  "access": "public",
+  "rights": {
+    "status": "unreviewed"
+  },
+  "dates": {
+    "published": {
+      "state": "unknown"
+    },
+    "effective_from": {
+      "state": "not_applicable"
+    },
+    "effective_until": {
+      "state": "not_applicable"
+    }
+  },
+  "lifecycle": "active",
+  "relative_path": "inputs/public-metadata.txt",
+  "media_type": "text/plain",
+  "content_sha256": "ad8443da6476c9c7958883f3990951064813850332852f04b2d2479109a66fc3"
+}

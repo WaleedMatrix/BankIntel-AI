@@ -1,0 +1,7 @@
+SYNTHETIC REGULATORY-STYLE CIRCULAR 01
+
+1 Scope
+The fictional training bank reviews evidence references.
+
+2 Reporting
+Record the version and the local evidence reference.

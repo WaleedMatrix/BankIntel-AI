@@ -38,6 +38,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - [System overview](docs/architecture/01-system-overview.md) and [target architecture](docs/architecture/02-target-architecture.md)
 - [Security threat model](docs/architecture/03-security-and-threat-model.md) and [data governance](docs/architecture/04-data-governance.md)
 - [Engineering roadmap](docs/roadmap.md), [local development runbook](docs/runbooks/local-development.md), and [technical debt](docs/technical-debt.md)
+- Phase 2 Task 201 adds offline manifest validation and versioned provenance. See the [document contracts](docs/architecture/05-document-ingestion-contracts.md) and [benchmark baseline](reports/document-intelligence-baseline.md). Extraction is planned.
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites
