@@ -17,6 +17,8 @@ dependencies = [
     "psycopg[binary]>=3.2,<4",
     "alembic>=1.14,<2",
     "pgvector>=0.3.6,<1",
+    "pdfplumber>=0.11.11,<0.12",
+    "pdfminer.six>=20260107",
 ]
 
 [project.optional-dependencies]

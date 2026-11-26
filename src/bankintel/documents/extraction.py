@@ -20,6 +20,10 @@ class QualityFlag(StrEnum):
     LOW_CONFIDENCE = "low_confidence"
     MISSING_CONTENT = "missing_content"
     TABLE_STRUCTURE_UNCERTAIN = "table_structure_uncertain"
+    LAYOUT_UNCERTAIN = "layout_uncertain"
+    RUNNING_HEADER = "running_header"
+    RUNNING_FOOTER = "running_footer"
+    UNSUPPORTED_FEATURE = "unsupported_feature"
 
 
 class BlockType(StrEnum):
@@ -50,6 +54,7 @@ class SourcePage(Contract):
 class Table(Contract):
     rows: Annotated[tuple[tuple[str, ...], ...], Field(min_length=1)]
     header_rows: Annotated[int, Field(ge=0)] = 0
+    footnotes: tuple[Label, ...] = ()
 
     @model_validator(mode="after")
     def verify_shape(self) -> Self:
@@ -93,11 +98,47 @@ class ExtractionErrorCode(StrEnum):
     UNSUPPORTED_LAYOUT = "unsupported_layout"
     NO_CONTENT = "no_content"
     EXTRACTION_FAILED = "extraction_failed"
+    UNSUPPORTED_MEDIA = "unsupported_media"
+    INTEGRITY_MISMATCH = "integrity_mismatch"
+    INVALID_PDF = "invalid_pdf"
+    ENCRYPTED_PDF = "encrypted_pdf"
+    FILE_LIMIT = "file_limit"
+    PAGE_LIMIT = "page_limit"
+    OBJECT_LIMIT = "object_limit"
+    TIME_LIMIT = "time_limit"
+    OCR_REQUIRED = "ocr_required"
+    PAGE_REVIEW_REQUIRED = "page_review_required"
 
 
 class ExtractionError(Contract):
     code: ExtractionErrorCode
     page_number: PageNumber | None = None
+
+
+class PageContent(StrEnum):
+    NATIVE_TEXT = "native_text"
+    BLANK = "blank"
+    IMAGE_ONLY = "image_only"
+    MIXED_CONTENT = "mixed_content"
+    NATIVE_FAILURE = "native_failure"
+    REVIEW_REQUIRED = "review_required"
+
+
+class PageAssessment(Contract):
+    page_number: PageNumber
+    content: PageContent
+    ocr_required: bool
+    printed_label: str | None = None
+    raw_text: str | None = None
+    quality_flags: tuple[QualityFlag, ...] = ()
+
+    @model_validator(mode="after")
+    def verify_ocr_required(self) -> Self:
+        if self.ocr_required != (
+            self.content in {PageContent.IMAGE_ONLY, PageContent.MIXED_CONTENT}
+        ):
+            raise ValueError("OCR routing is inconsistent with the page assessment")
+        return self
 
 
 class ExtractionResult(Contract):
@@ -106,6 +147,8 @@ class ExtractionResult(Contract):
     status: ExtractionStatus
     blocks: tuple[ContentBlock, ...]
     errors: tuple[ExtractionError, ...]
+    pages: tuple[PageAssessment, ...] = ()
+    quality_flags: tuple[QualityFlag, ...] = ()
 
     @model_validator(mode="after")
     def verify_result(self) -> Self:
@@ -115,6 +158,11 @@ class ExtractionResult(Contract):
             raise ValueError("Partial results require both blocks and errors")
         if self.status == ExtractionStatus.FAILED and (self.blocks or not self.errors):
             raise ValueError("Failed results require errors and no blocks")
+        if self.pages and (
+            self.page_count != len(self.pages)
+            or any(page.page_number != number for number, page in enumerate(self.pages, 1))
+        ):
+            raise ValueError("Page assessments must cover the physical pages in order")
         if self.page_count is not None:
             pages = [block.source_page.page_number for block in self.blocks]
             pages.extend(error.page_number for error in self.errors if error.page_number)
