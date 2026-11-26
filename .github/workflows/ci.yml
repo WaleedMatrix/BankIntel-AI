@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  quality:
+    name: Code quality and dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: constraints-linux-py311.txt
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install pip==26.3
+          python -m pip install -c constraints-linux-py311.txt --build-constraint constraints-linux-py311.txt -e '.[dev]'
+      - run: python -m pip check
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m mypy src migrations scripts
+      - name: Audit runtime dependencies
+        run: python scripts/audit_dependencies.py constraints-linux-py311.txt --output audit-runtime.json
+      - name: Audit resolved development environment
+        if: ${{ !cancelled() }}
+        run: python scripts/audit_dependencies.py constraints-linux-py311.txt --dev --output audit-dev.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: dependency-audits
+          path: audit-*.json
+
+  tests:
+    name: Unit and API tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            constraints: constraints-linux-py311.txt
+          - os: windows-2025
+            constraints: constraints-windows-py311.txt
+    env:
+      CONSTRAINTS: ${{ matrix.constraints }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ${{ matrix.constraints }}
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install pip==26.3
+          python -m pip install -c "$CONSTRAINTS" --build-constraint "$CONSTRAINTS" -e '.[dev]'
+          python -m pip check
+      - name: Test without PostgreSQL
+        run: >-
+          python -m pytest -m 'not database' --cov=bankintel --cov-fail-under=90
+          --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=junit.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tests-${{ matrix.os }}
+          path: |
+            coverage.xml
+            junit.xml
+
+  database:
+    name: PostgreSQL integration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: constraints-linux-py311.txt
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install pip==26.3
+          python -m pip install -c constraints-linux-py311.txt --build-constraint constraints-linux-py311.txt -e '.[dev]'
+      - name: Test disposable PostgreSQL
+        run: >-
+          python -m pytest -m database --database --require-database -rs
+          --cov=bankintel --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=junit.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: postgres-integration
+          path: |
+            coverage.xml
+            junit.xml
+
+  container:
+    name: Application container
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python scripts/validate_container.py

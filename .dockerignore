@@ -1,0 +1,17 @@
+# Allow only Docker build inputs. This excludes Git, virtualenvs, dotenv files,
+# secrets, caches, coverage, editor settings, datasets, and model output.
+**
+!Dockerfile
+!pyproject.toml
+!README.md
+!constraints-linux-py311.txt
+!alembic.ini
+!src/
+!src/bankintel/
+!src/bankintel/**/
+!src/bankintel/**/*.py
+!migrations/
+!migrations/env.py
+!migrations/script.py.mako
+!migrations/versions/
+!migrations/versions/*.py

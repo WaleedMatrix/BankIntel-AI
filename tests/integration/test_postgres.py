@@ -39,7 +39,26 @@ def docker(*arguments: str, env: dict[str, str] | None = None) -> subprocess.Com
 
 
 @pytest.fixture(scope="module")
-def disposable_postgres() -> Iterator[tuple[int, SecretStr]]:
+def disposable_postgres(
+    request: pytest.FixtureRequest,
+) -> Iterator[tuple[str, int, str, SecretStr]]:
+    if request.config.getoption("--database-service"):
+        password = SecretStr(os.environ["TEST_POSTGRES_PASSWORD"])
+        with psycopg.connect(
+            host="db",
+            port=5432,
+            dbname="bankintel_test",
+            user="bankintel_ci",
+            password=password.get_secret_value(),
+            connect_timeout=3,
+        ) as connection:
+            marker = connection.execute("SELECT current_setting('bankintel.disposable', true)")
+            assert marker.fetchone() == ("on",), (
+                "Expected the disposable Compose PostgreSQL service"
+            )
+        yield "db", 5432, "bankintel_ci", password
+        return
+
     try:
         daemon = docker("info", "--format", "{{.OSType}}")
     except (FileNotFoundError, subprocess.TimeoutExpired):
@@ -93,19 +112,20 @@ def disposable_postgres() -> Iterator[tuple[int, SecretStr]]:
                 if time.monotonic() >= deadline:
                     pytest.fail("Disposable PostgreSQL did not accept test connections")
                 time.sleep(0.25)
-        yield int(port), password
+        yield host, int(port), "bankintel_test", password
     finally:
         stopped = docker("stop", container_id)
         assert stopped.returncode == 0, "Could not stop disposable PostgreSQL"
 
 
 @pytest.fixture
-def database_settings(disposable_postgres: tuple[int, SecretStr]) -> Settings:
-    port, password = disposable_postgres
+def database_settings(disposable_postgres: tuple[str, int, str, SecretStr]) -> Settings:
+    host, port, user, password = disposable_postgres
     return Settings(
         environment="test",
+        db_host=host,
         db_port=port,
-        db_user="bankintel_test",
+        db_user=user,
         db_name="bankintel_test",
         db_password=password,
         _env_file=None,
@@ -159,6 +179,7 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
     database_settings: Settings, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     assert database_settings.db_password is not None
+    monkeypatch.setenv("BANKINTEL_DB_HOST", database_settings.db_host)
     monkeypatch.setenv("BANKINTEL_DB_PORT", str(database_settings.db_port))
     monkeypatch.setenv("BANKINTEL_DB_NAME", database_settings.db_name)
     monkeypatch.setenv("BANKINTEL_DB_USER", database_settings.db_user)

@@ -27,48 +27,80 @@ The monorepo uses a Python `src/` layout and a modular monolith for the backend.
 | Persistence and retrieval | PostgreSQL with pgvector, SQLAlchemy 2, Alembic |
 | Engineering checks | Ruff, MyPy, Pytest |
 | Frontend | Next.js and TypeScript in a later phase |
-| Local services and CI | Docker Compose for PostgreSQL, GitHub Actions planned |
+| Local services and CI | Docker Compose, Docker, GitHub Actions |
 
 ## Development status
 
-Phase 1, Task 003 adds PostgreSQL 17 with pgvector, async SQLAlchemy, Alembic, and a database readiness endpoint. See [ADR 0002](docs/adr/0002-python-packaging-and-api-foundation.md) for packaging and API decisions and [ADR 0003](docs/adr/0003-postgresql-pgvector-and-persistence.md) for database decisions.
+Phase 1, Task 004 adds reproducible Windows and Linux builds, a non-root application image, dependency auditing, and GitHub Actions CI. [ADR 0004](docs/adr/0004-continuous-integration-and-containerization.md)
 
 ## Prerequisites
 
 - Git and Python 3.11.
-- Windows 11 with PowerShell for the reference development environment.
+- Windows 11 x64 with PowerShell or glibc-based Linux x64 with Bash.
 - VS Code is the reference editor. Use a project-local `.venv` for Python commands.
-- Docker Desktop with its Linux engine and the Docker Compose plugin for the local database and database integration tests. Development PostgreSQL uses loopback port 5433.
+- Docker with a Linux engine and the Docker Compose plugin for database tests and image validation. Development PostgreSQL uses loopback port 5433.
 
 ## Local setup
 
-From the repository root in PowerShell, create `.venv` if needed, then activate it.
+Clone with the repository's GitHub Clone URL and enter the checkout.
+
+```text
+git clone <repository-clone-url> BankIntel-AI
+cd BankIntel-AI
+```
+
+On Windows, create and activate a project virtual environment.
 
 ```powershell
 if (-not (Test-Path .\.venv\Scripts\python.exe)) { py -3.11 -m venv .venv }
 .\.venv\Scripts\Activate.ps1
 python --version
-python -m pip install pip==26.0.1
+python -m pip install pip==26.3
 python -m pip install --constraint constraints-windows-py311.txt --build-constraint constraints-windows-py311.txt -e '.[dev]'
 python -m pip check
 ```
 
-The constraints file pins the runtime, development, and isolated Hatchling build dependencies resolved on Windows x64 with CPython 3.11. Use a clean virtual environment to reproduce that dependency set. If script activation is unavailable, use `.\.venv\Scripts\python.exe` in place of `python`.
+On Linux, use the Linux pins.
+
+```bash
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install pip==26.3
+python -m pip install --constraint constraints-linux-py311.txt --build-constraint constraints-linux-py311.txt -e '.[dev]'
+python -m pip check
+```
+
+Use a clean environment for reproducible version sets. If Windows activation is unavailable, invoke `.\.venv\Scripts\python.exe` directly. The constraints pin direct, transitive, and isolated Hatchling build dependencies. They omit artifact hashes. Binary artifacts and platform libraries depend on the interpreter and environment.
+
+To update the pins, resolve in a fresh environment on each target. Keep compatible pins and update or remove affected entries before resolving. Save the versions in the pip JSON report, excluding the local project, and keep the pip bootstrap version aligned with the pins.
+
+```bash
+python -m pip install --dry-run --ignore-installed --report resolve.json -c constraints-linux-py311.txt -e '.[dev]' 'hatchling>=1.27,<2' editables
+```
+
+After updating the pins, reinstall with both `--constraint` and `--build-constraint` and run quality checks, tests, and audits on each target.
 
 ## Configuration and local server
 
 Operating-system variables with the `BANKINTEL_` prefix take precedence over the optional Git-ignored `.env` in the repository root. Use `development`, `test`, `staging`, or `production` for `BANKINTEL_ENVIRONMENT` and `DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL` for `BANKINTEL_LOG_LEVEL`. Restart the service after changing startup settings.
 
-Copy the local development example only if `.env` does not exist. For an existing file, add the database settings as needed while preserving its values. The example credential is for the loopback-only development container. In production, inject a private password of at least 16 characters and use a dedicated database role. Production also rejects debug mode.
+On a fresh clone, create `.env` before starting Compose or running Alembic. Compose requires `BANKINTEL_DB_PASSWORD`. A missing file or password leaves the backend without database credentials, so readiness can return 503. Preserve existing values and edit only the needed settings. The example credential is for the loopback-only development container. In production, inject a private password of at least 16 characters and use a dedicated database role. Production also rejects debug mode.
 
 ```powershell
 if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
+```
+
+On Linux, use `[ -e .env ] || cp .env.example .env`. Edit the local database credentials as needed and then run these commands on either platform.
+
+```bash
 docker compose config --quiet
 docker compose up -d --wait db
 docker compose ps db
 python -m alembic upgrade head
 python -m alembic current
 ```
+
+The expected revision is `0001_enable_vector (head)`.
 
 | Variable suffix after `BANKINTEL_DB_` | Default and purpose |
 | --- | --- |
@@ -85,32 +117,79 @@ If startup fails, run `docker compose ps db` and inspect recent logs locally wit
 
 Run migrations explicitly before deploying schema-dependent code. The initial migration requires a PostgreSQL superuser to install pgvector, unless an administrator has provisioned the extension already. A separate migration role needs privileges to manage the Alembic version table. Downgrading to `base` removes the revision marker and preserves the extension.
 
+On Windows, start Uvicorn from the repository root with a selector event loop.
+
 ```powershell
-python -m uvicorn bankintel.main:app --loop asyncio:SelectorEventLoop --reload
+python -m uvicorn bankintel.main:app --loop asyncio:SelectorEventLoop
+```
+
+On Linux, use Uvicorn's standard loop selection.
+
+```bash
+python -m uvicorn bankintel.main:app --reload
 ```
 
 - Liveness is available at `http://127.0.0.1:8000/health/live`. It returns HTTP 200 and the service name and installed package version.
 - Readiness is available at `http://127.0.0.1:8000/health/ready`. It runs `SELECT 1` and returns HTTP 200 with `{"status":"ready","database":"available"}` or HTTP 503 with `{"status":"not_ready","database":"unavailable"}`. It checks database connectivity and query execution. Migration compatibility requires a separate check.
 - Swagger UI is at `http://127.0.0.1:8000/docs`, ReDoc at `/redoc`, and the OpenAPI schema at `/openapi.json`. These routes are enabled in development and test.
 
-The explicit selector loop keeps Psycopg asynchronous connections compatible with Windows.
+Psycopg async requires a selector loop on Windows. The CLI option selects it for the server process and reload workers. Application imports leave the process-wide event-loop policy alone.
 
 ## Engineering checks
 
 ```powershell
 python -m ruff check .
 python -m ruff format --check .
-python -m mypy src
-python -m pytest -v -m 'not database'
-python -m pytest -v -m database --database
-python -m pytest --database --cov=bankintel --cov-report=term-missing
+python -m mypy src migrations scripts
+python -m pytest -m 'not database' --cov=bankintel --cov-fail-under=90 --cov-report=term-missing
+python -m pytest -v -m database --database --require-database
+python -m pytest --database --require-database --cov=bankintel --cov-report=term-missing
 ```
 
 Run `python -m ruff format .` to apply formatting.
 
 Database tests launch a disposable container from the pinned image with a random loopback port, generated credentials, and temporary in-memory storage. They use their own database and stop that container after the suite. The persistent Compose database is independent of the tests.
 
-Task 004 carries two tooling issues forward. Starlette currently warns that TestClient's HTTPX transport is deprecated. The dependency constraints are scoped to Windows x64 and Python 3.11.
+Starlette TestClient uses the pinned HTTPX2 transport. The former HTTPX fallback emitted a deprecation warning.
+
+## Application container
+
+Build the Linux x64 runtime image and run its smoke check.
+
+```bash
+docker build --platform linux/amd64 -t bankintel-ai:validation .
+python scripts/validate_container.py
+```
+
+The smoke check uses a unique Compose project, temporary PostgreSQL storage, and generated migration and application passwords. It verifies the installed package and runtime user, runs migrations explicitly, checks the health endpoints and production documentation restrictions, and stops the API gracefully before cleanup.
+
+To keep a local application container running, start the development Compose service first and use its `.env` settings. The application reaches PostgreSQL at `db:5432` on the Compose network.
+
+```bash
+docker run --rm --network bankintel_default --env-file .env -e BANKINTEL_DB_HOST=db -e BANKINTEL_DB_PORT=5432 bankintel-ai:validation python -m alembic upgrade head
+docker run --rm --network bankintel_default --env-file .env -e BANKINTEL_DB_HOST=db -e BANKINTEL_DB_PORT=5432 -p 127.0.0.1:8000:8000 bankintel-ai:validation
+```
+
+Use separate runtime and migration roles in production. Alembic and the migrations are included in the runtime image for explicit execution.
+
+## CI and dependency auditing
+
+CI runs on pushes to `main`, pull requests targeting `main`, and manual dispatch. It runs quality and dependency audits on Linux, unit and API tests on Windows and Linux with a 90% coverage threshold, real PostgreSQL tests on Linux, and a production-mode container smoke test. Test jobs upload JUnit and coverage reports. The quality job uploads audit reports.
+
+Use the matching constraints file for your platform.
+
+```bash
+python scripts/audit_dependencies.py constraints-linux-py311.txt
+python scripts/audit_dependencies.py constraints-linux-py311.txt --dev
+```
+
+The audit checks published Python package advisories for the versions selected by pip. It requires network access. OS packages, bundled native libraries, and unpublished vulnerabilities fall outside that scope.
+
+After the workflow lands on GitHub, open **Actions → CI**, watch the first push or pull request run, and review its reports. **Run workflow** becomes available once the workflow exists on the default branch. Configure a `main` ruleset that requires a reviewed pull request and the successful quality, both platform test, PostgreSQL, and container checks. Verify the names in the first hosted run before making them required.
+
+## Known limitations
+
+The pins and runtime image target CPython 3.11 on Windows x64 or glibc-based Linux x64 as applicable. They omit artifact hashes. PostgreSQL readiness checks connectivity and query execution, while Alembic verifies migration state separately. Hosted workflow execution and branch protection require verification in GitHub.
 
 ## Portfolio demonstration
 
