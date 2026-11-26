@@ -24,6 +24,7 @@ class QualityFlag(StrEnum):
     RUNNING_HEADER = "running_header"
     RUNNING_FOOTER = "running_footer"
     UNSUPPORTED_FEATURE = "unsupported_feature"
+    OCR_CONFLICT = "ocr_conflict"
 
 
 class BlockType(StrEnum):
@@ -108,6 +109,15 @@ class ExtractionErrorCode(StrEnum):
     TIME_LIMIT = "time_limit"
     OCR_REQUIRED = "ocr_required"
     PAGE_REVIEW_REQUIRED = "page_review_required"
+    OCR_ENGINE_UNAVAILABLE = "ocr_engine_unavailable"
+    OCR_LANGUAGE_UNAVAILABLE = "ocr_language_unavailable"
+    OCR_RASTER_LIMIT = "ocr_raster_limit"
+    OCR_RENDER_FAILED = "ocr_render_failed"
+    OCR_TIMEOUT = "ocr_timeout"
+    OCR_ENGINE_FAILED = "ocr_engine_failed"
+    OCR_NO_TEXT = "ocr_no_text"
+    OCR_TASK_LIMIT = "ocr_task_limit"
+    OCR_CONFLICT = "ocr_conflict"
 
 
 class ExtractionError(Contract):
@@ -124,12 +134,32 @@ class PageContent(StrEnum):
     REVIEW_REQUIRED = "review_required"
 
 
+class OcrStatus(StrEnum):
+    RECOGNIZED = "recognized"
+    BLANK = "blank"
+    FAILED = "failed"
+
+
+class OcrEvidence(Contract):
+    status: OcrStatus
+    observations: tuple[ContentBlock, ...] = ()
+
+    @model_validator(mode="after")
+    def verify_observations(self) -> Self:
+        if (self.status == OcrStatus.RECOGNIZED) != bool(self.observations):
+            raise ValueError("Only recognized OCR evidence has observations")
+        if any(block.method != ExtractionMethod.OCR for block in self.observations):
+            raise ValueError("OCR evidence requires OCR method attribution")
+        return self
+
+
 class PageAssessment(Contract):
     page_number: PageNumber
     content: PageContent
     ocr_required: bool
     printed_label: str | None = None
     raw_text: str | None = None
+    ocr: OcrEvidence | None = None
     quality_flags: tuple[QualityFlag, ...] = ()
 
     @model_validator(mode="after")
@@ -138,6 +168,13 @@ class PageAssessment(Contract):
             self.content in {PageContent.IMAGE_ONLY, PageContent.MIXED_CONTENT}
         ):
             raise ValueError("OCR routing is inconsistent with the page assessment")
+        if self.ocr is not None and (
+            not self.ocr_required
+            or any(
+                block.source_page.page_number != self.page_number for block in self.ocr.observations
+            )
+        ):
+            raise ValueError("OCR evidence must belong to the selected physical page")
         return self
 
 

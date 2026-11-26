@@ -97,6 +97,34 @@ python scripts/audit_dependencies.py constraints-windows-py311.txt
 python scripts/audit_dependencies.py constraints-windows-py311.txt --dev
 ```
 
+## Offline OCR setup
+
+The provisioned runtime image includes Debian Bookworm Tesseract 5.3.0 and fast English data 4.1.0. Build the image before testing with networking disabled. The existing Compose and database test setup is independent of OCR.
+
+On Debian Bookworm, install the same versioned system packages:
+
+```bash
+sudo apt-get update
+sudo apt-get install --no-install-recommends tesseract-ocr=5.3.0-2 tesseract-ocr-eng=1:4.1.0-2 tesseract-ocr-osd=1:4.1.0-2
+export BANKINTEL_TESSERACT=/usr/bin/tesseract
+export BANKINTEL_TESSDATA=/usr/share/tesseract-ocr/5/tessdata
+tesseract --version
+python scripts/evaluate_ocr.py --require-engine
+```
+
+On Windows, use the verified UB Mannheim x64 Tesseract 5.4.0.20240606 release. Check the installer SHA-256 against the publisher URL entry in the Winget community manifest before provisioning. Keep an English fast 4.1.0 data file in a directory controlled by the operator. Set both absolute paths in the PowerShell session:
+
+```powershell
+$env:BANKINTEL_TESSERACT = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
+$env:BANKINTEL_TESSDATA = 'C:\Program Files\Tesseract-OCR\tessdata'
+& $env:BANKINTEL_TESSERACT --version
+python scripts/evaluate_ocr.py --require-engine
+```
+
+The upstream fast English file and the Debian English package matched SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`. Verify the configured file with `sha256sum` on Linux or `Get-FileHash -Algorithm SHA256 (Join-Path $env:BANKINTEL_TESSDATA 'eng.traineddata')` on Windows. Download or replace the file during setup. The application reads the installed data at execution time.
+
+Set these operating-system variables separately from the application dotenv file. Ordinary unit tests use synthetic adapter responses. CI requires a working engine and English pack in a network-disabled application container. Missing prerequisites fail the benchmark. [Windows release](https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606) ? [Winget fingerprint](https://github.com/microsoft/winget-pkgs/blob/master/manifests/u/UB-Mannheim/TesseractOCR/5.4.0.20240606/UB-Mannheim.TesseractOCR.installer.yaml) ? [Fast language data](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0)
+
 ## Troubleshooting
 
 | Symptom | Diagnostic and recovery |

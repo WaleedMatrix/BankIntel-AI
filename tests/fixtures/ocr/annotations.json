@@ -1,0 +1,143 @@
+{
+  "label": "SYNTHETIC reference transcripts, verified against fixture text and reading order",
+  "cases": {
+    "clean": {
+      "pages": 1,
+      "category": "baseline",
+      "lines": {
+        "1": [
+          "SYNTHETIC REGULATORY CIRCULAR",
+          "Record the evidence source.",
+          "Keep the original reference."
+        ]
+      }
+    },
+    "low-resolution": {
+      "pages": 1,
+      "category": "degraded",
+      "lines": {
+        "1": [
+          "SYNTHETIC REGULATORY CIRCULAR",
+          "Record the evidence source.",
+          "Keep the original reference."
+        ]
+      }
+    },
+    "skew": {
+      "pages": 1,
+      "category": "degraded",
+      "lines": {
+        "1": [
+          "SYNTHETIC REGULATORY CIRCULAR",
+          "Record the evidence source.",
+          "Keep the original reference."
+        ]
+      }
+    },
+    "rotation": {
+      "pages": 1,
+      "category": "orientation",
+      "lines": {
+        "1": [
+          "SYNTHETIC REGULATORY CIRCULAR",
+          "Record the evidence source.",
+          "Keep the original reference."
+        ]
+      }
+    },
+    "noise": {
+      "pages": 1,
+      "category": "degraded",
+      "lines": {
+        "1": [
+          "SYNTHETIC REGULATORY CIRCULAR",
+          "Record the evidence source.",
+          "Keep the original reference."
+        ]
+      }
+    },
+    "mixed": {
+      "pages": 1,
+      "category": "mixed",
+      "lines": {
+        "1": [
+          "SYNTHETIC NATIVE POLICY",
+          "SYNTHETIC SCANNED APPENDIX",
+          "Keep the signed evidence register."
+        ]
+      }
+    },
+    "financial": {
+      "pages": 1,
+      "category": "financial",
+      "lines": {
+        "1": [
+          "SYNTHETIC FINANCIAL STATEMENT",
+          "Reserves $1,245.50",
+          "Adjustment ($12.30)",
+          "Fees -$3.75"
+        ]
+      },
+      "values": [
+        "$1,245.50",
+        "($12.30)",
+        "-$3.75"
+      ]
+    },
+    "multi": {
+      "pages": 3,
+      "category": "mixed",
+      "lines": {
+        "2": [
+          "SYNTHETIC REGULATORY CIRCULAR",
+          "Record the evidence source.",
+          "Keep the original reference."
+        ],
+        "3": [
+          "SYNTHETIC NATIVE APPENDIX",
+          "SYNTHETIC SCANNED APPENDIX",
+          "Keep the signed evidence register."
+        ]
+      }
+    },
+    "overlay": {
+      "pages": 1,
+      "category": "mixed",
+      "lines": {
+        "1": [
+          "SYNTHETIC OVERLAP",
+          "Keep the signed evidence register."
+        ]
+      }
+    },
+    "blank": {
+      "pages": 1,
+      "category": "blank",
+      "lines": {
+        "1": []
+      }
+    },
+    "footnotes": {
+      "pages": 1,
+      "category": "footnotes",
+      "lines": {
+        "1": [
+          "SYNTHETIC REGULATORY NOTES",
+          "Annex A applies.",
+          "(1) Report by 31 March. Keep section 2.4."
+        ]
+      }
+    },
+    "unicode": {
+      "pages": 1,
+      "category": "unicode",
+      "lines": {
+        "1": [
+          "SYNTHETIC CURRENCY REVIEW",
+          "Réserves: £12.30; €4.00.",
+          "Net adjustment: -$5.75."
+        ]
+      }
+    }
+  }
+}

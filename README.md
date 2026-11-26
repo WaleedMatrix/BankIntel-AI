@@ -38,7 +38,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - [System overview](docs/architecture/01-system-overview.md) and [target architecture](docs/architecture/02-target-architecture.md)
 - [Security threat model](docs/architecture/03-security-and-threat-model.md) and [data governance](docs/architecture/04-data-governance.md)
 - [Engineering roadmap](docs/roadmap.md), [local development runbook](docs/runbooks/local-development.md), and [technical debt](docs/technical-debt.md)
-- Phase 2 adds [offline manifest validation](docs/architecture/05-document-ingestion-contracts.md) and [native PDF extraction](docs/architecture/06-pdf-extraction-pipeline.md), including physical page evidence, ruled tables, and OCR routing. See the [synthetic evaluation](reports/native-pdf-extraction-evaluation.md). OCR execution is planned.
+- Phase 2 adds [offline manifest validation](docs/architecture/05-document-ingestion-contracts.md) and [native PDF extraction](docs/architecture/06-pdf-extraction-pipeline.md), including physical page evidence, ruled tables, and OCR routing. See the [synthetic evaluation](reports/native-pdf-extraction-evaluation.md). The [offline OCR pipeline](docs/architecture/07-ocr-and-mixed-page-pipeline.md) recognizes selected English scans. See the [OCR evaluation](reports/ocr-extraction-evaluation.md).
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites

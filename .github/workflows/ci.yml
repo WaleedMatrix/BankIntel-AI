@@ -134,3 +134,9 @@ jobs:
         with:
           python-version: "3.11"
       - run: python scripts/validate_container.py
+      - name: Require offline OCR evaluation
+        run: |
+          docker run --pull never --rm --network none --read-only --tmpfs /tmp:mode=1777 \
+            --mount "type=bind,source=$PWD/scripts,target=/work/scripts,readonly" \
+            --mount "type=bind,source=$PWD/tests/fixtures/ocr,target=/work/tests/fixtures/ocr,readonly" \
+            bankintel-ai:validation python /work/scripts/evaluate_ocr.py --require-engine
