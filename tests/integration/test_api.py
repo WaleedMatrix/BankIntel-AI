@@ -4,6 +4,7 @@ from typing import Literal
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from bankintel.api.schemas.health import LivenessResponse
 from bankintel.core.config import Settings
@@ -64,7 +65,13 @@ def test_openapi_is_disabled(
 ) -> None:
     from bankintel.main import create_app
 
-    with TestClient(create_app(Settings(environment=environment, _env_file=None))) as client:
+    settings = Settings(
+        environment=environment,
+        db_user="bankintel_service",
+        db_password=SecretStr("synthetic-test-only-password"),
+        _env_file=None,
+    )
+    with TestClient(create_app(settings)) as client:
         for path in ("/docs", "/redoc", "/openapi.json"):
             assert client.get(path).status_code == 404
         assert client.get("/health/live").status_code == 200

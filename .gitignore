@@ -107,3 +107,5 @@ checkpoints/
 *.pth
 *.safetensors
 *.tflite
+
+AGENTS.md

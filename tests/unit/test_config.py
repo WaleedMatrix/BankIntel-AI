@@ -5,9 +5,11 @@ from pydantic import ValidationError
 
 from bankintel.core.config import Settings, get_settings
 
+APP_SETTINGS = {"app_name", "environment", "debug", "api_version", "log_level"}
+
 
 def test_default_settings() -> None:
-    assert Settings(_env_file=None).model_dump() == {
+    assert Settings(_env_file=None).model_dump(include=APP_SETTINGS) == {
         "app_name": "BankIntel AI",
         "environment": "development",
         "debug": False,
@@ -23,7 +25,7 @@ def test_environment_variable_overrides(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setenv("BANKINTEL_API_VERSION", "v2")
     monkeypatch.setenv("BANKINTEL_LOG_LEVEL", "WARNING")
 
-    assert Settings(_env_file=None).model_dump() == {
+    assert Settings(_env_file=None).model_dump(include=APP_SETTINGS) == {
         "app_name": "BankIntel Test",
         "environment": "staging",
         "debug": True,
