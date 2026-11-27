@@ -1,0 +1,269 @@
+{
+  "sources": [
+    {
+      "source_id": "fed-board",
+      "kind": "public",
+      "institution": "Board of Governors of the Federal Reserve System",
+      "public_origin": "https://www.federalreserve.gov"
+    },
+    {
+      "source_id": "fdic-archive",
+      "kind": "public",
+      "institution": "Federal Deposit Insurance Corporation",
+      "public_origin": "https://archive.fdic.gov"
+    }
+  ],
+  "cases": [
+    {
+      "manifest": {
+        "schema_version": 1,
+        "version": {
+          "document": {
+            "source_id": "fed-board",
+            "document_key": "fed-credit"
+          },
+          "version_key": "capture-1"
+        },
+        "title": "Interagency Guidance on Credit Risk Review Systems",
+        "institution": "Board of Governors of the Federal Reserve System",
+        "provenance": {
+          "kind": "public",
+          "source_url": "https://www.federalreserve.gov/supervisionreg/srletters/SR2013.pdf",
+          "retrieved_at": "2026-11-27T16:41:40.1693158+00:00"
+        },
+        "access": "public",
+        "rights": {
+          "status": "unreviewed"
+        },
+        "dates": {
+          "published": {
+            "state": "known",
+            "value": "2020-05-08"
+          },
+          "effective_from": {
+            "state": "unknown"
+          },
+          "effective_until": {
+            "state": "unknown"
+          }
+        },
+        "lifecycle": "active",
+        "relative_path": "fed-credit.pdf",
+        "media_type": "application/pdf",
+        "content_sha256": "80e2f1f482c5664fbc2f9c6eca8ea51ef9f578bdf9d3a1c1dc37434623f3b73b"
+      },
+      "local_rights_ref": "https://www.federalreserve.gov/disclaimer.htm",
+      "expected_job": "completed",
+      "physical_pages": 10
+    },
+    {
+      "manifest": {
+        "schema_version": 1,
+        "version": {
+          "document": {
+            "source_id": "fed-board",
+            "document_key": "fed-resilience"
+          },
+          "version_key": "capture-1"
+        },
+        "title": "Sound Practices to Strengthen Operational Resilience",
+        "institution": "Board of Governors of the Federal Reserve System",
+        "provenance": {
+          "kind": "public",
+          "source_url": "https://www.federalreserve.gov/supervisionreg/srletters/SR2024a1.pdf",
+          "retrieved_at": "2026-11-27T16:41:48.3126917+00:00"
+        },
+        "access": "public",
+        "rights": {
+          "status": "unreviewed"
+        },
+        "dates": {
+          "published": {
+            "state": "known",
+            "value": "2026-06-02"
+          },
+          "effective_from": {
+            "state": "unknown"
+          },
+          "effective_until": {
+            "state": "unknown"
+          }
+        },
+        "lifecycle": "active",
+        "relative_path": "fed-resilience.pdf",
+        "media_type": "application/pdf",
+        "content_sha256": "322836027ea0c6961753c7490009e9176c47927e2183e442b1fec016170c64e8"
+      },
+      "local_rights_ref": "https://www.federalreserve.gov/disclaimer.htm",
+      "expected_job": "completed",
+      "physical_pages": 14
+    },
+    {
+      "manifest": {
+        "schema_version": 1,
+        "version": {
+          "document": {
+            "source_id": "fed-board",
+            "document_key": "fed-model"
+          },
+          "version_key": "capture-1"
+        },
+        "title": "Revised Guidance on Model Risk Management",
+        "institution": "Board of Governors of the Federal Reserve System",
+        "provenance": {
+          "kind": "public",
+          "source_url": "https://www.federalreserve.gov/supervisionreg/srletters/sr2602a1.pdf",
+          "retrieved_at": "2026-11-27T16:41:50.2380121+00:00"
+        },
+        "access": "public",
+        "rights": {
+          "status": "unreviewed"
+        },
+        "dates": {
+          "published": {
+            "state": "known",
+            "value": "2026-04-17"
+          },
+          "effective_from": {
+            "state": "unknown"
+          },
+          "effective_until": {
+            "state": "unknown"
+          }
+        },
+        "lifecycle": "active",
+        "relative_path": "fed-model.pdf",
+        "media_type": "application/pdf",
+        "content_sha256": "209ce4c14cea8aab3dc2f27bae1293efb6e1b60f9577a68d9595f85e4b94b0af"
+      },
+      "local_rights_ref": "https://www.federalreserve.gov/disclaimer.htm",
+      "expected_job": "completed",
+      "physical_pages": 12
+    },
+    {
+      "manifest": {
+        "schema_version": 1,
+        "version": {
+          "document": {
+            "source_id": "fed-board",
+            "document_key": "fed-h8"
+          },
+          "version_key": "capture-1"
+        },
+        "title": "Assets and Liabilities of Commercial Banks in the United States – H.8",
+        "institution": "Board of Governors of the Federal Reserve System",
+        "provenance": {
+          "kind": "public",
+          "source_url": "https://www.federalreserve.gov/releases/h8/20260116/h8.pdf",
+          "retrieved_at": "2026-11-27T16:41:53.0499902+00:00"
+        },
+        "access": "public",
+        "rights": {
+          "status": "unreviewed"
+        },
+        "dates": {
+          "published": {
+            "state": "known",
+            "value": "2026-01-16"
+          },
+          "effective_from": {
+            "state": "not_applicable"
+          },
+          "effective_until": {
+            "state": "not_applicable"
+          }
+        },
+        "lifecycle": "active",
+        "relative_path": "fed-h8.pdf",
+        "media_type": "application/pdf",
+        "content_sha256": "5bf996bfac43146098b75e8e0a855e7b27a1e913cbe55cc632cf1e7399143dc0"
+      },
+      "local_rights_ref": "https://www.federalreserve.gov/disclaimer.htm",
+      "expected_job": "completed",
+      "physical_pages": 23
+    },
+    {
+      "manifest": {
+        "schema_version": 1,
+        "version": {
+          "document": {
+            "source_id": "fdic-archive",
+            "document_key": "fdic-1933"
+          },
+          "version_key": "capture-1"
+        },
+        "title": "1933 Report of Operations",
+        "institution": "Federal Deposit Insurance Corporation",
+        "provenance": {
+          "kind": "public",
+          "source_url": "https://archive.fdic.gov/view/fdic/253/fdic_253_DS1.pdf",
+          "retrieved_at": "2026-11-27T16:42:11.0804982+00:00"
+        },
+        "access": "public",
+        "rights": {
+          "status": "unreviewed"
+        },
+        "dates": {
+          "published": {
+            "state": "known",
+            "value": "1934-03-31"
+          },
+          "effective_from": {
+            "state": "not_applicable"
+          },
+          "effective_until": {
+            "state": "not_applicable"
+          }
+        },
+        "lifecycle": "active",
+        "relative_path": "fdic-1933.pdf",
+        "media_type": "application/pdf",
+        "content_sha256": "7bb3eaa6e1f4acc7fe19d37222806e0a1d30aea0cabc0498b9ba4f986e541028"
+      },
+      "local_rights_ref": "https://archive.fdic.gov/Content%20and%20Copyright",
+      "expected_job": "completed",
+      "physical_pages": 13
+    },
+    {
+      "manifest": {
+        "schema_version": 1,
+        "version": {
+          "document": {
+            "source_id": "fdic-archive",
+            "document_key": "fdic-1934"
+          },
+          "version_key": "capture-1"
+        },
+        "title": "1934 Annual Report",
+        "institution": "Federal Deposit Insurance Corporation",
+        "provenance": {
+          "kind": "public",
+          "source_url": "https://archive.fdic.gov/view/fdic/250/fdic_250_DS1.pdf",
+          "retrieved_at": "2026-11-27T16:52:40.3144509+00:00"
+        },
+        "access": "public",
+        "rights": {
+          "status": "unreviewed"
+        },
+        "dates": {
+          "published": {
+            "state": "unknown"
+          },
+          "effective_from": {
+            "state": "not_applicable"
+          },
+          "effective_until": {
+            "state": "not_applicable"
+          }
+        },
+        "lifecycle": "active",
+        "relative_path": "fdic-1934.pdf",
+        "media_type": "application/pdf",
+        "content_sha256": "dd491d11f69024c515e368804ec32f48c2e4cc1702f371fbef5ea6f24646adfb"
+      },
+      "local_rights_ref": "https://archive.fdic.gov/Content%20and%20Copyright",
+      "expected_job": "failed",
+      "physical_pages": 288
+    }
+  ]
+}

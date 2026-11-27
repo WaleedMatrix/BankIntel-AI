@@ -145,6 +145,18 @@ The defaults are one second between idle polls, a 45-second lease, and 70 second
 
 Run `python -m scripts.benchmark_ingestion` with the local OCR setup for a disposable offline benchmark. In an isolated Compose test network use `python -m scripts.benchmark_ingestion --database-service`. See the [job lifecycle and retry policy](../architecture/09-ingestion-worker-and-job-lifecycle.md).
 
+## Phase 2 evaluation
+
+Use `python -m pytest --database --require-database --cov=bankintel --cov-fail-under=90 --cov-report=term-missing -rs` to run the existing manifest, persistence, migration and worker checks. Run the native and OCR evaluation commands above separately to retain the quality counts. For an uncached container check, run `docker build --no-cache --progress plain --tag bankintel-ai:task206-clean .` followed by `python -u scripts/validate_container.py --image bankintel-ai:task206-clean --skip-build`. A package hash mismatch stops acceptance of the failed download. Retry with clean inputs and keep the resulting smoke and offline OCR evidence separate.
+
+The [public evaluation manifest](../../reports/public-document-corpus.json) names the exact approved capture bytes. Confirm permitted local use, acquire and hash the files, and keep the staging and output roots outside Git. Provide a newly migrated scratch PostgreSQL instance with server setting `bankintel.disposable=on`, a separate private artifact root and local English OCR. For a container, use an internal-only database network, a read-only input mount and a non-root worker. Point `BANKINTEL_DB_*` to the disposable service explicitly.
+
+```text
+python scripts/evaluate_public_documents.py reports/public-document-corpus.json <private-staging> <private-artifact-root>
+```
+
+The evaluator checks for the disposable marker and an empty catalog. It prints operational counts and retains submitted originals and derivatives in the caller's private environment for reviewed retention. Dataset revisions require new fingerprints and source review. See the [public findings and annotation scope](../../reports/real-world-document-evaluation.md).
+
 ## Troubleshooting
 
 | Symptom | Diagnostic and recovery |
