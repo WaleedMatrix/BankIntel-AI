@@ -42,6 +42,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 205 adds an internal PostgreSQL queue and a separate worker for [durable asynchronous document ingestion](docs/architecture/09-ingestion-worker-and-job-lifecycle.md). See the [ingestion benchmark and validation](reports/ingestion-orchestration-validation.md).
 - Task 206 consolidates the [Phase 2 evaluation](reports/phase-02-document-intelligence-validation.md), [public corpus findings](reports/real-world-document-evaluation.md), and [document intelligence interfaces](docs/architecture/10-document-intelligence-overview.md). Local synthetic and reliability gates passed. Broader acceptance remains conditional on the quality and operational gates in the report.
 - Task 207 adds trusted table expectations, separates fixed OCR budgets from temporary contention, and defines internal evidence eligibility. See the [hardening evaluation and controlled acceptance recommendation](reports/document-intelligence-hardening-validation.md).
+- Task 301 prepares eligible sealed runs and produces deterministic chunks with exact span and table provenance. Use the [evidence preparation interfaces](docs/architecture/11-evidence-preparation-and-chunking.md) and run the [offline strategy comparison](reports/chunking-strategy-evaluation.md) with `python -m scripts.evaluate_chunks`. Lexical and semantic retrieval are planned.
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites

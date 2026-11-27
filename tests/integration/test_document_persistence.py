@@ -49,13 +49,23 @@ from bankintel.documents.extraction_history import (
     _run_values,
 )
 from bankintel.documents.identity import DocumentIdentity, DocumentVersionIdentity
-from bankintel.documents.manifest import IngestionManifest, RightsStatus, SourceEntry, SourceKind
+from bankintel.documents.manifest import (
+    AccessClassification,
+    DateState,
+    IngestionManifest,
+    RightsStatus,
+    SourceEntry,
+    SourceKind,
+)
 from bankintel.documents.ocr import extract_with_ocr
 from bankintel.documents.ocr_engine import OcrConfig, OcrLimits
 from bankintel.documents.pdf import PdfLimits, extract_pdf
 from bankintel.documents.persistence import PersistenceError, PersistenceIssue
 from bankintel.documents.persistence_schema import artifacts, pages, runs, versions
 from bankintel.documents.validation import AcceptedInput, evaluate_manifest
+from bankintel.retrieval.chunking import build_chunks
+from bankintel.retrieval.contracts import canonical_json
+from bankintel.retrieval.evidence import EvidencePreparation, EvidenceRejected, EvidenceSelection
 from scripts import evaluate_native_pdfs, evaluate_ocr
 from tests.integration.conftest import alembic_config
 
@@ -789,3 +799,92 @@ async def test_authoritative_lineage_and_indexes(
             "ix_extraction_runs_history",
             "ix_extraction_blocks_page",
         } <= indexes
+
+
+async def test_chunk_preparation_reconstructs_selected_accepted_run(
+    catalog: DocumentCatalog,
+    sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    source = await catalog.register_source(trusted_source())
+    dates: dict[str, object] = {
+        "published": {"state": "unknown"},
+        "effective_from": {"state": "known", "value": "2020-01-01"},
+        "effective_until": {"state": "not_applicable"},
+    }
+    original = await catalog.register_version(*admitted(source, dates=dates))
+    history = ExtractionHistory(sessions)
+    stamp = datetime.now(UTC)
+
+    def attempt_for(body: str) -> ExtractionAttempt:
+        return ExtractionAttempt(
+            run_id=uuid4(),
+            started_at=stamp,
+            completed_at=stamp,
+            configuration=ExtractionConfiguration(pdf=PdfLimits()),
+            parser=EngineVersion(name="synthetic-test", version="1"),
+            result=ExtractionResult(
+                version=original.manifest.version,
+                page_count=2,
+                status=ExtractionStatus.COMPLETE,
+                blocks=(
+                    ContentBlock(
+                        source_page=SourcePage(page_number=1),
+                        section_path=("Controls",),
+                        block_type=BlockType.HEADING,
+                        method=ExtractionMethod.NATIVE,
+                        text="Controls",
+                    ),
+                    ContentBlock(
+                        source_page=SourcePage(page_number=2),
+                        section_path=("Controls",),
+                        block_type=BlockType.PARAGRAPH,
+                        method=ExtractionMethod.NATIVE,
+                        text=body,
+                    ),
+                ),
+                errors=(),
+            ),
+        )
+
+    old_run = await history.save(attempt_for("Keep the approved control record."))
+    new_run = await history.save(attempt_for("A distinct extraction requires explicit selection."))
+    service = EvidencePreparation(catalog, ExtractionHistory(sessions))
+    selection = EvidenceSelection(
+        version_id=original.manifest.version.version_id,
+        run_id=old_run.run_id,
+        permitted_access=frozenset({AccessClassification.INTERNAL}),
+    )
+    selected = await service.prepare(selection)
+    assert selected.result == old_run.result
+    assert selected.scope.artifact_sha256 == original.artifact.sha256
+    assert selected.scope.dates.published.state is DateState.UNKNOWN
+    first = build_chunks(selected)
+    assert [f.source.page.page_number for f in first.payload.chunks[0].payload.text] == [1, 2]
+    assert first.payload.chunks[0].payload.text[1].text == "Keep the approved control record."
+    assert canonical_json(build_chunks(await service.prepare(selection))) == canonical_json(first)
+    other = await service.prepare(selection.model_copy(update={"run_id": new_run.run_id}))
+    assert build_chunks(other).chunk_set_id != first.chunk_set_id
+
+    successor_dates = {**dates, "effective_from": {"state": "known", "value": "2024-07-01"}}
+    successor = await catalog.register_version(
+        *admitted(
+            source,
+            document=original.manifest.version.document.document_key,
+            revision="rev-2",
+            supersedes="rev-1",
+            dates=successor_dates,
+        )
+    )
+    wrong_version = selection.model_copy(
+        update={"version_id": successor.manifest.version.version_id}
+    )
+    with pytest.raises(EvidenceRejected, match="version_mismatch"):
+        await service.prepare(wrong_version)
+    with pytest.raises(EvidenceRejected, match="successor_applies"):
+        await service.prepare(selection)
+    before = selection.model_copy(update={"as_of": date(2024, 6, 30)})
+    assert (await service.prepare(before)).result == old_run.result
+    on_start = selection.model_copy(update={"as_of": date(2024, 7, 1)})
+    with pytest.raises(EvidenceRejected, match="successor_applies"):
+        await service.prepare(on_start)
+    assert await history.get_run(old_run.run_id) == old_run
