@@ -119,10 +119,11 @@ jobs:
           test -r "$tessdata_file"
           echo "BANKINTEL_TESSERACT=/usr/bin/tesseract" >> "$GITHUB_ENV"
           echo "BANKINTEL_TESSDATA=$(dirname "$tessdata_file")" >> "$GITHUB_ENV"
-      - name: Test full suite with disposable PostgreSQL
+      - name: Test full suite and ingestion worker with disposable PostgreSQL
         run: >-
           python -m pytest --database --require-database -rs --cov=bankintel --cov-fail-under=90
           --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=junit.xml
+          --capture=tee-sys
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

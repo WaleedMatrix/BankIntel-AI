@@ -44,7 +44,7 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-Expect a healthy service and `0002_document_persistence (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
+Expect a healthy service and `0003_durable_ingestion (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
 
 ## Start the API and check health
 
@@ -132,6 +132,18 @@ Configure the same private absolute root for every catalog instance that shares 
 Configure OCR using the steps above before running the required PostgreSQL suite. The tests provision a disposable PostgreSQL server and clean their temporary artifact roots. To run inside its Compose test network, use `--database-service` with the existing disposable marker. Each integration module creates and drops its own database in that service. The Windows and Linux unit/HTTP gate uses `.coveragerc-unit` for the database-independent code. The required PostgreSQL job covers all application modules and applies the same 90% threshold.
 
 Downgrade testing must use disposable PostgreSQL. Revision `0002_document_persistence` is destructive to its own metadata and extraction rows on downgrade. An ordinary rollback or downgrade leaves filesystem objects. Use `DocumentCatalog.orphan_candidates()` for read-only inspection. Review the [recovery rules](../architecture/08-document-persistence.md) before any manual retention action.
+
+## Run the ingestion worker
+
+Apply the migration explicitly and pre-create a private absolute artifact root. The trusted submitter and worker use the same root. Grant write permission only to the service account or submitter that publishes verified originals. Provide existing `BANKINTEL_DB_*` values through the environment and configure the optional offline OCR engine as described above. Use a separate worker database principal. It needs SELECT on document and artifact records, SELECT and the required INSERT and UPDATE privileges on queue and extraction rows, and USAGE on the schema. Keep schema ownership, migration privileges and redistribution policy controls with their distinct principals.
+
+```powershell
+python -m bankintel.documents.ingestion_worker --artifact-root D:\bankintel-private --concurrency 2
+```
+
+The defaults are one second between idle polls, a 45-second lease, and 70 seconds to drain work on shutdown. Override them with `--poll-seconds`, `--lease-seconds` and `--shutdown-seconds`. Use `--retry-base-seconds`, `--retry-max-seconds` and `--retry-jitter-fraction` to set bounded backoff. Ctrl+C or SIGTERM stops new polling and drains existing work. After a forced exit, outstanding claims remain recoverable by expiry. For a container, use the same module command with an explicitly mounted private root owned or readable by UID 10001. The API process does not launch this worker.
+
+Run `python -m scripts.benchmark_ingestion` with the local OCR setup for a disposable offline benchmark. In an isolated Compose test network use `python -m scripts.benchmark_ingestion --database-service`. See the [job lifecycle and retry policy](../architecture/09-ingestion-worker-and-job-lifecycle.md).
 
 ## Troubleshooting
 

@@ -221,54 +221,57 @@ class ExtractionHistory:
     async def save(self, attempt: ExtractionAttempt) -> ExtractionAttempt:
         """Publish a complete historical attempt or replay exactly the original run."""
         async with transaction(self._sessions) as session:
-            version_id = attempt.result.version.version_id
-            if (
-                await session.scalar(
-                    select(versions.c.version_id).where(versions.c.version_id == version_id)
-                )
-                is None
-            ):
-                raise PersistenceError(PersistenceIssue.VERSION_NOT_FOUND)
-            new = await session.scalar(
-                insert(runs)
-                .values(**_run_values(attempt))
-                .on_conflict_do_nothing(index_elements=[runs.c.run_id])
-                .returning(runs.c.run_id)
-            )
-            if new is None:
-                existing = await _read_run(session, attempt.run_id)
-                if existing is None or existing != attempt:
-                    raise PersistenceError(PersistenceIssue.RUN_CONFLICT)
-                return existing
+            return await self.save_in(session, attempt)
 
-            assessments = {
-                page.page_number: page.model_dump(mode="json") for page in attempt.result.pages
-            }
-            page_records = [
-                {
-                    "run_id": attempt.run_id,
-                    "page_number": number,
-                    "assessment": assessments.get(number),
-                }
-                for number in sorted(_page_numbers(attempt.result))
-            ]
-            if page_records:
-                await session.execute(insert(pages), page_records)
-            if attempt.result.blocks:
-                await session.execute(
-                    insert(blocks),
-                    [
-                        _block_values(attempt.run_id, i, block)
-                        for i, block in enumerate(attempt.result.blocks)
-                    ],
-                )
-            await session.execute(
-                update(runs).where(runs.c.run_id == attempt.run_id).values(sealed=True)
+    async def save_in(self, session: AsyncSession, attempt: ExtractionAttempt) -> ExtractionAttempt:
+        version_id = attempt.result.version.version_id
+        if (
+            await session.scalar(
+                select(versions.c.version_id).where(versions.c.version_id == version_id)
             )
-            stored = await _read_run(session, attempt.run_id)
-            if stored is None:
-                raise PersistenceError(PersistenceIssue.DATABASE_FAILURE)
-            return stored
+            is None
+        ):
+            raise PersistenceError(PersistenceIssue.VERSION_NOT_FOUND)
+        new = await session.scalar(
+            insert(runs)
+            .values(**_run_values(attempt))
+            .on_conflict_do_nothing(index_elements=[runs.c.run_id])
+            .returning(runs.c.run_id)
+        )
+        if new is None:
+            existing = await _read_run(session, attempt.run_id)
+            if existing is None or existing != attempt:
+                raise PersistenceError(PersistenceIssue.RUN_CONFLICT)
+            return existing
+
+        assessments = {
+            page.page_number: page.model_dump(mode="json") for page in attempt.result.pages
+        }
+        page_records = [
+            {
+                "run_id": attempt.run_id,
+                "page_number": number,
+                "assessment": assessments.get(number),
+            }
+            for number in sorted(_page_numbers(attempt.result))
+        ]
+        if page_records:
+            await session.execute(insert(pages), page_records)
+        if attempt.result.blocks:
+            await session.execute(
+                insert(blocks),
+                [
+                    _block_values(attempt.run_id, i, block)
+                    for i, block in enumerate(attempt.result.blocks)
+                ],
+            )
+        await session.execute(
+            update(runs).where(runs.c.run_id == attempt.run_id).values(sealed=True)
+        )
+        stored = await _read_run(session, attempt.run_id)
+        if stored is None:
+            raise PersistenceError(PersistenceIssue.DATABASE_FAILURE)
+        return stored
 
     async def get_run(self, run_id: UUID) -> ExtractionAttempt | None:
         async with transaction(self._sessions) as session:

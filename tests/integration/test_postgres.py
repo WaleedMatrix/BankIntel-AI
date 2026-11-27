@@ -83,8 +83,14 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
                 )
                 assert document_table == (
                     "document_versions"
-                    if expected_revision == "0002_document_persistence"
+                    if expected_revision in {"0002_document_persistence", "0003_durable_ingestion"}
                     else None
+                )
+                queue_table = await connection.scalar(
+                    text("SELECT to_regclass('public.ingestion_jobs')::text")
+                )
+                assert queue_table == (
+                    "ingestion_jobs" if expected_revision == "0003_durable_ingestion" else None
                 )
                 extension = await connection.scalar(
                     text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
@@ -99,14 +105,18 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
 
     command.upgrade(config, "0001_enable_vector")
     run_async(inspect("0001_enable_vector"))
+    command.upgrade(config, "0002_document_persistence")
+    run_async(inspect("0002_document_persistence"))
     command.upgrade(config, "head")
+    run_async(inspect("0003_durable_ingestion"))
+    command.downgrade(config, "0002_document_persistence")
     run_async(inspect("0002_document_persistence"))
     command.downgrade(config, "0001_enable_vector")
     run_async(inspect("0001_enable_vector"))
     command.downgrade(config, "base")
     run_async(inspect(None))
     command.upgrade(config, "head")
-    run_async(inspect("0002_document_persistence"))
+    run_async(inspect("0003_durable_ingestion"))
 
 
 def test_readiness_with_working_postgresql(database_settings: Settings) -> None:

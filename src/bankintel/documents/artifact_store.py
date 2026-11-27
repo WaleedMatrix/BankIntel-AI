@@ -76,6 +76,12 @@ class LocalArtifactStore:
         for directory in (*reversed(self._root.parents), self._root):
             _directory(directory)
 
+    def check_ready(self) -> None:
+        try:
+            self._check_root()
+        except OSError:
+            raise ArtifactError(ArtifactIssue.IO) from None
+
     def _object(self, digest: str, *, create_shard: bool = False) -> Path:
         if not _DIGEST.fullmatch(digest):
             raise ArtifactError(ArtifactIssue.UNSAFE_PATH)

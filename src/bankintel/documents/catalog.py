@@ -39,6 +39,13 @@ class VersionRecord:
     predecessor_id: str | None
 
 
+@dataclass(frozen=True)
+class ArtifactReconciliation:
+    orphan_candidates: tuple[str, ...]
+    missing_referenced: tuple[str, ...]
+    unreadable: tuple[str, ...]
+
+
 class TrustedRightsDecision(RedistributionApproval):
     status: Literal[RightsStatus.APPROVED, RightsStatus.DENIED]
     reviewer_ref: Label
@@ -170,102 +177,106 @@ class DocumentCatalog:
 
     async def get_version(self, version_id: str) -> VersionRecord | None:
         async with transaction(self._sessions) as session:
-            return await _version(session, version_id)
+            return await self.get_version_in(session, version_id)
+
+    async def get_version_in(self, session: AsyncSession, version_id: str) -> VersionRecord | None:
+        return await _version(session, version_id)
 
     async def register_version(self, intake: AcceptedInput, content: bytes) -> VersionRecord:
         """Register a verified snapshot with protected lineage and first-record semantics."""
+        async with transaction(self._sessions) as session:
+            return await self.register_version_in(session, intake, content)
+
+    async def register_version_in(
+        self, session: AsyncSession, intake: AcceptedInput, content: bytes
+    ) -> VersionRecord:
         manifest = intake.manifest
         if manifest.media_type not in {MediaType.PDF, MediaType.TEXT}:
             raise PersistenceError(PersistenceIssue.UNSUPPORTED_MEDIA)
         identity = manifest.version
         document = identity.document
-        async with transaction(self._sessions) as session:
-            source_row = (
-                (
-                    await session.execute(
-                        select(sources).where(sources.c.source_id == document.source_id)
-                    )
-                )
-                .mappings()
-                .one_or_none()
-            )
-            if source_row is None:
-                raise PersistenceError(PersistenceIssue.UNKNOWN_SOURCE)
-            if not manifest.matches_source(_source(source_row)):
-                raise PersistenceError(PersistenceIssue.SOURCE_MISMATCH)
-
-            await session.execute(
-                insert(documents)
-                .values(
-                    document_id=document.document_id,
-                    source_id=document.source_id,
-                    document_key=document.document_key,
-                )
-                .on_conflict_do_nothing(index_elements=[documents.c.document_id])
-            )
-            # Serialize all version changes for this logical document, including its first version.
+        source_row = (
             (
                 await session.execute(
-                    select(documents.c.document_id)
-                    .where(documents.c.document_id == document.document_id)
-                    .with_for_update()
+                    select(sources).where(sources.c.source_id == document.source_id)
                 )
-            ).scalar_one()
-            previous = await _version(session, identity.version_id)
-            if previous is not None:
-                if not same_version_metadata(previous.manifest, manifest):
-                    raise PersistenceError(PersistenceIssue.VERSION_CONFLICT)
-                artifact = await asyncio.to_thread(
-                    self._store.publish, manifest.content_sha256, content
-                )
-                if previous.artifact != artifact:
-                    raise ArtifactError(ArtifactIssue.INTEGRITY)
-                return previous
+            )
+            .mappings()
+            .one_or_none()
+        )
+        if source_row is None:
+            raise PersistenceError(PersistenceIssue.UNKNOWN_SOURCE)
+        if not manifest.matches_source(_source(source_row)):
+            raise PersistenceError(PersistenceIssue.SOURCE_MISMATCH)
 
-            predecessor_id: str | None = None
-            if manifest.supersedes is not None:
-                predecessor_id = DocumentVersionIdentity(
-                    document=document, version_key=manifest.supersedes
-                ).version_id
-                valid = await session.scalar(
-                    select(versions.c.version_id).where(
-                        versions.c.version_id == predecessor_id,
-                        versions.c.document_id == document.document_id,
-                    )
-                )
-                if valid is None:
-                    raise PersistenceError(PersistenceIssue.INVALID_SUPERSESSION)
-            elif (
-                await session.scalar(
-                    select(versions.c.version_id).where(
-                        versions.c.document_id == document.document_id,
-                        versions.c.predecessor_id.is_(None),
-                    )
-                )
-                is not None
-            ):
-                raise PersistenceError(PersistenceIssue.INVALID_SUPERSESSION)
-
+        await session.execute(
+            insert(documents)
+            .values(
+                document_id=document.document_id,
+                source_id=document.source_id,
+                document_key=document.document_key,
+            )
+            .on_conflict_do_nothing(index_elements=[documents.c.document_id])
+        )
+        # Serialize all version changes for this logical document, including its first version.
+        (
+            await session.execute(
+                select(documents.c.document_id)
+                .where(documents.c.document_id == document.document_id)
+                .with_for_update()
+            )
+        ).scalar_one()
+        previous = await _version(session, identity.version_id)
+        if previous is not None:
+            if not same_version_metadata(previous.manifest, manifest):
+                raise PersistenceError(PersistenceIssue.VERSION_CONFLICT)
             artifact = await asyncio.to_thread(
                 self._store.publish, manifest.content_sha256, content
             )
-            await session.execute(
-                insert(artifacts)
-                .values(sha256=artifact.sha256, size_bytes=artifact.size_bytes)
-                .on_conflict_do_nothing(index_elements=[artifacts.c.sha256])
-            )
-            actual_size = await session.scalar(
-                select(artifacts.c.size_bytes).where(artifacts.c.sha256 == artifact.sha256)
-            )
-            if actual_size != artifact.size_bytes:
+            if previous.artifact != artifact:
                 raise ArtifactError(ArtifactIssue.INTEGRITY)
-            await session.execute(
-                insert(versions).values(**_version_values(manifest, predecessor_id))
+            return previous
+
+        predecessor_id: str | None = None
+        if manifest.supersedes is not None:
+            predecessor_id = DocumentVersionIdentity(
+                document=document, version_key=manifest.supersedes
+            ).version_id
+            valid = await session.scalar(
+                select(versions.c.version_id).where(
+                    versions.c.version_id == predecessor_id,
+                    versions.c.document_id == document.document_id,
+                )
             )
-            recorded = await _version(session, identity.version_id)
-            if recorded is None:
-                raise PersistenceError(PersistenceIssue.DATABASE_FAILURE)
-            return recorded
+            if valid is None:
+                raise PersistenceError(PersistenceIssue.INVALID_SUPERSESSION)
+        elif (
+            await session.scalar(
+                select(versions.c.version_id).where(
+                    versions.c.document_id == document.document_id,
+                    versions.c.predecessor_id.is_(None),
+                )
+            )
+            is not None
+        ):
+            raise PersistenceError(PersistenceIssue.INVALID_SUPERSESSION)
+
+        artifact = await asyncio.to_thread(self._store.publish, manifest.content_sha256, content)
+        await session.execute(
+            insert(artifacts)
+            .values(sha256=artifact.sha256, size_bytes=artifact.size_bytes)
+            .on_conflict_do_nothing(index_elements=[artifacts.c.sha256])
+        )
+        actual_size = await session.scalar(
+            select(artifacts.c.size_bytes).where(artifacts.c.sha256 == artifact.sha256)
+        )
+        if actual_size != artifact.size_bytes:
+            raise ArtifactError(ArtifactIssue.INTEGRITY)
+        await session.execute(insert(versions).values(**_version_values(manifest, predecessor_id)))
+        recorded = await _version(session, identity.version_id)
+        if recorded is None:
+            raise PersistenceError(PersistenceIssue.DATABASE_FAILURE)
+        return recorded
 
     async def version_history(self, document_id: str) -> tuple[VersionRecord, ...]:
         async with transaction(self._sessions) as session:
@@ -322,6 +333,9 @@ class DocumentCatalog:
         record = await self.get_version(version_id)
         if record is None:
             raise PersistenceError(PersistenceIssue.VERSION_NOT_FOUND)
+        return await self.read_verified_artifact(record)
+
+    async def read_verified_artifact(self, record: VersionRecord) -> bytes:
         content = await asyncio.to_thread(self._store.read, record.artifact.sha256)
         if len(content) != record.artifact.size_bytes:
             raise ArtifactError(ArtifactIssue.INTEGRITY)
@@ -334,6 +348,41 @@ class DocumentCatalog:
                 (await session.scalars(select(versions.c.artifact_sha256).distinct())).all()
             )
             return tuple(key for key in published if key not in referenced)
+
+    async def reconcile_artifacts(self) -> ArtifactReconciliation:
+        published = await asyncio.to_thread(self._store.published_keys)
+        async with transaction(self._sessions) as session:
+            referenced = dict(
+                (digest, size)
+                for digest, size in (
+                    await session.execute(
+                        select(artifacts.c.sha256, artifacts.c.size_bytes)
+                        .join(versions, versions.c.artifact_sha256 == artifacts.c.sha256)
+                        .distinct()
+                    )
+                )
+            )
+
+        def inspect() -> ArtifactReconciliation:
+            orphans: list[str] = []
+            missing: list[str] = []
+            unreadable: list[str] = []
+            for key in sorted(set(published) | referenced.keys()):
+                try:
+                    content = self._store.read(key)
+                except ArtifactError as error:
+                    if error.issue is ArtifactIssue.NOT_FOUND and key in referenced:
+                        missing.append(key)
+                    else:
+                        unreadable.append(key)
+                    continue
+                if key not in referenced:
+                    orphans.append(key)
+                elif len(content) != referenced[key]:
+                    unreadable.append(key)
+            return ArtifactReconciliation(tuple(orphans), tuple(missing), tuple(unreadable))
+
+        return await asyncio.to_thread(inspect)
 
     async def record_trusted_decision(self, decision: TrustedRightsDecision) -> int:
         version_id = decision.version.version_id

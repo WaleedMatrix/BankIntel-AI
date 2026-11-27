@@ -39,6 +39,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - [Security threat model](docs/architecture/03-security-and-threat-model.md) and [data governance](docs/architecture/04-data-governance.md)
 - [Engineering roadmap](docs/roadmap.md), [local development runbook](docs/runbooks/local-development.md), and [technical debt](docs/technical-debt.md)
 - Phase 2 adds [offline manifest validation](docs/architecture/05-document-ingestion-contracts.md) and [native PDF extraction](docs/architecture/06-pdf-extraction-pipeline.md), including physical page evidence, ruled tables, and OCR routing. See the [synthetic evaluation](reports/native-pdf-extraction-evaluation.md). The [offline OCR pipeline](docs/architecture/07-ocr-and-mixed-page-pipeline.md) recognizes selected English scans. See the [OCR evaluation](reports/ocr-extraction-evaluation.md). Task 204 adds [internal versioned persistence](docs/architecture/08-document-persistence.md) and [validation evidence](reports/document-persistence-validation.md).
+- Task 205 adds an internal PostgreSQL queue and a separate worker for [durable asynchronous document ingestion](docs/architecture/09-ingestion-worker-and-job-lifecycle.md). See the [ingestion benchmark and validation](reports/ingestion-orchestration-validation.md).
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites
@@ -108,7 +109,7 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-The expected revision is `0002_document_persistence (head)`.
+The expected revision is `0003_durable_ingestion (head)`.
 
 | Variable suffix after `BANKINTEL_DB_` | Default and purpose |
 | --- | --- |
@@ -123,7 +124,7 @@ The Compose service binds `127.0.0.1:5433` to container port `5432`. Its Postgre
 
 If startup fails, run `docker compose ps db` and inspect recent logs locally with `docker compose logs --tail 30 db`. Use `Get-NetTCPConnection -LocalPort 5433 -State Listen` to identify a port conflict. Leave unrelated containers and the persistent volume in place.
 
-Run migrations explicitly before deploying schema-dependent code. The initial migration requires a PostgreSQL superuser to install pgvector, unless an administrator has provisioned the extension already. A separate migration role needs schema DDL and privileges to manage the Alembic version table. Downgrading below `0002_document_persistence` destroys persisted document and extraction data and leaves private artifacts in place. The vector extension is preserved.
+Run migrations explicitly before deploying schema-dependent code. The initial migration requires a PostgreSQL superuser to install pgvector, unless an administrator has provisioned the extension already. A separate migration role needs schema DDL and privileges to manage the Alembic version table. Downgrading below `0003_durable_ingestion` destroys queue and attempt history. Downgrading below `0002_document_persistence` also destroys persisted document and extraction data and leaves private artifacts in place. The vector extension is preserved.
 
 On Windows, start Uvicorn from the repository root with a selector event loop.
 
