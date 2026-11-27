@@ -130,7 +130,7 @@ def main() -> None:
         )
         run(*migration, "upgrade", "head")
         revision = run(*migration, "current", capture=True)
-        assert revision == "0001_enable_vector (head)", revision
+        assert revision == "0002_document_persistence (head)", revision
         print(f"Alembic revision: {revision}", flush=True)
         run("up", "-d", "--no-build", "api")
         binding = run("port", "api", "8000", capture=True)

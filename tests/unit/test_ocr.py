@@ -2,11 +2,14 @@ import os
 import struct
 import subprocess
 import sys
+from contextlib import closing
 from io import BytesIO, TextIOWrapper
 from pathlib import Path
 from typing import Any
 
+import pypdfium2
 import pytest
+from PIL import Image, ImageChops
 from pydantic import ValidationError
 
 from bankintel.documents import ocr, ocr_engine, ocr_render
@@ -100,8 +103,31 @@ def test_render_selected_physical_page(name: str) -> None:
 def test_blank_and_generator_determinism() -> None:
     generated = fixtures()
     assert set(generated) == set(gold())
+    assert generated == fixtures()
     for name, data in generated.items():
-        assert (ROOT / f"synthetic-{name}.pdf").read_bytes() == data
+        checked_in = (ROOT / f"synthetic-{name}.pdf").read_bytes()
+        # zlib versions can encode identical scan pixels differently.
+        with pypdfium2.PdfDocument(checked_in) as original, pypdfium2.PdfDocument(data) as rebuilt:
+            assert len(original) == len(rebuilt)
+            for index in range(len(original)):
+                with closing(original[index]) as old, closing(rebuilt[index]) as new:
+                    assert (
+                        old.get_textpage().get_text_range() == new.get_textpage().get_text_range()
+                    )
+                expected = ocr_render.render_page(checked_in, index + 1, 72, 1_000_000)
+                actual = ocr_render.render_page(data, index + 1, 72, 1_000_000)
+                if name == "unicode" and expected != actual:
+                    # Rasterization of the bundled TrueType face varies across platforms.
+                    assert expected.startswith(b"P") and actual.startswith(b"P")
+                    with Image.open(BytesIO(expected[1:])) as before:
+                        with Image.open(BytesIO(actual[1:])) as after:
+                            assert before.size == after.size
+                            histogram = ImageChops.difference(before, after).histogram()
+                    assert sum(value * count for value, count in enumerate(histogram)) <= (
+                        0.004 * 255 * sum(histogram)
+                    )
+                else:
+                    assert expected == actual
     _, pdf = load_fixture("blank")
     assert ocr_render.render_page(pdf, 1, 180, 4_000_000) == b"B"
 

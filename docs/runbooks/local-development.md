@@ -44,7 +44,7 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-Expect a healthy service and `0001_enable_vector (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
+Expect a healthy service and `0002_document_persistence (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
 
 ## Start the API and check health
 
@@ -76,9 +76,9 @@ python -m ruff check .
 python -m ruff format --check .
 python -m mypy src migrations scripts
 python -m pytest tests/unit
-python -m pytest -m 'not database' --cov=bankintel --cov-fail-under=90 --cov-report=term-missing
+python -m pytest -m 'not database' --cov=bankintel --cov-config=.coveragerc-unit --cov-fail-under=90 --cov-report=term-missing
 python -m pytest -v -m database --database --require-database -rs
-python -m pytest --database --require-database --cov=bankintel --cov-report=term-missing -rs
+python -m pytest --database --require-database --cov=bankintel --cov-fail-under=90 --cov-report=term-missing -rs
 docker build --platform linux/amd64 -t bankintel-ai:validation .
 python -u scripts/validate_container.py
 ```
@@ -124,6 +124,14 @@ python scripts/evaluate_ocr.py --require-engine
 The upstream fast English file and the Debian English package matched SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`. Verify the configured file with `sha256sum` on Linux or `Get-FileHash -Algorithm SHA256 (Join-Path $env:BANKINTEL_TESSDATA 'eng.traineddata')` on Windows. Download or replace the file during setup. The application reads the installed data at execution time.
 
 Set these operating-system variables separately from the application dotenv file. Ordinary unit tests use synthetic adapter responses. CI requires a working engine and English pack in a network-disabled application container. Missing prerequisites fail the benchmark. [Windows release](https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606) ? [Winget fingerprint](https://github.com/microsoft/winget-pkgs/blob/master/manifests/u/UB-Mannheim/TesseractOCR/5.4.0.20240606/UB-Mannheim.TesseractOCR.installer.yaml) ? [Fast language data](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0)
+
+## Private document persistence
+
+Configure the same private absolute root for every catalog instance that shares a database. Create it before constructing `LocalArtifactStore`. Use a dedicated service-account ACL on Windows or owner-only permissions on Linux. For repository-local development use the ignored `artifacts/` directory. Off-repository private storage is also supported. The Docker build allowlist excludes stored bytes.
+
+Configure OCR using the steps above before running the required PostgreSQL suite. The tests provision a disposable PostgreSQL server and clean their temporary artifact roots. To run inside its Compose test network, use `--database-service` with the existing disposable marker. Each integration module creates and drops its own database in that service. The Windows and Linux unit/HTTP gate uses `.coveragerc-unit` for the database-independent code. The required PostgreSQL job covers all application modules and applies the same 90% threshold.
+
+Downgrade testing must use disposable PostgreSQL. Revision `0002_document_persistence` is destructive to its own metadata and extraction rows on downgrade. An ordinary rollback or downgrade leaves filesystem objects. Use `DocumentCatalog.orphan_candidates()` for read-only inspection. Review the [recovery rules](../architecture/08-document-persistence.md) before any manual retention action.
 
 ## Troubleshooting
 

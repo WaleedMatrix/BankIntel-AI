@@ -122,6 +122,10 @@ def _version_metadata(manifest: IngestionManifest) -> dict[str, object]:
     return fields
 
 
+def same_version_metadata(first: IngestionManifest, second: IngestionManifest) -> bool:
+    return _version_metadata(first) == _version_metadata(second)
+
+
 def evaluate_manifest(
     raw: bytes,
     corpus_root: Path,
@@ -156,7 +160,7 @@ def evaluate_manifest(
 
     existing = accepted_versions.get(manifest.version)
     if existing is not None:
-        if _version_metadata(existing) != _version_metadata(manifest):
+        if not same_version_metadata(existing, manifest):
             return _fail(Issue.VERSION_CONFLICT)
         return AcceptedInput(outcome="duplicate", manifest=existing)
 
