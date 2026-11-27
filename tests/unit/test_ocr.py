@@ -26,6 +26,7 @@ from bankintel.documents.extraction import (
     SourcePage,
     Table,
 )
+from bankintel.documents.ingestion_processor import classify
 from bankintel.documents.ocr import extract_with_ocr, merge_page
 from bankintel.documents.ocr_engine import OcrConfig, OcrLimits, recognize_page
 from bankintel.documents.pdf import PdfLimits
@@ -334,12 +335,14 @@ def test_partial_pdf_keeps_native_and_routes_by_physical_page(
     assert result.status == "partial"
     assert result.errors[0].page_number == 3
     assert result.errors[0].code is (
-        ExtractionErrorCode.OCR_TASK_LIMIT if limit == 1 else ExtractionErrorCode.OCR_TIMEOUT
+        ExtractionErrorCode.OCR_PAGE_LIMIT if limit == 1 else ExtractionErrorCode.OCR_TIMEOUT
     )
     assert [block for block in result.blocks if block.method == ExtractionMethod.NATIVE] == list(
         native.blocks
     )
     assert result.pages[1].ocr is not None
+    if limit == 1:
+        assert classify(result) is None, "A fixed page budget must not schedule another attempt"
     assert ExtractionResult.model_validate_json(result.model_dump_json()) == result
 
 
@@ -353,7 +356,7 @@ def test_blank_ocr_and_concurrent_cap(config: OcrConfig, monkeypatch: pytest.Mon
     assert result.pages[0].ocr == OcrEvidence(status=OcrStatus.BLANK)
     with ocr._SLOTS, ocr._SLOTS:
         capped = extract_with_ocr(intake, data, config=config)
-    assert capped.errors[0].code is ExtractionErrorCode.OCR_TASK_LIMIT
+    assert capped.errors[0].code is ExtractionErrorCode.OCR_SLOT_BUSY
 
 
 def test_invalid_evidence_rejected() -> None:

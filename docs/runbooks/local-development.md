@@ -157,6 +157,10 @@ python scripts/evaluate_public_documents.py reports/public-document-corpus.json 
 
 The evaluator checks for the disposable marker and an empty catalog. It prints operational counts and retains submitted originals and derivatives in the caller's private environment for reviewed retention. Dataset revisions require new fingerprints and source review. See the [public findings and annotation scope](../../reports/real-world-document-evaluation.md).
 
+For Task 207 comparison, first run the recorded Task 206 evaluator and corpus at the baseline revision in a disposable catalog. Keep its private root and PostgreSQL service available. Run the current evaluator against the same verified originals with `--reprocess` to create independent jobs and compare prior runs. The evaluator requires the same accepted manifests. The current corpus declares H.8 table expectations on physical pages 2, 5, 9 and 20. Only a trusted operator may add expectations to a processing request.
+
+`ocr_page_limit` means the fixed per-document allowance was reached. Use an explicit new reviewed request for configuration changes. `ocr_slot_busy` uses existing bounded backoff. A missing OCR executable or English language data is a terminal configuration failure. Retained partial evidence stays available for review. See [the human-review worksheet](../../reports/public-document-human-review.csv) and keep filled reference text and reviewer notes private.
+
 ## Troubleshooting
 
 | Symptom | Diagnostic and recovery |

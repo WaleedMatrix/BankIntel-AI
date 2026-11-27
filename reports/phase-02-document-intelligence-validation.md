@@ -1,5 +1,7 @@
 # Phase 2 document intelligence validation
 
+Task 206 outcomes below are historical. See the [Task 207 re-evaluation and updated acceptance recommendation](document-intelligence-hardening-validation.md).
+
 **Conditional acceptance for internal, controlled evaluation.** Windows and Linux passed all 236 baseline tests, and the standard clean container passed on retry. Six public originals exercised admission, persistence, and durable ingestion. They exposed a structured-table coverage gap and an OCR retry classification problem. Human-verified samples, Pakistani corpus approval, and exact-commit hosted CI remain promotion gates.
 
 The baseline checkout was clean on `Doc-intelligence` at `99f27442cac485d5a3d36eaad2f5eccf2dc5a45e`. The [architecture and Phase 3 handoff](../docs/architecture/10-document-intelligence-overview.md) describe implemented interfaces and transaction boundaries. The [public evaluation](real-world-document-evaluation.md) records the 13-candidate screen, six actual document outcomes and annotation scope.

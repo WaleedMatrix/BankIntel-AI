@@ -4,10 +4,16 @@ import hashlib
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, Literal, Self
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
-from pydantic import AwareDatetime, model_validator
+from pydantic import (
+    AwareDatetime,
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 from sqlalchemy import RowMapping, Select, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -38,6 +44,21 @@ class OcrVersion(EngineVersion):
 class ExtractionConfiguration(Contract):
     pdf: PdfLimits
     ocr: OcrLimits | None = None
+    required_table_pages: tuple[Annotated[int, Field(ge=1, le=100)], ...] = ()
+
+    @model_validator(mode="after")
+    def validate_required_pages(self) -> Self:
+        if self.required_table_pages != tuple(sorted(set(self.required_table_pages))):
+            raise ValueError("Required table pages must be unique and increasing")
+        return self
+
+    @model_serializer(mode="wrap")
+    def serialize_configuration(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        snapshot: dict[str, Any] = handler(self)
+        if not self.required_table_pages:
+            # Old job and run fingerprints cover exactly the original fields.
+            snapshot.pop("required_table_pages", None)
+        return snapshot
 
     @property
     def sha256(self) -> str:

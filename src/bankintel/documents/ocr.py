@@ -91,10 +91,10 @@ def _apply(
         selected += 1
         number = page.page_number
         outcome: OcrEvidence | ExtractionErrorCode
-        if unavailable is not None:
+        if selected > limits.max_pages:
+            outcome = ExtractionErrorCode.OCR_PAGE_LIMIT
+        elif unavailable is not None:
             outcome = unavailable
-        elif selected > limits.max_pages:
-            outcome = ExtractionErrorCode.OCR_TASK_LIMIT
         else:
             outcome = recognize_page(
                 content, number, config, limits, min(deadline, monotonic() + limits.page_seconds)
@@ -157,7 +157,7 @@ def extract_with_ocr(
     if issue is not None:
         return _apply(native, content, config, ocr_limits, issue)
     if not _SLOTS.acquire(blocking=False):
-        return _apply(native, content, config, ocr_limits, ExtractionErrorCode.OCR_TASK_LIMIT)
+        return _apply(native, content, config, ocr_limits, ExtractionErrorCode.OCR_SLOT_BUSY)
     try:
         return _apply(native, content, config, ocr_limits, None)
     finally:

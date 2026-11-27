@@ -1,6 +1,8 @@
 
 # Real-world document evaluation
 
+Task 206 results below are historical. Compare them with the [Task 207 rerun](document-intelligence-hardening-validation.md). The [24-page human-review worksheet](public-document-human-review.csv) lists the original sample and leaves reference fields pending.
+
 On 27 November 2026 the corpus screen identified 13 official-source candidates. Six U.S. regulator documents were acquired for isolated local evaluation under the publisher policies below. Seven Pakistani candidates remain excluded pending local-use review or access verification. The measured cohort covers the existing English pipeline and provides no Pakistani accuracy estimate.
 
 ## Acquisition and rights
