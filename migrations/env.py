@@ -7,6 +7,10 @@ from sqlalchemy.pool import NullPool
 
 from bankintel.core.config import get_settings
 from bankintel.database.base import Base
+from bankintel.documents import (
+    ingestion_schema,  # noqa: F401 -- register queue metadata
+    persistence_schema,  # noqa: F401 -- register document metadata
+)
 
 
 def run_migrations_offline() -> None:

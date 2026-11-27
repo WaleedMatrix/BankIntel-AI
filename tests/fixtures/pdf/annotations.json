@@ -1,0 +1,527 @@
+{
+  "label": "SYNTHETIC Task 202 manually annotated expectations",
+  "cases": [
+    {
+      "name": "circular",
+      "category": "regulatory",
+      "status": "complete",
+      "pages": [
+        "native_text"
+      ],
+      "blocks": [
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "SYNTHETIC Regulatory Circular",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "1 Scope",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular",
+            "1 Scope"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Record the evidence source.",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular",
+            "1 Scope"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "list_item",
+          "text": "- Keep the original reference.",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular",
+            "1 Scope"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "policy",
+      "category": "policy",
+      "status": "complete",
+      "pages": [
+        "native_text",
+        "native_text"
+      ],
+      "printed_labels": [
+        "10",
+        "11"
+      ],
+      "blocks": [
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "SYNTHETIC Training Bank",
+          "section_path": [],
+          "flags": [
+            "running_header"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "SYNTHETIC Evidence Policy",
+          "section_path": [
+            "SYNTHETIC Evidence Policy"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "1 Review",
+          "section_path": [
+            "SYNTHETIC Evidence Policy",
+            "1 Review"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "1.1 Evidence",
+          "section_path": [
+            "SYNTHETIC Evidence Policy",
+            "1 Review",
+            "1.1 Evidence"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Record the reviewed source.",
+          "section_path": [
+            "SYNTHETIC Evidence Policy",
+            "1 Review",
+            "1.1 Evidence"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Printed page 10",
+          "section_path": [],
+          "flags": [
+            "running_footer"
+          ]
+        },
+        {
+          "page": 2,
+          "type": "paragraph",
+          "text": "SYNTHETIC Training Bank",
+          "section_path": [],
+          "flags": [
+            "running_header"
+          ]
+        },
+        {
+          "page": 2,
+          "type": "paragraph",
+          "text": "Keep the original page reference.",
+          "section_path": [
+            "SYNTHETIC Evidence Policy",
+            "1 Review",
+            "1.1 Evidence"
+          ]
+        },
+        {
+          "page": 2,
+          "type": "heading",
+          "text": "1.2 Escalation",
+          "section_path": [
+            "SYNTHETIC Evidence Policy",
+            "1 Review",
+            "1.2 Escalation"
+          ]
+        },
+        {
+          "page": 2,
+          "type": "paragraph",
+          "text": "Escalate unclear evidence.",
+          "section_path": [
+            "SYNTHETIC Evidence Policy",
+            "1 Review",
+            "1.2 Escalation"
+          ]
+        },
+        {
+          "page": 2,
+          "type": "paragraph",
+          "text": "Printed page 11",
+          "section_path": [],
+          "flags": [
+            "running_footer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "statement",
+      "category": "financial",
+      "status": "complete",
+      "pages": [
+        "native_text"
+      ],
+      "blocks": [
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "SYNTHETIC Financial Statement",
+          "section_path": [
+            "SYNTHETIC Financial Statement"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "table",
+          "section_path": [
+            "SYNTHETIC Financial Statement"
+          ],
+          "table": {
+            "header_rows": 1,
+            "rows": [
+              [
+                "Item",
+                "Amount",
+                "Notes"
+              ],
+              [
+                "Réserves",
+                "€1,245.50",
+                "*"
+              ],
+              [
+                "Adjustment",
+                "(£12.30)",
+                ""
+              ]
+            ],
+            "footnotes": [
+              "* Synthetic illustrative figures only."
+            ]
+          }
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "* Synthetic illustrative figures only.",
+          "section_path": [
+            "SYNTHETIC Financial Statement"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "columns",
+      "category": "layout",
+      "status": "complete",
+      "pages": [
+        "native_text"
+      ],
+      "blocks": [
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "SYNTHETIC Two-column Circular",
+          "section_path": [
+            "SYNTHETIC Two-column Circular"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Left column first.",
+          "section_path": [
+            "SYNTHETIC Two-column Circular"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Left column second.",
+          "section_path": [
+            "SYNTHETIC Two-column Circular"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Right column first.",
+          "section_path": [
+            "SYNTHETIC Two-column Circular"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Right column second.",
+          "section_path": [
+            "SYNTHETIC Two-column Circular"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scan",
+      "category": "raster",
+      "status": "failed",
+      "pages": [
+        "image_only"
+      ],
+      "ocr": [
+        1
+      ],
+      "errors": [
+        [
+          "ocr_required",
+          1
+        ]
+      ],
+      "blocks": []
+    },
+    {
+      "name": "mixed",
+      "category": "raster",
+      "status": "partial",
+      "pages": [
+        "native_text",
+        "image_only",
+        "mixed_content",
+        "blank"
+      ],
+      "ocr": [
+        2,
+        3
+      ],
+      "errors": [
+        [
+          "ocr_required",
+          2
+        ],
+        [
+          "ocr_required",
+          3
+        ]
+      ],
+      "blocks": [
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "SYNTHETIC Regulatory Circular",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "1 Scope",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular",
+            "1 Scope"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Record the evidence source.",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular",
+            "1 Scope"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "list_item",
+          "text": "- Keep the original reference.",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular",
+            "1 Scope"
+          ]
+        },
+        {
+          "page": 3,
+          "type": "heading",
+          "text": "SYNTHETIC Raster Appendix",
+          "section_path": [
+            "SYNTHETIC Raster Appendix"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blank",
+      "category": "raster",
+      "status": "failed",
+      "pages": [
+        "blank"
+      ],
+      "errors": [
+        [
+          "no_content",
+          null
+        ]
+      ],
+      "blocks": []
+    },
+    {
+      "name": "truncated",
+      "category": "invalid",
+      "status": "failed",
+      "errors": [
+        [
+          "invalid_pdf",
+          null
+        ]
+      ],
+      "blocks": []
+    },
+    {
+      "name": "encrypted",
+      "category": "invalid",
+      "status": "failed",
+      "errors": [
+        [
+          "encrypted_pdf",
+          null
+        ]
+      ],
+      "blocks": []
+    },
+    {
+      "name": "page-limit",
+      "category": "limit",
+      "status": "failed",
+      "limits": {
+        "max_pages": 2
+      },
+      "errors": [
+        [
+          "page_limit",
+          null
+        ]
+      ],
+      "blocks": []
+    },
+    {
+      "name": "file-limit",
+      "fixture": "circular",
+      "category": "limit",
+      "status": "failed",
+      "limits": {
+        "max_bytes": 64
+      },
+      "errors": [
+        [
+          "file_limit",
+          null
+        ]
+      ],
+      "blocks": []
+    },
+    {
+      "name": "active-marker",
+      "category": "unsupported-feature",
+      "status": "complete",
+      "pages": [
+        "native_text"
+      ],
+      "flags": [
+        "unsupported_feature"
+      ],
+      "blocks": [
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "SYNTHETIC Regulatory Circular",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "1 Scope",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular",
+            "1 Scope"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Record the evidence source.",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular",
+            "1 Scope"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "list_item",
+          "text": "- Keep the original reference.",
+          "section_path": [
+            "SYNTHETIC Regulatory Circular",
+            "1 Scope"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ambiguous",
+      "category": "layout",
+      "status": "failed",
+      "pages": [
+        "review_required"
+      ],
+      "errors": [
+        [
+          "page_review_required",
+          1
+        ]
+      ],
+      "blocks": []
+    },
+    {
+      "name": "broken-grid",
+      "category": "financial",
+      "status": "partial",
+      "pages": [
+        "native_text"
+      ],
+      "errors": [
+        [
+          "unsupported_layout",
+          1
+        ]
+      ],
+      "blocks": [
+        {
+          "page": 1,
+          "type": "heading",
+          "text": "SYNTHETIC Table Review",
+          "section_path": [
+            "SYNTHETIC Table Review"
+          ]
+        },
+        {
+          "page": 1,
+          "type": "paragraph",
+          "text": "Grid rules do not connect.",
+          "section_path": [
+            "SYNTHETIC Table Review"
+          ]
+        }
+      ]
+    }
+  ]
+}

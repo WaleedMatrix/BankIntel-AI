@@ -1,0 +1,7 @@
+SYNTHETIC INTERNAL BANKING POLICY v2
+
+1 Review
+Record the reviewer and decision.
+
+Team | Review interval
+Training | 14 days

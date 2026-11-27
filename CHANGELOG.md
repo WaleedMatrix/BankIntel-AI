@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — Phase 2 document intelligence
+
+- Added source-scoped identity, trusted provenance, verified intake and private versioned originals.
+- Added native PDF extraction, page-level evidence, supported ruled tables and bounded offline English OCR.
+- Added sealed extraction history and a durable PostgreSQL worker queue with retries, leases and fencing.
+- Recorded synthetic regressions, reliability and performance checks, governed public-document findings, and the conditional [Phase 2 acceptance recommendation](reports/phase-02-document-intelligence-validation.md).
+
 ## 0.1.0 — Phase 1 foundation
 
 - Established the Python 3.11 modular monolith, wheel packaging, FastAPI factory, validated settings and health API.

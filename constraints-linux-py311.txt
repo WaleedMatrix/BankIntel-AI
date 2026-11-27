@@ -7,9 +7,11 @@ ast-serialize==0.13.1
 boolean.py==5.0
 cachecontrol==0.15.0
 certifi==2026.11.20
+cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
 coverage==7.17.5
+cryptography==50.0.2
 cyclonedx-python-lib==11.12.0
 defusedxml==0.7.1
 editables==0.6
@@ -35,7 +37,10 @@ opentelemetry-api==1.45.2
 packageurl-python==0.17.6
 packaging==26.4
 pathspec==1.1.1
+pdfminer.six==20260107
+pdfplumber==0.11.11
 pgvector==0.5.1
+pillow==13.0.0
 pip==26.3
 pip-api==0.0.35
 pip-audit==2.10.1
@@ -44,12 +49,14 @@ platformdirs==4.14.8
 pluggy==1.7.0
 psycopg==3.3.9
 psycopg-binary==3.3.9
+pycparser==3.12
 pydantic==2.14.4
 pydantic-core==2.50.5
 pydantic-settings==2.16.3
 pygments==2.21.0
 pyparsing==3.3.3
 py-serializable==2.2.0
+pypdfium2==5.15.2
 pytest==9.2.0
 pytest-cov==7.1.0
 python-dotenv==1.2.4

@@ -1,0 +1,6 @@
+{
+  "fixture_label": "SYNTHETIC malformed manifest",
+  "schema_version": 1,
+  "title": "SYNTHETIC manifest deliberately omits classification and provenance",
+  "access": "invented-classification"
+}

@@ -83,8 +83,8 @@ jobs:
           python -m pip check
       - name: Test without PostgreSQL
         run: >-
-          python -m pytest -m 'not database' --cov=bankintel --cov-fail-under=90
-          --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=junit.xml
+          python -m pytest -m 'not database' --cov=bankintel --cov-config=.coveragerc-unit
+          --cov-fail-under=90 --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=junit.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -110,10 +110,20 @@ jobs:
         run: |
           python -m pip install pip==26.3
           python -m pip install -c constraints-linux-py311.txt --build-constraint constraints-linux-py311.txt -e '.[dev]'
-      - name: Test disposable PostgreSQL
+      - name: Provision OCR for required persistence round trips
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng
+          tessdata_file="$(dpkg-query -L tesseract-ocr-eng | grep '/eng[.]traineddata$')"
+          test -x /usr/bin/tesseract
+          test -r "$tessdata_file"
+          echo "BANKINTEL_TESSERACT=/usr/bin/tesseract" >> "$GITHUB_ENV"
+          echo "BANKINTEL_TESSDATA=$(dirname "$tessdata_file")" >> "$GITHUB_ENV"
+      - name: Test full suite and ingestion worker with disposable PostgreSQL
         run: >-
-          python -m pytest -m database --database --require-database -rs
-          --cov=bankintel --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=junit.xml
+          python -m pytest --database --require-database -rs --cov=bankintel --cov-fail-under=90
+          --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=junit.xml
+          --capture=tee-sys
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -134,3 +144,9 @@ jobs:
         with:
           python-version: "3.11"
       - run: python scripts/validate_container.py
+      - name: Require offline OCR evaluation
+        run: |
+          docker run --pull never --rm --network none --read-only --tmpfs /tmp:mode=1777 \
+            --mount "type=bind,source=$PWD/scripts,target=/work/scripts,readonly" \
+            --mount "type=bind,source=$PWD/tests/fixtures/ocr,target=/work/tests/fixtures/ocr,readonly" \
+            bankintel-ai:validation python /work/scripts/evaluate_ocr.py --require-engine

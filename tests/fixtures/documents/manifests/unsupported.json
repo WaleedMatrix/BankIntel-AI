@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "version": {
+    "document": {
+      "source_id": "synthetic-bankintel-lab",
+      "document_key": "unsupported"
+    },
+    "version_key": "rev-1"
+  },
+  "title": "SYNTHETIC unsupported upload example",
+  "institution": "SYNTHETIC BankIntel Training Bank",
+  "provenance": {
+    "kind": "synthetic",
+    "generator": "hand-authored",
+    "generator_version": "task-201-v1",
+    "created_at": "2026-11-27T00:00:00Z"
+  },
+  "access": "internal",
+  "rights": {
+    "status": "not_applicable"
+  },
+  "dates": {
+    "published": {
+      "state": "not_applicable"
+    },
+    "effective_from": {
+      "state": "unknown"
+    },
+    "effective_until": {
+      "state": "unknown"
+    }
+  },
+  "lifecycle": "active",
+  "relative_path": "inputs/unsupported.txt",
+  "media_type": "application/zip",
+  "content_sha256": "486a3a8a7868e9df3b1c8cb217bf38ad593367686fce2e10ff623fb9bf273029"
+}

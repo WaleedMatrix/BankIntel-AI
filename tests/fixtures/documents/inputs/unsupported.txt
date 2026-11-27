@@ -1,0 +1,2 @@
+SYNTHETIC QUARANTINE SENTINEL
+A plain marker for an upload declared as an unsupported archive. It is intentionally not an archive.

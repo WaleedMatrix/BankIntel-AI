@@ -1,0 +1,12 @@
+[run]
+source = bankintel
+branch = True
+# These SQL paths have their 90% all-source gate in the required PostgreSQL job.
+omit =
+    */documents/catalog.py
+    */documents/extraction_history.py
+    */documents/ingestion_metrics.py
+    */documents/ingestion_queue.py
+    */documents/ingestion_schema.py
+    */documents/persistence.py
+    */documents/persistence_schema.py

@@ -32,7 +32,72 @@ CREATE_API_ROLE = r"""
 \getenv api_password POSTGRES_API_PASSWORD
 CREATE ROLE bankintel_api LOGIN PASSWORD :'api_password';
 GRANT CONNECT ON DATABASE bankintel_test TO bankintel_api;
+CREATE ROLE bankintel_worker LOGIN PASSWORD :'api_password';
+GRANT CONNECT ON DATABASE bankintel_test TO bankintel_worker;
 """
+
+GRANT_WORKER = """
+GRANT SELECT ON document_sources, documents, document_versions, document_artifacts
+TO bankintel_worker;
+GRANT SELECT, INSERT, UPDATE ON ingestion_jobs, ingestion_attempts, extraction_runs
+TO bankintel_worker;
+GRANT SELECT, INSERT ON extraction_pages, extraction_blocks TO bankintel_worker;
+"""
+
+
+def verify_worker(image: str, network: str, env: dict[str, str]) -> None:
+    def docker(*arguments: str) -> str:
+        return subprocess.check_output(
+            ["docker", *arguments], env=env, text=True, timeout=30, stderr=subprocess.STDOUT
+        ).strip()
+
+    worker = docker(
+        "run",
+        "--detach",
+        "--pull",
+        "never",
+        "--network",
+        network,
+        "--read-only",
+        "--tmpfs",
+        "/tmp:mode=1777",
+        "--tmpfs",
+        "/private:rw,uid=10001,gid=10001,mode=0700",
+        "--env",
+        "BANKINTEL_DB_HOST=db",
+        "--env",
+        "BANKINTEL_DB_PORT=5432",
+        "--env",
+        "BANKINTEL_DB_NAME=bankintel_test",
+        "--env",
+        "BANKINTEL_DB_USER=bankintel_worker",
+        "--env",
+        "BANKINTEL_DB_PASSWORD",
+        image,
+        "python",
+        "-m",
+        "bankintel.documents.ingestion_worker",
+        "--artifact-root",
+        "/private",
+    )
+    try:
+        deadline = time.monotonic() + 20
+        while True:
+            logs = docker("logs", worker)
+            if "event=ingestion_worker_started" in logs:
+                assert "ocr_issue=None" in logs
+                break
+            if docker("inspect", "--format", "{{.State.Running}}", worker) == "false":
+                raise RuntimeError("Non-root worker exited during startup")
+            if time.monotonic() >= deadline:
+                raise RuntimeError("Non-root worker did not start")
+            time.sleep(0.2)
+        docker("stop", "-t", "15", worker)
+        assert docker("inspect", "--format", "{{.State.ExitCode}}", worker) == "0"
+        assert "event=ingestion_worker_stopped" in docker("logs", worker)
+        print("Non-root ingestion worker started with OCR and shut down gracefully.", flush=True)
+    finally:
+        docker("rm", "-f", worker)
 
 
 def verify_http(port: str) -> None:
@@ -68,6 +133,7 @@ def verify_http(port: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--image", default="bankintel-ai:validation")
+    parser.add_argument("--skip-build", action="store_true", help="smoke-test an existing image")
     args = parser.parse_args()
     project = f"bankintel-smoke-{secrets.token_hex(6)}"
     db_password = secrets.token_urlsafe(32)
@@ -93,7 +159,8 @@ def main() -> None:
         return (result.stdout or "").strip()
 
     run("config", "--quiet")
-    run("build", "api")
+    if not args.skip_build:
+        run("build", "api")
     image = subprocess.check_output(["docker", "image", "inspect", args.image], text=True)
     config = json.loads(image)[0]
     assert config["Config"]["User"] == "10001:10001"
@@ -130,8 +197,14 @@ def main() -> None:
         )
         run(*migration, "upgrade", "head")
         revision = run(*migration, "current", capture=True)
-        assert revision == "0001_enable_vector (head)", revision
+        assert revision == "0003_durable_ingestion (head)", revision
         print(f"Alembic revision: {revision}", flush=True)
+        run(*psql, sql=GRANT_WORKER)
+        verify_worker(
+            args.image,
+            f"{project}_default",
+            {**env, "BANKINTEL_DB_PASSWORD": env["BANKINTEL_VALIDATION_API_PASSWORD"]},
+        )
         run("up", "-d", "--no-build", "api")
         binding = run("port", "api", "8000", capture=True)
         host, _, port = binding.rpartition(":")

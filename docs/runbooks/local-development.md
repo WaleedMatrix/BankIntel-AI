@@ -44,7 +44,7 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-Expect a healthy service and `0001_enable_vector (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
+Expect a healthy service and `0003_durable_ingestion (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
 
 ## Start the API and check health
 
@@ -76,9 +76,9 @@ python -m ruff check .
 python -m ruff format --check .
 python -m mypy src migrations scripts
 python -m pytest tests/unit
-python -m pytest -m 'not database' --cov=bankintel --cov-fail-under=90 --cov-report=term-missing
+python -m pytest -m 'not database' --cov=bankintel --cov-config=.coveragerc-unit --cov-fail-under=90 --cov-report=term-missing
 python -m pytest -v -m database --database --require-database -rs
-python -m pytest --database --require-database --cov=bankintel --cov-report=term-missing -rs
+python -m pytest --database --require-database --cov=bankintel --cov-fail-under=90 --cov-report=term-missing -rs
 docker build --platform linux/amd64 -t bankintel-ai:validation .
 python -u scripts/validate_container.py
 ```
@@ -96,6 +96,66 @@ python scripts/audit_dependencies.py constraints-linux-py311.txt --dev
 python scripts/audit_dependencies.py constraints-windows-py311.txt
 python scripts/audit_dependencies.py constraints-windows-py311.txt --dev
 ```
+
+## Offline OCR setup
+
+The provisioned runtime image includes Debian Bookworm Tesseract 5.3.0 and fast English data 4.1.0. Build the image before testing with networking disabled. The existing Compose and database test setup is independent of OCR.
+
+On Debian Bookworm, install the same versioned system packages:
+
+```bash
+sudo apt-get update
+sudo apt-get install --no-install-recommends tesseract-ocr=5.3.0-2 tesseract-ocr-eng=1:4.1.0-2 tesseract-ocr-osd=1:4.1.0-2
+export BANKINTEL_TESSERACT=/usr/bin/tesseract
+export BANKINTEL_TESSDATA=/usr/share/tesseract-ocr/5/tessdata
+tesseract --version
+python scripts/evaluate_ocr.py --require-engine
+```
+
+On Windows, use the verified UB Mannheim x64 Tesseract 5.4.0.20240606 release. Check the installer SHA-256 against the publisher URL entry in the Winget community manifest before provisioning. Keep an English fast 4.1.0 data file in a directory controlled by the operator. Set both absolute paths in the PowerShell session:
+
+```powershell
+$env:BANKINTEL_TESSERACT = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
+$env:BANKINTEL_TESSDATA = 'C:\Program Files\Tesseract-OCR\tessdata'
+& $env:BANKINTEL_TESSERACT --version
+python scripts/evaluate_ocr.py --require-engine
+```
+
+The upstream fast English file and the Debian English package matched SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`. Verify the configured file with `sha256sum` on Linux or `Get-FileHash -Algorithm SHA256 (Join-Path $env:BANKINTEL_TESSDATA 'eng.traineddata')` on Windows. Download or replace the file during setup. The application reads the installed data at execution time.
+
+Set these operating-system variables separately from the application dotenv file. Ordinary unit tests use synthetic adapter responses. CI requires a working engine and English pack in a network-disabled application container. Missing prerequisites fail the benchmark. [Windows release](https://github.com/UB-Mannheim/tesseract/releases/tag/v5.4.0.20240606) ? [Winget fingerprint](https://github.com/microsoft/winget-pkgs/blob/master/manifests/u/UB-Mannheim/TesseractOCR/5.4.0.20240606/UB-Mannheim.TesseractOCR.installer.yaml) ? [Fast language data](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0)
+
+## Private document persistence
+
+Configure the same private absolute root for every catalog instance that shares a database. Create it before constructing `LocalArtifactStore`. Use a dedicated service-account ACL on Windows or owner-only permissions on Linux. For repository-local development use the ignored `artifacts/` directory. Off-repository private storage is also supported. The Docker build allowlist excludes stored bytes.
+
+Configure OCR using the steps above before running the required PostgreSQL suite. The tests provision a disposable PostgreSQL server and clean their temporary artifact roots. To run inside its Compose test network, use `--database-service` with the existing disposable marker. Each integration module creates and drops its own database in that service. The Windows and Linux unit/HTTP gate uses `.coveragerc-unit` for the database-independent code. The required PostgreSQL job covers all application modules and applies the same 90% threshold.
+
+Downgrade testing must use disposable PostgreSQL. Revision `0002_document_persistence` is destructive to its own metadata and extraction rows on downgrade. An ordinary rollback or downgrade leaves filesystem objects. Use `DocumentCatalog.orphan_candidates()` for read-only inspection. Review the [recovery rules](../architecture/08-document-persistence.md) before any manual retention action.
+
+## Run the ingestion worker
+
+Apply the migration explicitly and pre-create a private absolute artifact root. The trusted submitter and worker use the same root. Grant write permission only to the service account or submitter that publishes verified originals. Provide existing `BANKINTEL_DB_*` values through the environment and configure the optional offline OCR engine as described above. Use a separate worker database principal. It needs SELECT on document and artifact records, SELECT and the required INSERT and UPDATE privileges on queue and extraction rows, and USAGE on the schema. Keep schema ownership, migration privileges and redistribution policy controls with their distinct principals.
+
+```powershell
+python -m bankintel.documents.ingestion_worker --artifact-root D:\bankintel-private --concurrency 2
+```
+
+The defaults are one second between idle polls, a 45-second lease, and 70 seconds to drain work on shutdown. Override them with `--poll-seconds`, `--lease-seconds` and `--shutdown-seconds`. Use `--retry-base-seconds`, `--retry-max-seconds` and `--retry-jitter-fraction` to set bounded backoff. Ctrl+C or SIGTERM stops new polling and drains existing work. After a forced exit, outstanding claims remain recoverable by expiry. For a container, use the same module command with an explicitly mounted private root owned or readable by UID 10001. The API process does not launch this worker.
+
+Run `python -m scripts.benchmark_ingestion` with the local OCR setup for a disposable offline benchmark. In an isolated Compose test network use `python -m scripts.benchmark_ingestion --database-service`. See the [job lifecycle and retry policy](../architecture/09-ingestion-worker-and-job-lifecycle.md).
+
+## Phase 2 evaluation
+
+Use `python -m pytest --database --require-database --cov=bankintel --cov-fail-under=90 --cov-report=term-missing -rs` to run the existing manifest, persistence, migration and worker checks. Run the native and OCR evaluation commands above separately to retain the quality counts. For an uncached container check, run `docker build --no-cache --progress plain --tag bankintel-ai:task206-clean .` followed by `python -u scripts/validate_container.py --image bankintel-ai:task206-clean --skip-build`. A package hash mismatch stops acceptance of the failed download. Retry with clean inputs and keep the resulting smoke and offline OCR evidence separate.
+
+The [public evaluation manifest](../../reports/public-document-corpus.json) names the exact approved capture bytes. Confirm permitted local use, acquire and hash the files, and keep the staging and output roots outside Git. Provide a newly migrated scratch PostgreSQL instance with server setting `bankintel.disposable=on`, a separate private artifact root and local English OCR. For a container, use an internal-only database network, a read-only input mount and a non-root worker. Point `BANKINTEL_DB_*` to the disposable service explicitly.
+
+```text
+python scripts/evaluate_public_documents.py reports/public-document-corpus.json <private-staging> <private-artifact-root>
+```
+
+The evaluator checks for the disposable marker and an empty catalog. It prints operational counts and retains submitted originals and derivatives in the caller's private environment for reviewed retention. Dataset revisions require new fingerprints and source review. See the [public findings and annotation scope](../../reports/real-world-document-evaluation.md).
 
 ## Troubleshooting
 
