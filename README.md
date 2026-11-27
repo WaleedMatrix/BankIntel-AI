@@ -43,6 +43,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 206 consolidates the [Phase 2 evaluation](reports/phase-02-document-intelligence-validation.md), [public corpus findings](reports/real-world-document-evaluation.md), and [document intelligence interfaces](docs/architecture/10-document-intelligence-overview.md). Local synthetic and reliability gates passed. Broader acceptance remains conditional on the quality and operational gates in the report.
 - Task 207 adds trusted table expectations, separates fixed OCR budgets from temporary contention, and defines internal evidence eligibility. See the [hardening evaluation and controlled acceptance recommendation](reports/document-intelligence-hardening-validation.md).
 - Task 301 prepares eligible sealed runs and produces deterministic chunks with exact span and table provenance. Use the [evidence preparation interfaces](docs/architecture/11-evidence-preparation-and-chunking.md) and run the [offline strategy comparison](reports/chunking-strategy-evaluation.md) with `python -m scripts.evaluate_chunks`. Lexical and semantic retrieval are planned.
+- Task 302 compares three pinned CPU embedding models and publishes immutable pgvector generations for selected evidence. The [embedding architecture](docs/architecture/12-embedding-generation-and-indexing.md) and [benchmark report](reports/embedding-model-evaluation.md) describe model setup, bounded representations and exact validation.
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites
@@ -112,7 +113,7 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-The expected revision is `0003_durable_ingestion (head)`.
+The expected revision is `0004_versioned_embeddings (head)`.
 
 | Variable suffix after `BANKINTEL_DB_` | Default and purpose |
 | --- | --- |

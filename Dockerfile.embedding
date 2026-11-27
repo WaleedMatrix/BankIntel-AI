@@ -1,0 +1,12 @@
+# Optional CPU worker/evaluation image. Build the standard application image first.
+ARG APP_IMAGE=bankintel-ai:validation
+FROM ${APP_IMAGE}
+USER root
+COPY constraints-linux-py311.txt constraints-embedding-py311.txt /tmp/
+RUN python -m ensurepip --upgrade \
+    && python -m pip install --no-cache-dir --only-binary=:all: \
+        -c /tmp/constraints-linux-py311.txt -c /tmp/constraints-embedding-py311.txt \
+        onnxruntime tokenizers numpy \
+    && python -m pip check
+ENV HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+USER 10001:10001

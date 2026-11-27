@@ -150,3 +150,58 @@ jobs:
             --mount "type=bind,source=$PWD/scripts,target=/work/scripts,readonly" \
             --mount "type=bind,source=$PWD/tests/fixtures/ocr,target=/work/tests/fixtures/ocr,readonly" \
             bankintel-ai:validation python /work/scripts/evaluate_ocr.py --require-engine
+
+  embedding-runtime:
+    name: Required offline embedding model (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            constraints: constraints-linux-py311.txt
+          - os: windows-2025
+            constraints: constraints-windows-py311.txt
+    env:
+      BANKINTEL_EMBEDDING_MODEL: e5
+      BANKINTEL_MODEL_ROOT: ${{ runner.temp }}/bankintel-models
+      CONSTRAINTS: ${{ matrix.constraints }}
+      HF_HUB_OFFLINE: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            ${{ matrix.constraints }}
+            constraints-embedding-py311.txt
+      - name: Install the pinned CPU environment
+        run: |
+          python -m pip install pip==26.3
+          python -m pip install -c "$CONSTRAINTS" -c constraints-embedding-py311.txt --build-constraint "$CONSTRAINTS" -e '.[dev,embedding]'
+          python -m pip check
+      - name: Provision and verify the pinned model
+        run: >-
+          python -m scripts.provision_embedding --model "$BANKINTEL_EMBEDDING_MODEL"
+          --root "$BANKINTEL_MODEL_ROOT"
+      - name: Require real-model tests and held-out evaluation
+        run: |
+          python -m pytest tests/embedding_runtime.py -q --junitxml=embedding-junit.xml
+          python -m scripts.evaluate_embeddings --model "$BANKINTEL_EMBEDDING_MODEL" --root "$BANKINTEL_MODEL_ROOT" --split held --output embedding-held.json
+      - name: Audit optional CPU dependencies
+        run: python -m pip_audit --no-deps -r constraints-embedding-py311.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: embedding-validation-${{ matrix.os }}
+          path: |
+            embedding-junit.xml
+            embedding-held.json

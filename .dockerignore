@@ -2,9 +2,11 @@
 # secrets, caches, coverage, editor settings, datasets, and model output.
 **
 !Dockerfile
+!Dockerfile.embedding
 !pyproject.toml
 !README.md
 !constraints-linux-py311.txt
+!constraints-embedding-py311.txt
 !alembic.ini
 !src/
 !src/bankintel/

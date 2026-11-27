@@ -83,14 +83,29 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
                 )
                 assert document_table == (
                     "document_versions"
-                    if expected_revision in {"0002_document_persistence", "0003_durable_ingestion"}
+                    if expected_revision
+                    in {
+                        "0002_document_persistence",
+                        "0003_durable_ingestion",
+                        "0004_versioned_embeddings",
+                    }
                     else None
                 )
                 queue_table = await connection.scalar(
                     text("SELECT to_regclass('public.ingestion_jobs')::text")
                 )
                 assert queue_table == (
-                    "ingestion_jobs" if expected_revision == "0003_durable_ingestion" else None
+                    "ingestion_jobs"
+                    if expected_revision in {"0003_durable_ingestion", "0004_versioned_embeddings"}
+                    else None
+                )
+                embeddings_table = await connection.scalar(
+                    text("SELECT to_regclass('public.evidence_embeddings')::text")
+                )
+                assert embeddings_table == (
+                    "evidence_embeddings"
+                    if expected_revision == "0004_versioned_embeddings"
+                    else None
                 )
                 extension = await connection.scalar(
                     text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
@@ -108,6 +123,8 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
     command.upgrade(config, "0002_document_persistence")
     run_async(inspect("0002_document_persistence"))
     command.upgrade(config, "head")
+    run_async(inspect("0004_versioned_embeddings"))
+    command.downgrade(config, "0003_durable_ingestion")
     run_async(inspect("0003_durable_ingestion"))
     command.downgrade(config, "0002_document_persistence")
     run_async(inspect("0002_document_persistence"))
@@ -116,7 +133,7 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
     command.downgrade(config, "base")
     run_async(inspect(None))
     command.upgrade(config, "head")
-    run_async(inspect("0003_durable_ingestion"))
+    run_async(inspect("0004_versioned_embeddings"))
 
 
 def test_readiness_with_working_postgresql(database_settings: Settings) -> None:

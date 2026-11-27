@@ -44,7 +44,7 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-Expect a healthy service and `0003_durable_ingestion (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
+Expect a healthy service and `0004_versioned_embeddings (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
 
 ## Start the API and check health
 
@@ -174,3 +174,30 @@ For Task 207 comparison, first run the recorded Task 206 evaluator and corpus at
 | Alembic fails | Compare `heads` and `current`, verify the database and migration role, and inspect the failing revision locally. For initial extension creation, use an authorized installer or have an administrator provision pgvector. Preserve data and avoid stamping past an unapplied migration. |
 | Required database tests report skips | Run the marked tests with `--database --require-database -rs`. Verify the Linux engine and pinned image. Diagnose the reported skip reason before treating the run as valid. |
 | Pinned installation fails | Verify Python 3.11 x64 and pip 26.3, correct platform pins, package registry connectivity, and compatible wheels. Retry in a fresh project venv and retain both constraints flags. |
+
+
+## Optional CPU embedding validation
+
+Keep model files under the ignored `models/task302` root or a private directory outside the checkout. Use a separate local Python environment for the optional CPU dependencies. Install with the base OS pins and the embedding constraints. The command below uses Linux pins. On Windows substitute `constraints-windows-py311.txt` in both places.
+
+```bash
+python -m pip install -c constraints-linux-py311.txt -c constraints-embedding-py311.txt --build-constraint constraints-linux-py311.txt -e '.[dev,embedding]'
+python -m pip check
+python -m scripts.provision_embedding --model e5 --root models/task302
+export BANKINTEL_EMBEDDING_MODEL=e5
+export BANKINTEL_MODEL_ROOT="$PWD/models/task302"
+python -m pytest tests/embedding_runtime.py -q
+python -m scripts.evaluate_embeddings --model e5 --root models/task302 --split held
+python -m pip_audit --no-deps -r constraints-embedding-py311.txt
+```
+
+In PowerShell set the two `BANKINTEL` variables through `$env:BANKINTEL_EMBEDDING_MODEL` and `$env:BANKINTEL_MODEL_ROOT`. Model and inference tests require explicit provisioning. A missing or corrupt bundle fails with an artifact error. Restore from the exact reviewed revision and SHA-256 manifest. Keep upstream cards and applicable license notices with the verified files.
+
+Use a read-only model mount and a network-disabled container after provisioning. The dedicated image layers optional CPU wheels onto a separately built application image. Mount the repository's `src`, `scripts`, `tests/fixtures` and `configs` read-only for development evaluator runs. The app's installed wheel supplies `bankintel` when code is packaged from the current task.
+
+```bash
+docker build -t bankintel-ai:validation .
+docker build -f Dockerfile.embedding -t bankintel-ai:embedding .
+```
+
+Run the PostgreSQL migrations explicitly. The embedding worker requires existing evidence read access and limited embedding-table read/insert privileges plus permission to update the generation seal. Keep migration ownership separate. Grant downstream access only after selecting explicit, authorized generation IDs. PostgreSQL test downgrades run against a disposable database. Downgrading from `0004_versioned_embeddings` removes embedding metadata and vectors while earlier document history remains available.

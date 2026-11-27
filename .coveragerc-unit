@@ -10,3 +10,5 @@ omit =
     */documents/ingestion_schema.py
     */documents/persistence.py
     */documents/persistence_schema.py
+    */embeddings/index.py
+    */embeddings/schema.py
