@@ -5,12 +5,26 @@ import os
 import tempfile
 from http.client import HTTPMessage
 from pathlib import Path
-from typing import IO
+from typing import IO, Protocol
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from bankintel.documents.identity import Contract
 from bankintel.embeddings.contracts import Artifact, EmbeddingError, EmbeddingIssue, ModelSpec
+
+
+class ArtifactBundle(Protocol):
+    @property
+    def key(self) -> str: ...
+
+    @property
+    def repository(self) -> str: ...
+
+    @property
+    def revision(self) -> str: ...
+
+    @property
+    def artifacts(self) -> tuple[Artifact, ...]: ...
 
 
 class ModelRegistry(Contract):
@@ -23,7 +37,7 @@ class ModelRegistry(Contract):
         return matches[0]
 
 
-def bundle_directory(root: Path, model: ModelSpec) -> Path:
+def bundle_directory(root: Path, model: ArtifactBundle) -> Path:
     return root / model.key / model.revision
 
 
@@ -33,7 +47,7 @@ def _verified(data: bytes, artifact: Artifact) -> bytes:
     return data
 
 
-def read_artifact(root: Path, model: ModelSpec, artifact: Artifact) -> bytes:
+def read_artifact(root: Path, model: ArtifactBundle, artifact: Artifact) -> bytes:
     directory = bundle_directory(root, model)
     path = directory / artifact.path
     try:
@@ -78,7 +92,7 @@ class _OfficialRedirects(HTTPRedirectHandler):
         return super().redirect_request(request, fp, code, msg, headers, newurl)
 
 
-def provision(root: Path, model: ModelSpec) -> None:
+def provision(root: Path, model: ArtifactBundle) -> None:
     """Download only configured, byte-bounded artifacts. Called by the operator CLI."""
     opener = build_opener(_OfficialRedirects())
     directory = bundle_directory(root, model)

@@ -238,3 +238,28 @@ python -m scripts.evaluate_hybrid --split held --selection /tmp/bankintel-hybrid
 ```
 
 Keep evaluation output and verified models in private ignored paths. Preview experiment results, branch depths and resource costs in the [fusion report](../../reports/hybrid-retrieval-evaluation.md).
+
+## Offline cross-encoder validation
+
+Reuse the optional E5 CPU package environment. Provision only reviewed model keys in a private model directory. The operator commands fetch the pinned graph, tokenizer and upstream model card once. The runtime verifies the same bytes on every model initialization.
+
+```bash
+python -m scripts.provision_reranker --model minilm-l6 --root models/task305
+python -m scripts.provision_reranker --model minilm-l12 --root models/task305
+export BANKINTEL_MODEL_ROOT="$PWD/models/task305"
+export BANKINTEL_RERANKER=minilm-l6
+python -m pytest tests/reranker_runtime.py -q
+```
+
+Use the disposable PostgreSQL procedure and the verified E5 bundle above. Save the development selection before running the regression split. Explicit model paths are operator configuration.
+
+```bash
+python -m scripts.evaluate_reranking --split dev --model-root models/task305 \
+  --embedding-root models/task302 --artifact-root /tmp/bankintel-rerank-artifacts \
+  --output /tmp/bankintel-rerank-dev.json
+python -m scripts.evaluate_reranking --split held --selection /tmp/bankintel-rerank-dev.json \
+  --model-root models/task305 --embedding-root models/task302 \
+  --artifact-root /tmp/bankintel-rerank-artifacts --output /tmp/bankintel-rerank-held.json
+```
+
+Use read-only model mounts and the isolated PostgreSQL socket procedure for a network-disabled Linux evaluation. [Reranking architecture](../architecture/15-reranking-and-query-understanding.md) · [Evaluation report](../../reports/neural-reranking-evaluation.md)

@@ -197,6 +197,14 @@ jobs:
         run: |
           python -m pytest tests/embedding_runtime.py -q --junitxml=embedding-junit.xml
           python -m scripts.evaluate_embeddings --model "$BANKINTEL_EMBEDDING_MODEL" --root "$BANKINTEL_MODEL_ROOT" --split held --output embedding-held.json
+      - name: Provision verified cross-encoders
+        run: |
+          python -m scripts.provision_reranker --model minilm-l6 --root "$BANKINTEL_MODEL_ROOT"
+          python -m scripts.provision_reranker --model minilm-l12 --root "$BANKINTEL_MODEL_ROOT"
+      - name: Require cross-encoder inference tests
+        run: |
+          BANKINTEL_RERANKER=minilm-l6 python -m pytest tests/reranker_runtime.py -q --junitxml=reranker-l6-junit.xml
+          BANKINTEL_RERANKER=minilm-l12 python -m pytest tests/reranker_runtime.py -q --junitxml=reranker-l12-junit.xml
       - name: Audit optional CPU dependencies
         run: python -m pip_audit --no-deps -r constraints-embedding-py311.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -206,3 +214,4 @@ jobs:
           path: |
             embedding-junit.xml
             embedding-held.json
+            reranker-*-junit.xml
