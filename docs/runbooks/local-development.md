@@ -222,3 +222,19 @@ python -m scripts.evaluate_retrieval --split held --selected-profile english-fie
 ```
 
 Set the held-out profile to the frozen development choice recorded in the report. Use separate disposable databases when comparing storage footprints. The local offline validation used network-disabled containers connected by a shared PostgreSQL Unix socket. Keep four mount categories distinct when running a container, including source/evaluator code, verified model artifacts, synthetic fixtures and the disposable socket. [Retrieval architecture](../architecture/13-retrieval-services.md) · [Evaluation report](../../reports/retrieval-baseline-evaluation.md)
+
+## Internal hybrid retrieval
+
+Reuse a single `RetrievalService` configured with the verified E5 provider. Supply it to `HybridRetrievalService` and pass the trusted candidate selections for both branches. Check branch status and any degraded marker before handing evidence downstream. Concurrent execution requires enough database pool capacity for separate sessions. [Hybrid architecture](../architecture/14-hybrid-retrieval.md)
+
+Use the disposable PostgreSQL settings from the retrieval evaluation above. Save the development result before running the regression holdout. The evaluator reads the selected configuration and judgment fingerprint from the development file.
+
+```bash
+python -m scripts.evaluate_hybrid --split dev --model-root models/task302 \
+  --artifact-root /tmp/bankintel-hybrid-artifacts --output /tmp/bankintel-hybrid-dev.json
+python -m scripts.evaluate_hybrid --split held --selection /tmp/bankintel-hybrid-dev.json \
+  --model-root models/task302 --artifact-root /tmp/bankintel-hybrid-artifacts \
+  --output /tmp/bankintel-hybrid-held.json
+```
+
+Keep evaluation output and verified models in private ignored paths. Preview experiment results, branch depths and resource costs in the [fusion report](../../reports/hybrid-retrieval-evaluation.md).

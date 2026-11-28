@@ -165,7 +165,6 @@ jobs:
             constraints: constraints-windows-py311.txt
     env:
       BANKINTEL_EMBEDDING_MODEL: e5
-      BANKINTEL_MODEL_ROOT: ${{ runner.temp }}/bankintel-models
       CONSTRAINTS: ${{ matrix.constraints }}
       HF_HUB_OFFLINE: '1'
       TOKENIZERS_PARALLELISM: 'false'
@@ -188,6 +187,8 @@ jobs:
           python -m pip install pip==26.3
           python -m pip install -c "$CONSTRAINTS" -c constraints-embedding-py311.txt --build-constraint "$CONSTRAINTS" -e '.[dev,embedding]'
           python -m pip check
+      - name: Set the local model directory
+        run: printf 'BANKINTEL_MODEL_ROOT=%s/bankintel-models\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Provision and verify the pinned model
         run: >-
           python -m scripts.provision_embedding --model "$BANKINTEL_EMBEDDING_MODEL"

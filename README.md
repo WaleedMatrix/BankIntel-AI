@@ -45,6 +45,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 301 prepares eligible sealed runs and produces deterministic chunks with exact span and table provenance. Use the [evidence preparation interfaces](docs/architecture/11-evidence-preparation-and-chunking.md) and run the [offline strategy comparison](reports/chunking-strategy-evaluation.md) with `python -m scripts.evaluate_chunks`.
 - Task 302 compares three pinned CPU embedding models and publishes immutable pgvector generations for selected evidence. The [embedding architecture](docs/architecture/12-embedding-generation-and-indexing.md) and [benchmark report](reports/embedding-model-evaluation.md) describe model setup, bounded representations and exact validation.
 - Task 303 adds separate internal PostgreSQL lexical and E5 semantic searches with explicit evidence scope and original source references. See the [retrieval architecture](docs/architecture/13-retrieval-services.md) and [benchmark](reports/retrieval-baseline-evaluation.md).
+- Task 304 combines the two governed rankings with reciprocal rank fusion. See the [hybrid retrieval architecture](docs/architecture/14-hybrid-retrieval.md) and [fusion evaluation](reports/hybrid-retrieval-evaluation.md).
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites

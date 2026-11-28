@@ -43,6 +43,8 @@ from bankintel.embeddings.inputs import prepare_passages
 from bankintel.retrieval.chunking import build_chunks
 from bankintel.retrieval.contracts import ChunkingConfiguration
 from bankintel.retrieval.evidence import EvidencePreparation, EvidenceSelection
+from bankintel.retrieval.fusion import BranchStatus, HybridConfiguration, HybridResults
+from bankintel.retrieval.hybrid import HybridRetrievalService
 from bankintel.retrieval.lexical_index import LexicalIndex, LexicalKey
 from bankintel.retrieval.lexical_schema import lexical_generations
 from bankintel.retrieval.lexical_terms import fields_for
@@ -493,6 +495,237 @@ async def test_semantic_best_segment_and_distinct_eligible_top_k(
         await service.search(query, scope, _SEM)
     with pytest.raises(RetrievalError, match=RetrievalIssue.MODEL_UNAVAILABLE):
         await RetrievalService(sessions, resolver).search(query, scope, _SEM)
+
+
+async def _publish_hybrid(
+    catalog: DocumentCatalog,
+    sessions: async_sessionmaker[AsyncSession],
+    provider: _SemanticProvider,
+    selection: EvidenceSelection,
+    coords: tuple[float, float],
+    *,
+    semantic_config: ChunkingConfiguration = _CONFIG,
+) -> CandidateSelection:
+    history = ExtractionHistory(sessions)
+    lexical = await LexicalIndex(sessions, ScopeResolver(catalog, history)).publish(
+        selection, _CONFIG, LexicalConfiguration()
+    )
+    chunks = build_chunks(
+        await EvidencePreparation(catalog, history).prepare(selection), semantic_config
+    )
+    inputs = prepare_passages(chunks, provider.model, provider.tokenizer)
+    vectors = tuple(provider.vector(item.segment_id, *coords) for item in inputs)
+    embedding = await EmbeddingStore(sessions).publish(
+        chunks, provider.model, provider.config, inputs, vectors
+    )
+    return target(selection, lexical=lexical, embedding=embedding)
+
+
+async def test_hybrid_both_branches_scope_top_k_and_table(
+    catalog: DocumentCatalog, sessions: async_sessionmaker[AsyncSession]
+) -> None:
+    history = ExtractionHistory(sessions)
+    resolver = ScopeResolver(catalog, history)
+    provider = _SemanticProvider()
+    table = Table(
+        rows=(("Category", "Reserve"), ("Covered", "(£20.25)"), ("Other", "")),
+        header_rows=1,
+        footnotes=("Fictional table evidence.",),
+    )
+    public_runs = (
+        await admitted_run(catalog, history, (phrase("Fictional settlement rule."),)),
+        await admitted_run(catalog, history, (financial(table),)),
+    )
+    internal = await admitted_run(
+        catalog,
+        history,
+        (phrase("Fictional settlement rule."), phrase("Covered Reserve. " * 15)),
+        access=_INTERNAL,
+    )
+    selected = [
+        await _publish_hybrid(catalog, sessions, provider, item, coords)
+        for item, coords in zip(
+            (*public_runs, internal), ((0.6, 0.8), (0.8, 0.6), (1.0, 0.0)), strict=True
+        )
+    ]
+    service = HybridRetrievalService(RetrievalService(sessions, resolver, provider=provider))
+    cfg = HybridConfiguration(lexical_depth=2, semantic_depth=2, limit=2)
+    scope = _scope(*selected)
+    query = SearchQuery(text="covered reserve")
+    only_public = await service.search(query, scope, cfg)
+    assert only_public == HybridResults.model_validate_json(only_public.model_dump_json())
+    assert {hit.evidence.scope.version.version_id for hit in only_public.results} == {
+        item.version_id for item in public_runs
+    }
+    assert only_public.diagnostics.candidate_union == 2
+    for branch in (only_public.diagnostics.lexical, only_public.diagnostics.semantic):
+        assert branch.retrieval is not None and branch.retrieval.excluded_targets == 1
+    winner = only_public.results[0]
+    assert winner.evidence.table is not None
+    assert (
+        winner.evidence.table.original == table
+        and winner.evidence.table.source.page.page_number == 2
+    )
+    assert [item.rank for item in winner.contributions] == [1, 1]
+    assert winner.fused_score == pytest.approx(2 / 61)
+    broad = scope.model_copy(update={"permitted_access": frozenset({_PUBLIC, _INTERNAL})})
+    wide = HybridConfiguration(lexical_depth=5, semantic_depth=5, limit=5, execution="concurrent")
+    full = await service.search(query, broad, wide)
+    assert full.results[0].evidence.scope.access is _INTERNAL
+    assert len({hit.parent_chunk_id for hit in full.results}) == full.diagnostics.candidate_union
+    same_text = await service.search(SearchQuery(text="settlement rule"), broad, wide)
+    duplicates = [
+        item
+        for item in same_text.results
+        if any(fragment.text == "Fictional settlement rule." for fragment in item.evidence.text)
+    ]
+    assert {item.evidence.scope.access for item in duplicates} == {_PUBLIC, _INTERNAL}
+    lex_only = selected[0].model_copy(update={"embedding_generation_id": None})
+    missing_coverage = await service.search(SearchQuery(text="settlement"), _scope(lex_only), cfg)
+    assert missing_coverage.diagnostics.semantic.status is BranchStatus.EMPTY
+    assert not missing_coverage.diagnostics.degraded and missing_coverage.results
+
+
+async def test_hybrid_stale_between_ranking_and_release_and_historical_scope(
+    catalog: DocumentCatalog,
+    sessions: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    history = ExtractionHistory(sessions)
+    provider = _SemanticProvider()
+    resolver = ScopeResolver(catalog, history)
+    backend = RetrievalService(sessions, resolver, provider=provider)
+    service = HybridRetrievalService(backend)
+    issued = {
+        "published": {"state": "known", "value": "2020-04-01"},
+        "effective_from": {"state": "known", "value": "2020-05-01"},
+        "effective_until": {"state": "not_applicable"},
+    }
+    old = await admitted_run(
+        catalog, history, (phrase("Fictional reserve evidence."),), dates=issued
+    )
+    selected = await _publish_hybrid(catalog, sessions, provider, old, (1.0, 0.0))
+    root_version = await catalog.get_version(old.version_id)
+    assert root_version is not None
+    verify = backend.verify_evidence
+
+    async def add_successor(*args: object) -> None:
+        await admitted_run(
+            catalog,
+            history,
+            (phrase("Replacement reserve evidence."),),
+            source_id=root_version.manifest.version.document.source_id,
+            document=root_version.manifest.version.document.document_key,
+            rev="rev-2",
+            supersedes="rev-1",
+            dates={**issued, "effective_from": {"state": "known", "value": "2024-01-01"}},
+        )
+        await verify(*args)
+
+    query = SearchQuery(text="reserve")
+    cfg = HybridConfiguration()
+    with monkeypatch.context() as patch:
+        patch.setattr(backend, "verify_evidence", add_successor)
+        with pytest.raises(RetrievalError, match=RetrievalIssue.STALE_EVIDENCE):
+            await service.search(query, _scope(selected), cfg)
+    assert not (await service.search(query, _scope(selected), cfg)).results
+    prior = await service.search(query, _scope(selected, as_of=date(2022, 1, 1)), cfg)
+    assert prior.results[0].evidence.scope.version.version_id == old.version_id
+    assert not (await service.search(query, _scope(selected, as_of=date(2025, 1, 1)), cfg)).results
+
+
+async def test_hybrid_generation_and_review_requirements_and_recovery(
+    catalog: DocumentCatalog, sessions: async_sessionmaker[AsyncSession]
+) -> None:
+    history = ExtractionHistory(sessions)
+    resolver = ScopeResolver(catalog, history)
+    provider = _SemanticProvider()
+    backend = RetrievalService(sessions, resolver, provider=provider)
+    service = HybridRetrievalService(backend)
+    cfg = HybridConfiguration(fallback="lexical_if_model_unavailable")
+    query = SearchQuery(text="threshold")
+    table = Table(rows=(("Fictional rate",), ("91.25%",)), header_rows=1)
+    partial = await admitted_run(
+        catalog,
+        history,
+        (phrase("Fictional threshold evidence."), financial(table, flagged=True)),
+        status=ExtractionStatus.PARTIAL,
+    )
+    reviewed = partial.model_copy(update={"review_confirmed": True})
+    selected = await _publish_hybrid(catalog, sessions, provider, reviewed, (1.0, 0.0))
+    bad_scope = _scope(selected.model_copy(update={"review_confirmed": False}))
+    assert not (await service.search(query, bad_scope, cfg)).results
+    good_scope = _scope(selected)
+    approved = await service.search(query, good_scope, cfg)
+    assert approved.results and all(item.evidence.table is None for item in approved.results)
+    flags = approved.results[0].evidence.scope.extraction_flags
+    assert QualityFlag.TABLE_STRUCTURE_UNCERTAIN in flags
+    assert (
+        await service.search(SearchQuery(text="91.25%"), good_scope, cfg)
+    ).diagnostics.lexical.status is BranchStatus.EMPTY
+    broken = selected.model_copy(update={"embedding_generation_id": "0" * 64})
+    with pytest.raises(RetrievalError, match=RetrievalIssue.GENERATION_MISSING):
+        await service.search(query, _scope(broken), cfg)
+    failed = await admitted_run(catalog, history, (), status=ExtractionStatus.FAILED)
+    forged_run = selected.model_copy(update={"run_id": failed.run_id})
+    with pytest.raises(RetrievalError, match=RetrievalIssue.EVIDENCE_MISMATCH):
+        await service.search(query, _scope(forged_run), cfg)
+    invalid_candidate = selected.model_copy(
+        update={"run_id": failed.run_id, "version_id": failed.version_id}
+    )
+    assert not (await service.search(query, _scope(invalid_candidate), cfg)).results
+    other = await _publish_hybrid(
+        catalog,
+        sessions,
+        provider,
+        reviewed,
+        (1.0, 0.0),
+        semantic_config=ChunkingConfiguration(overlap_tokens=24),
+    )
+    with pytest.raises(RetrievalError, match=RetrievalIssue.INCOMPATIBLE_GENERATION):
+        await service.search(query, _scope(other), cfg)
+    fallback = HybridRetrievalService(RetrievalService(sessions, resolver))
+    degraded = await fallback.search(query, good_scope, cfg)
+    assert (
+        degraded.diagnostics.degraded
+        and degraded.diagnostics.semantic.failure is RetrievalIssue.MODEL_UNAVAILABLE
+    )
+    assert degraded.results[0].evidence == approved.results[0].evidence
+    assert await service.search(query, good_scope, cfg) == approved
+
+
+async def test_hybrid_exact_guard_respects_authorized_index_coverage(
+    catalog: DocumentCatalog, sessions: async_sessionmaker[AsyncSession]
+) -> None:
+    history = ExtractionHistory(sessions)
+    provider = _SemanticProvider()
+    resolver = ScopeResolver(catalog, history)
+    cases = [
+        await admitted_run(
+            catalog, history, (phrase(f"Fictional POL-RSK-{suffix}, reference."),), access=access
+        )
+        for suffix, access in (("19", _PUBLIC), ("91", _PUBLIC), ("11", _INTERNAL))
+    ]
+    exact, near, internal = [
+        await _publish_hybrid(catalog, sessions, provider, item, coords)
+        for item, coords in zip(cases, ((0.6, 0.8), (1.0, 0.0), (1.0, 0.0)), strict=True)
+    ]
+    hybrid = HybridRetrievalService(RetrievalService(sessions, resolver, provider=provider))
+    scope = _scope(exact, near, internal)
+    config = HybridConfiguration(exact_reference_guard=True)
+    query = SearchQuery(text="POL-RSK-19")
+    ordinary = await hybrid.search(query, scope, HybridConfiguration())
+    assert len(ordinary.results) == 2
+    guarded = await hybrid.search(query, scope, config)
+    assert guarded.diagnostics.exact_reference_applied
+    assert [item.evidence.scope.version.version_id for item in guarded.results] == [
+        exact.version_id
+    ]
+    absent = await hybrid.search(SearchQuery(text="POL-RSK-11"), scope, config)
+    assert absent.diagnostics.exact_reference_applied and not absent.results
+    semantic_only = near.model_copy(update={"lexical_generation_id": None})
+    uneven = await hybrid.search(query, _scope(exact, semantic_only), config)
+    assert not uneven.diagnostics.exact_reference_applied and len(uneven.results) == 2
 
 
 async def test_conflicting_lexical_fields_fail_safe_reconstruction(

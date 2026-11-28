@@ -14,7 +14,7 @@ from bankintel.retrieval.lexical_terms import query_atoms
 from bankintel.retrieval.search_contracts import LexicalConfiguration, TrustedRetrievalScope
 
 
-def _still_eligible(header: Table, scope: TrustedRetrievalScope) -> ColumnElement[bool]:
+def still_eligible(header: Table, scope: TrustedRetrievalScope) -> ColumnElement[bool]:
     # A successor can be added after the Python scope resolution. Recheck it
     # in the ranking statement's database snapshot, before applying LIMIT.
     successor = versions.alias("retrieval_successor")
@@ -98,7 +98,7 @@ def lexical_ranking(
             lexical_generations.c.sealed,
             lexical_generations.c.generation_id.in_(allowed),
             lexical_generations.c.profile_sha256 == profile.sha256,
-            _still_eligible(lexical_generations, scope),
+            still_eligible(lexical_generations, scope),
             lexical_entries.c.search_vector.op("@@", is_comparison=True)(query),
         )
         .order_by(score.desc(), lexical_entries.c.parent_chunk_id, lexical_entries.c.generation_id)
@@ -143,7 +143,7 @@ def semantic_ranking(
             generations.c.configuration_sha256 == inference_sha256,
             segments.c.model_id == vector.model_id,
             segments.c.dimensions == vector.dimensions,
-            _still_eligible(generations, scope),
+            still_eligible(generations, scope),
         )
         .subquery()
     )

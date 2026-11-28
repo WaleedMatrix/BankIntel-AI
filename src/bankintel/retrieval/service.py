@@ -9,7 +9,7 @@ from time import perf_counter
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import RowMapping, select
+from sqlalchemy import RowMapping, literal, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from bankintel.documents.persistence import PersistenceError, transaction
@@ -32,6 +32,7 @@ from bankintel.retrieval.lexical_terms import fields_for
 from bankintel.retrieval.scope import ScopedEvidence, ScopeResolver
 from bankintel.retrieval.search_contracts import (
     EvidenceReference,
+    IndexedGeneration,
     RankedResults,
     RetrievalDiagnostics,
     RetrievalError,
@@ -48,6 +49,7 @@ from bankintel.retrieval.search_sql import (
     lexical_query,
     lexical_ranking,
     semantic_ranking,
+    still_eligible,
 )
 from bankintel.retrieval.validation import ChunkValidationError
 
@@ -66,6 +68,15 @@ class _IndexedEvidence:
     scoped: ScopedEvidence
     chunks: ChunkSet
     parents: dict[str, Chunk]
+
+
+def validate_scope(scope: TrustedRetrievalScope | None) -> TrustedRetrievalScope:
+    if not isinstance(scope, TrustedRetrievalScope):
+        raise RetrievalError(RetrievalIssue.INVALID_SCOPE)
+    try:
+        return TrustedRetrievalScope.model_validate(scope.model_dump())
+    except ValidationError:
+        raise RetrievalError(RetrievalIssue.INVALID_SCOPE) from None
 
 
 def _build_indexed(
@@ -102,6 +113,32 @@ def _evidence(indexed: _IndexedEvidence, chunk: Chunk) -> EvidenceReference:
     )
 
 
+def _original_matches(scoped: ScopedEvidence, evidence: EvidenceReference) -> bool:
+    if scoped.prepared.scope != evidence.scope or scoped.version.manifest.title != evidence.title:
+        return False
+    blocks = scoped.prepared.result.blocks
+    if evidence.table is not None:
+        table = evidence.table
+        index = table.source.block_index
+        return (
+            index < len(blocks)
+            and blocks[index].table == table.original
+            and blocks[index].source_page == table.source.page
+        )
+    for fragment in evidence.text:
+        index = fragment.source.block_index
+        if index >= len(blocks):
+            return False
+        original = blocks[index]
+        if (
+            original.source_page != fragment.source.page
+            or original.text is None
+            or original.text[fragment.span.start : fragment.span.end] != fragment.text
+        ):
+            return False
+    return True
+
+
 class RetrievalService:
     def __init__(
         self,
@@ -122,12 +159,7 @@ class RetrievalService:
         *,
         measurements: Callable[[RetrievalTimings], None] | None = None,
     ) -> RankedResults:
-        if not isinstance(scope, TrustedRetrievalScope):
-            raise RetrievalError(RetrievalIssue.INVALID_SCOPE)
-        try:
-            scope = TrustedRetrievalScope.model_validate(scope.model_dump())
-        except ValidationError:
-            raise RetrievalError(RetrievalIssue.INVALID_SCOPE) from None
+        scope = validate_scope(scope)
         started = perf_counter()
         indexed: dict[str, _IndexedEvidence] = {}
         stats = [0.0, 0.0, 0.0, 0.0]
@@ -157,8 +189,75 @@ class RetrievalService:
                 ),
                 excluded_targets=len(scope.targets) - len(indexed),
                 issue=issue if not hits else None,
+                generations=tuple(
+                    IndexedGeneration(
+                        generation_id=generation_id,
+                        version_id=item.scoped.target.version_id,
+                        run_id=item.scoped.target.run_id,
+                        chunk_set_id=item.chunks.chunk_set_id,
+                    )
+                    for generation_id, item in sorted(indexed.items())
+                ),
             ),
         )
+
+    async def verify_evidence(
+        self, scope: TrustedRetrievalScope, results: tuple[RetrievalResult, ...]
+    ) -> None:
+        """Recheck exact result eligibility across both branches before release."""
+        if not results:
+            return
+        scope = validate_scope(scope)
+        targets = {target.version_id: target for target in scope.targets}
+        expected = {method: set[str]() for method in SearchMethod}
+        anchors: dict[str, list[EvidenceReference]] = {}
+        for result in results:
+            evidence = result.evidence
+            version_id = evidence.scope.version.version_id
+            target = targets.get(version_id)
+            method = result.configuration.method
+            if (
+                target is None
+                or target.run_id != evidence.scope.extraction_run_id
+                or result.generation_id
+                != (
+                    target.lexical_generation_id
+                    if method is SearchMethod.LEXICAL
+                    else target.embedding_generation_id
+                )
+            ):
+                raise RetrievalError(RetrievalIssue.EVIDENCE_MISMATCH)
+            anchors.setdefault(version_id, []).append(evidence)
+            expected[method].add(result.generation_id)
+        try:
+            for version_id, evidence_list in anchors.items():
+                actual = await self._resolver.resolve_one(scope, targets[version_id])
+                if actual is None:
+                    raise RetrievalError(RetrievalIssue.STALE_EVIDENCE)
+                if any(not _original_matches(actual, evidence) for evidence in evidence_list):
+                    raise RetrievalError(RetrievalIssue.EVIDENCE_MISMATCH)
+            # One statement gives both branch headers the same final database snapshot.
+            statements = [
+                select(literal(method.value), table.c.generation_id).where(
+                    table.c.generation_id.in_(expected[method]),
+                    table.c.sealed,
+                    still_eligible(table, scope),
+                )
+                for method, table in (
+                    (SearchMethod.LEXICAL, lexical_generations),
+                    (SearchMethod.SEMANTIC, generations),
+                )
+            ]
+            async with transaction(self._sessions) as session:
+                rows = await session.execute(union_all(*statements))
+                if {(method, key) for method, key in rows} != {
+                    (method.value, key) for method, keys in expected.items() for key in keys
+                }:
+                    raise RetrievalError(RetrievalIssue.STALE_EVIDENCE)
+        except PersistenceError:
+            raise RetrievalError(RetrievalIssue.DATABASE_FAILURE) from None
+        except (EvidenceRejected, ValidationError):
+            raise RetrievalError(RetrievalIssue.EVIDENCE_MISMATCH) from None
 
     async def _execute(
         self,

@@ -35,6 +35,14 @@ def _reference(value: str) -> str:
     return "biref" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:32]
 
 
+def standalone_exact_lookup(text: str) -> bool:
+    value = _normalized(text).strip()
+    return bool(
+        _IDENTIFIER.fullmatch(value)
+        or (_NUMBER.fullmatch(value) and any(symbol in value for symbol in "$£€₹%"))
+    )
+
+
 def exact_references(text: str) -> tuple[str, ...]:
     source = _normalized(text)
     identifiers = tuple(_IDENTIFIER.finditer(source))

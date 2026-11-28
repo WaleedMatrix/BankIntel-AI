@@ -4,13 +4,14 @@ from collections.abc import AsyncIterator
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import func, select, text
+from sqlalchemy import func, literal, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from bankintel.documents import ocr
+from bankintel.documents import ingestion_queue, ocr
 from bankintel.documents.artifact_store import ArtifactError, LocalArtifactStore
 from bankintel.documents.catalog import DocumentCatalog
 from bankintel.documents.extraction import (
@@ -473,6 +474,7 @@ async def test_retry_scheduling_and_exhaustion(
     queue: IngestionQueue,
     sessions: async_sessionmaker[AsyncSession],
     root: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     job = await queued(queue, sessions, root, max_attempts=2)
     failure = Outcome(failure=FailureCode.ARTIFACT_UNAVAILABLE)
@@ -481,9 +483,15 @@ async def test_retry_scheduling_and_exhaustion(
     waiting = await queue.get(job.job_id)
     assert waiting is not None and waiting.status is JobStatus.RETRY_WAIT
     assert waiting.available_at == attempt.finished_at + timedelta(seconds=0.1)
+    # Control the SQL readiness instant while retaining the real lease clock.
+    ready_at = waiting.available_at - timedelta(microseconds=1)
+    monkeypatch.setattr(
+        ingestion_queue,
+        "func",
+        SimpleNamespace(now=lambda: literal(ready_at), clock_timestamp=func.clock_timestamp),
+    )
     assert await queue.claim(uuid4(), LEASE, RETRY) is None
-    async with sessions.begin() as session:
-        await session.execute(select(func.pg_sleep(0.12)))
+    ready_at = waiting.available_at
     second = await claim_one(queue)
     exhausted = await queue.finalize(second, failure, RETRY)
     assert exhausted.disposition is JobStatus.FAILED and exhausted.number == 2

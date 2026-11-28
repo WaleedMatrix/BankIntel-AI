@@ -27,6 +27,7 @@ class SearchMethod(StrEnum):
 
 class RetrievalIssue(StrEnum):
     INVALID_SCOPE = "invalid_scope"
+    INVALID_CONFIGURATION = "invalid_configuration"
     QUERY_LIMIT = "query_limit"
     EMPTY_QUERY = "empty_query"
     NO_ELIGIBLE_EVIDENCE = "no_eligible_evidence"
@@ -39,6 +40,8 @@ class RetrievalIssue(StrEnum):
     INVALID_QUERY_VECTOR = "invalid_query_vector"
     MODEL_UNAVAILABLE = "model_unavailable"
     DATABASE_FAILURE = "database_failure"
+    TIMEOUT = "timeout"
+    STALE_EVIDENCE = "stale_evidence"
 
 
 class RetrievalError(ValueError):
@@ -156,12 +159,20 @@ class RetrievalResult(Contract):
         return self
 
 
+class IndexedGeneration(Contract):
+    generation_id: Sha256
+    version_id: Sha256
+    run_id: UUID
+    chunk_set_id: Sha256
+
+
 class RetrievalDiagnostics(Contract):
     selected_targets: NonNegativeInt
     eligible_generations: NonNegativeInt
     eligible_parents: NonNegativeInt
     excluded_targets: NonNegativeInt
     issue: RetrievalIssue | None = None
+    generations: tuple[IndexedGeneration, ...] = ()
 
 
 class RankedResults(Contract):
