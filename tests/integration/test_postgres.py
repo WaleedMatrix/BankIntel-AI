@@ -88,6 +88,7 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
                         "0002_document_persistence",
                         "0003_durable_ingestion",
                         "0004_versioned_embeddings",
+                        "0005_lexical_retrieval",
                     }
                     else None
                 )
@@ -96,7 +97,12 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
                 )
                 assert queue_table == (
                     "ingestion_jobs"
-                    if expected_revision in {"0003_durable_ingestion", "0004_versioned_embeddings"}
+                    if expected_revision
+                    in {
+                        "0003_durable_ingestion",
+                        "0004_versioned_embeddings",
+                        "0005_lexical_retrieval",
+                    }
                     else None
                 )
                 embeddings_table = await connection.scalar(
@@ -104,7 +110,15 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
                 )
                 assert embeddings_table == (
                     "evidence_embeddings"
-                    if expected_revision == "0004_versioned_embeddings"
+                    if expected_revision in {"0004_versioned_embeddings", "0005_lexical_retrieval"}
+                    else None
+                )
+                lexical_index = await connection.scalar(
+                    text("SELECT to_regclass('public.ix_lexical_entries_vector')::text")
+                )
+                assert lexical_index == (
+                    "ix_lexical_entries_vector"
+                    if expected_revision == "0005_lexical_retrieval"
                     else None
                 )
                 extension = await connection.scalar(
@@ -123,6 +137,8 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
     command.upgrade(config, "0002_document_persistence")
     run_async(inspect("0002_document_persistence"))
     command.upgrade(config, "head")
+    run_async(inspect("0005_lexical_retrieval"))
+    command.downgrade(config, "0004_versioned_embeddings")
     run_async(inspect("0004_versioned_embeddings"))
     command.downgrade(config, "0003_durable_ingestion")
     run_async(inspect("0003_durable_ingestion"))
@@ -133,7 +149,7 @@ def test_alembic_upgrade_downgrade_and_vector_similarity(
     command.downgrade(config, "base")
     run_async(inspect(None))
     command.upgrade(config, "head")
-    run_async(inspect("0004_versioned_embeddings"))
+    run_async(inspect("0005_lexical_retrieval"))
 
 
 def test_readiness_with_working_postgresql(database_settings: Settings) -> None:

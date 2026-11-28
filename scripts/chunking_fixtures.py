@@ -109,6 +109,10 @@ def table_block(table: Table, flags: tuple[QualityFlag, ...] = ()) -> ContentBlo
     )
 
 
+def synthetic_bytes(blocks: tuple[ContentBlock, ...]) -> bytes:
+    return "\n".join(block.model_dump_json() for block in blocks).encode("utf-8") or b"synthetic"
+
+
 def fixture(
     name: str,
     blocks: tuple[ContentBlock, ...],
@@ -129,7 +133,7 @@ def fixture(
         document=DocumentIdentity(source_id=source, document_key=document or name),
         version_key=revision,
     )
-    blob = "\n".join(block.model_dump_json() for block in blocks).encode("utf-8") or b"synthetic"
+    blob = synthetic_bytes(blocks)
     digest = hashlib.sha256(blob).hexdigest()
     manifest = IngestionManifest(
         schema_version=1,

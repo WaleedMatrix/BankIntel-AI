@@ -93,7 +93,7 @@ def _chunks(example: Fixture) -> ChunkSet:
     )
 
 
-def _document(alias: str, sample: Sample) -> ChunkSet:
+def document_fixture(alias: str, sample: Sample) -> Fixture:
     dates = EffectiveDates(
         published=UNKNOWN,
         effective_from=DateFact(state=DateState.KNOWN, value=sample.start)
@@ -111,18 +111,20 @@ def _document(alias: str, sample: Sample) -> ChunkSet:
             section=tuple(sample.section.split(" / ")),
         )
     )
-    return _chunks(
-        fixture(
-            alias,
-            (block,),
-            document=sample.document,
-            revision=sample.revision,
-            access=sample.access,
-            dates=dates,
-            lifecycle=sample.state,
-            as_of=sample.start if sample.state == Lifecycle.SUPERSEDED else None,
-        )
+    return fixture(
+        alias,
+        (block,),
+        document=sample.document,
+        revision=sample.revision,
+        access=sample.access,
+        dates=dates,
+        lifecycle=sample.state,
+        as_of=sample.start if sample.state == Lifecycle.SUPERSEDED else None,
     )
+
+
+def _document(alias: str, sample: Sample) -> ChunkSet:
+    return _chunks(document_fixture(alias, sample))
 
 
 def _eligible(chunk: Chunk, query: Query) -> bool:

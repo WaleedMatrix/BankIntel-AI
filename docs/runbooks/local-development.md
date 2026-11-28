@@ -44,7 +44,7 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-Expect a healthy service and `0004_versioned_embeddings (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
+Expect a healthy service and `0005_lexical_retrieval (head)` in both revision commands. `pg_isready` checks server availability. Alembic and API readiness check the application's actual connection. Host connections default to `127.0.0.1:5433`. Use an authorized extension installer on first migration and separate runtime and migration accounts for production-like environments.
 
 ## Start the API and check health
 
@@ -201,3 +201,24 @@ docker build -f Dockerfile.embedding -t bankintel-ai:embedding .
 ```
 
 Run the PostgreSQL migrations explicitly. The embedding worker requires existing evidence read access and limited embedding-table read/insert privileges plus permission to update the generation seal. Keep migration ownership separate. Grant downstream access only after selecting explicit, authorized generation IDs. PostgreSQL test downgrades run against a disposable database. Downgrading from `0004_versioned_embeddings` removes embedding metadata and vectors while earlier document history remains available.
+
+
+## Internal lexical and semantic retrieval
+
+A trusted caller selects an accepted document version, its sealed extraction run and the corresponding published index generation. Construct a `TrustedRetrievalScope` with explicitly permitted access and allowed selections. Pass the plain `SearchQuery` and method configuration separately. The caller establishes resource authorization independently, including for later source resolution.
+
+Use `LexicalIndex.publish` to create a lexical generation for an approved extraction and explicit profile. Lexical search works with `RetrievalService` without a model provider. Semantic search uses the verified E5 provider and an explicit compatible embedding generation. The ranked result carries original evidence, source anchors, and the method's raw score.
+
+To reproduce the evaluation, point the existing database environment settings at a disposable PostgreSQL instance configured with `bankintel.disposable=on`. Set `BANKINTEL_ENVIRONMENT=test`, use a fresh private artifact directory, and apply `0005_lexical_retrieval` with the regular migration command. The evaluator checks the marker before registering synthetic evidence. Use the approved E5 bundle from the model provisioning section.
+
+```bash
+python -m scripts.evaluate_retrieval --split dev \
+  --model-root models/task302 --artifact-root /tmp/bankintel-retrieval-dev \
+  --output /tmp/bankintel-retrieval-dev.json
+
+python -m scripts.evaluate_retrieval --split held --selected-profile english-field \
+  --model-root models/task302 --artifact-root /tmp/bankintel-retrieval-held \
+  --output /tmp/bankintel-retrieval-held.json
+```
+
+Set the held-out profile to the frozen development choice recorded in the report. Use separate disposable databases when comparing storage footprints. The local offline validation used network-disabled containers connected by a shared PostgreSQL Unix socket. Keep four mount categories distinct when running a container, including source/evaluator code, verified model artifacts, synthetic fixtures and the disposable socket. [Retrieval architecture](../architecture/13-retrieval-services.md) · [Evaluation report](../../reports/retrieval-baseline-evaluation.md)
