@@ -47,6 +47,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 303 adds separate internal PostgreSQL lexical and E5 semantic searches with explicit evidence scope and original source references. See the [retrieval architecture](docs/architecture/13-retrieval-services.md) and [benchmark](reports/retrieval-baseline-evaluation.md).
 - Task 304 combines the two governed rankings with reciprocal rank fusion. See the [hybrid retrieval architecture](docs/architecture/14-hybrid-retrieval.md) and [fusion evaluation](reports/hybrid-retrieval-evaluation.md).
 - Task 305 evaluates optional offline cross-encoder reranking of authorized parent evidence. See the [reranking architecture](docs/architecture/15-reranking-and-query-understanding.md) and [evaluation](reports/neural-reranking-evaluation.md).
+- Task 306 adds controlled internal generation of verified literal evidence claims. See the [generation architecture](docs/architecture/16-rag-generation-and-citations.md) and [evaluation](reports/grounded-generation-evaluation.md).
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites

@@ -9,7 +9,7 @@ from time import perf_counter
 
 from pydantic import ValidationError
 
-from bankintel.retrieval.fusion import HybridConfiguration, HybridHit, HybridResults
+from bankintel.retrieval.fusion import HybridConfiguration, HybridResults
 from bankintel.retrieval.hybrid import HybridRetrievalService, HybridTimings
 from bankintel.retrieval.lexical_terms import standalone_exact_lookup
 from bankintel.retrieval.rerank_contracts import (
@@ -84,19 +84,17 @@ def aggregate(
     )
 
 
-def _inputs_to_verify(
-    stage: FirstStage, candidates: tuple[Candidate, ...]
+def verification_rows(
+    candidates: tuple[Candidate, ...], lexical_profile: LexicalConfiguration
 ) -> tuple[RetrievalResult, ...]:
-    if isinstance(stage, RankedResults):
-        selected = {hit.parent_chunk_id for hit in candidates}
-        return tuple(hit for hit in stage.results if hit.parent_chunk_id in selected)
     rows = []
     for hit in candidates:
-        if not isinstance(hit, HybridHit):
-            raise RetrievalError(RetrievalIssue.EVIDENCE_MISMATCH)
+        if isinstance(hit, RetrievalResult):
+            rows.append(hit)
+            continue
         for component in hit.contributions:
             method = component.method
-            lexical = stage.configuration.lexical if method is SearchMethod.LEXICAL else None
+            lexical = lexical_profile if method is SearchMethod.LEXICAL else None
             cfg = SearchConfiguration(method=method, lexical=lexical)
             rows.append(
                 RetrievalResult(
@@ -245,7 +243,8 @@ class RerankingService:
                     (retrieved - started) * 1000,
                 ),
             )
-        await self._retrieval.verify_evidence(scope, _inputs_to_verify(initial, candidates))
+        profile = initial.configuration.lexical or LexicalConfiguration()
+        await self._retrieval.verify_evidence(scope, verification_rows(candidates, profile))
         verified = perf_counter()
         prepared = inferred = aggregated = verified
         pairs: tuple[PairInput, ...] = ()
@@ -275,7 +274,7 @@ class RerankingService:
             )
             inferred = aggregated = perf_counter()
         await self._retrieval.verify_evidence(
-            scope, _inputs_to_verify(initial, tuple(row.original for row in ranked))
+            scope, verification_rows(tuple(row.original for row in ranked), profile)
         )
         finished = perf_counter()
         return (

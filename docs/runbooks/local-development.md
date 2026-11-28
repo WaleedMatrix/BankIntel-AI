@@ -263,3 +263,26 @@ python -m scripts.evaluate_reranking --split held --selection /tmp/bankintel-rer
 ```
 
 Use read-only model mounts and the isolated PostgreSQL socket procedure for a network-disabled Linux evaluation. [Reranking architecture](../architecture/15-reranking-and-query-understanding.md) · [Evaluation report](../../reports/neural-reranking-evaluation.md)
+
+## Verified local generation runner
+
+Use a provisioned Windows x64 or glibc Linux x64 runner with no GPU requirement. Give one model process up to four CPU threads. Use 4 GiB as the development memory budget for the generation and orchestration process group. Provision outside the inference namespace, preserve model cards and applicable license notices, then verify the private artifacts from the isolated runner.
+
+```bash
+python -m scripts.provision_generation --model qwen --root models/task306
+python -m scripts.provision_generation --model qwen --root models/task306 --verify-only
+export BANKINTEL_GENERATION_ROOT="$PWD/models/task306"
+export BANKINTEL_GENERATION_MODEL=qwen
+python -m pytest tests/generation_runtime.py -q
+```
+
+Repeat with `smollm` for the comparison candidate. A missing variable, missing model or digest mismatch fails the dedicated genuine test. The hosted workflow has no separately provisioned generation job. The release procedure requires genuine generation on both platforms as a separate gate alongside the existing hosted checks.
+
+Use a fresh disposable PostgreSQL database with the existing marker and a verified E5 embedding bundle. Keep result JSON in a private scratch path.
+
+```bash
+python -m scripts.evaluate_generation --model qwen --artifact-root /tmp/task306-artifacts \
+  --output /tmp/task306-qwen.json
+```
+
+Mount the operator's model directory read-only in an isolated Linux container with a shared disposable PostgreSQL Unix socket. On Windows-hosted Docker, stage the pinned GGUF and CPU runtime into disposable native Linux storage before inference, and pass that staged root to the loader for SHA-256 reverification. A Windows bind mount can delay model initialization relative to the runtime deadline. Use a writable executable scratch directory for the extracted binary. Use a local Windows Python process with a disposable loopback PostgreSQL instance. The inference server has a private authenticated loopback listener. [Generation architecture](../architecture/16-rag-generation-and-citations.md)
