@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Phase 3 RAG validation
+
+- Added a frozen synthetic evaluation for retrieval, context packing, grounded generation, citations, abstention and evidence scope.
+- Documented the [selected RAG configuration](docs/adr/0017-phase-03-rag-configuration.md), the [final holdout measurements](reports/final-rag-evaluation.md) and the [Phase 3 acceptance decision](reports/phase-03-rag-validation.md).
+
 ## Unreleased — Phase 2 document intelligence
 
 - Added source-scoped identity, trusted provenance, verified intake and private versioned originals.

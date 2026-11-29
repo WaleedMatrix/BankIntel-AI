@@ -26,3 +26,7 @@ Supported slots cover literal recorded floors, balances, deadlines, periods, eff
 ## Task 307 handoff
 
 Use the structured answer, independently authored development references, and stage counters to build a fresh frozen evaluation. Keep raw model outputs and verified results separate, exercise recall failures and stale authorization, and expand human-reviewed statement support before adding new accepted claim forms. [Architecture decision](../adr/0016-grounded-generation-and-verification.md) · [Evaluation](../../reports/grounded-generation-evaluation.md)
+
+## Final evaluation boundary
+
+Task 307 runs the production retrieval and generation services on frozen synthetic requests. The request's question text drives bounded slot parsing. The trusted scope carries classification, effective date and selected versions/runs. Authoritative checks apply to retrieved, packed and release evidence. The inference environment receives read-only PDF and request files, with separate annotations scored afterward. The [configuration ADR](../adr/0017-phase-03-rag-configuration.md) records the limits and selected settings.

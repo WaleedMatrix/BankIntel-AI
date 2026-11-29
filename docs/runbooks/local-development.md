@@ -286,3 +286,34 @@ python -m scripts.evaluate_generation --model qwen --artifact-root /tmp/task306-
 ```
 
 Mount the operator's model directory read-only in an isolated Linux container with a shared disposable PostgreSQL Unix socket. On Windows-hosted Docker, stage the pinned GGUF and CPU runtime into disposable native Linux storage before inference, and pass that staged root to the loader for SHA-256 reverification. A Windows bind mount can delay model initialization relative to the runtime deadline. Use a writable executable scratch directory for the extracted binary. Use a local Windows Python process with a disposable loopback PostgreSQL instance. The inference server has a private authenticated loopback listener. [Generation architecture](../architecture/16-rag-generation-and-citations.md)
+
+## Frozen Phase 3 RAG evaluation
+
+Freeze the requests, PDFs and reference judgments before running the candidate. From the repository root with pinned development dependencies, create a fresh ignored artifact directory.
+
+```bash
+python -m scripts.final_rag_corpus --out artifacts/task307-replay/holdout
+```
+
+Save the printed request and judgment SHA-256 digests, the application commit, the two runner hashes, the resource limits and model configuration. See the [evaluation manifest](../../reports/final-rag-evaluation.md).
+
+Start the disposable PostgreSQL 17 and pgvector test database with `bankintel.disposable=on` and no TCP listener. Share its socket with a Linux application container using `--network none`. Set `BANKINTEL_ENVIRONMENT=test` and point the test database settings at the shared Unix socket. Mount the approved generation and embedding bundles read-only. Stage the native Qwen runtime and model into the container's disposable filesystem on Windows hosts. Mount the emitted `holdout/input` directory at `/input` and a separate private results directory at `/validation`. Mount the application source, migrations, Alembic configuration, model configuration and four required scripts individually. They are `scripts/evaluate_final_rag.py`, `scripts/generation_resources.py`, `scripts/provision_embedding.py`, and `scripts/provision_generation.py`. Keep the `truth` directory and the authoring and scoring scripts outside the inference container. Set `PYTHONPATH=/repo/src` and run from `/repo`.
+
+```bash
+mkdir /tmp/staged /tmp/evidence
+cp -r /models/task306/runtime /models/task306/qwen /tmp/staged/
+python -m alembic upgrade head
+python -m scripts.evaluate_final_rag --input /input --artifacts /tmp/evidence \
+  --model-root /tmp/staged --embedding-root /models/task302 \
+  --output /validation/observed.jsonl --request-sha256 "$REQUEST_SHA"
+```
+
+After the inference container exits, compare the holdout hashes with the frozen manifest. Score in the local development environment. The scorer requires one observation per frozen request.
+
+```bash
+python -m scripts.score_final_rag --holdout artifacts/task307-replay/holdout \
+  --observed artifacts/task307-replay/results/observed.jsonl \
+  --output artifacts/task307-replay/metrics.json
+```
+
+Retain partial observation files and failed logs under their original run names. Use a new results directory for a replay. Stop the disposable containers after completion and preserve the development database, its volume and existing artifacts. Report kernel and runtime changes when comparing measurements.
