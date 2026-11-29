@@ -166,3 +166,5 @@ The Task 307 handoff consists of the typed result and source mappings, the repro
 - Model manifest `configs/generation-models.json` and local tooling in `scripts/provision_generation.py`, `scripts/evaluate_generation.py` and `scripts/generation_fixtures.py`.
 - Tests in `tests/unit/test_grounded_generation.py`, `tests/integration/test_generation_postgres.py` and `tests/generation_runtime.py`.
 - Architecture and ADR updates, this report, README, roadmap, technical debt register and local runbook.
+
+Task 306B preserves these measurements and follows up with per-case diagnostics, paired model experiments and a portable comparison. [Grounded generation diagnostics](generation-quality-diagnostics.md)

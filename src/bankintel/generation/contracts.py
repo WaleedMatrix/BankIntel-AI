@@ -80,6 +80,7 @@ class RagRequest(Contract):
     rerank: bool = False
     max_candidates: Annotated[int, Field(ge=1, le=10)] = 5
     max_sources: Annotated[int, Field(ge=1, le=20)] = 10
+    context_mode: Literal["baseline", "requested-only"] = "baseline"
     generation: GenerationConfig = Field(default_factory=GenerationConfig)
     evidence_use: Literal["local_information_only"] = "local_information_only"
 
@@ -173,7 +174,9 @@ class Abstention(StrEnum):
 
 class Omission(Contract):
     parent_id: Sha256
-    reason: Literal["duplicate", "source_limit", "token_limit", "mapping_limit"]
+    reason: Literal[
+        "duplicate", "source_limit", "token_limit", "mapping_limit", "unrequested_field"
+    ]
 
 
 class AnswerDiagnostics(Contract):
