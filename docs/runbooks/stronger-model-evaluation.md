@@ -61,3 +61,62 @@ python -m scripts.evaluate_generation_bundle verify \
 ```
 
 Treat returned drafts as untrusted. The verifier reconstructs source anchors from the exact local synthetic authority and independently checks every draft. Compare mode-specific denominators and record timeouts and omissions as outcomes. A new model, prompt, context or snapshot requires a new recorded configuration. Keep the future final evaluation set outside this development procedure.
+
+## Task 306C paired comparison
+
+The Task 306C experiment has two frozen retrieved-context bundles. Both contain the same 62 eligible Public synthetic cases in the same order. The baseline bundle preserves original packing. The requested-only bundle retains the same request scope and keeps records for requested fields. The Internal synthetic positive case remains local. The experiment manifest records exact case and context digests, configuration, reference, contract and verifier fingerprints before model inference. The manifest and local snapshots stay with the verifier. [Protocol](../../configs/generation-comparison.json) · [Comparison report](../../reports/stronger-model-comparison.md)
+
+Use the existing frozen artifacts and verify their digests against the private `gpu-handoff-freeze.json` referenced in the comparison report. To reproduce the preparation in a new disposable environment, use the same model and embedding roots as above. Review the precise authority and bundle digests separately for each packing mode.
+
+```bash
+for PACKING in baseline requested-only; do
+  python -m scripts.evaluate_generation_bundle prepare \
+    --packing "$PACKING" --retrieved-only --model qwen \
+    --model-root models/task306 --embedding-root models/task302 \
+    --artifact-root "$SCRATCH" --snapshot "$PRIVATE/$PACKING-authority.json"
+  python -m scripts.evaluate_generation_bundle review \
+    --snapshot "$PRIVATE/$PACKING-authority.json"
+done
+```
+
+For each packing mode, supply the two exact digests from that mode's local approval. The export command above writes the canonical bundle. After both local projections are approved, freeze the pair before inference.
+
+```bash
+python -m scripts.freeze_generation_comparison \
+  --baseline "$PRIVATE/approved/baseline.json" \
+  --requested-only "$PRIVATE/approved/requested-only.json" \
+  --output "$PRIVATE/local/freeze.json"
+```
+
+External transfer requires an explicit approval tied to both bundle digests and the specific recipient environment. Local evaluation approval covers the local CPU only. Copy only the two approved bundles, the worker files and package listed above, the two generation model manifests and independent copies of the approved digests. Keep the CPU and GPU results in separate files. Use an isolated approved Linux x64 worker with host PID visibility for the native child and GPU process telemetry. The required NVIDIA tool lives at `/usr/bin/nvidia-smi`. The worker checks a positive process-specific allocation on GPU 0. It records the largest observed child allocation sampled at startup and after completions. Continuous monitoring is needed to capture a transient VRAM peak.
+
+```bash
+uname -m
+nvidia-smi -i 0 --query-gpu=name,memory.total,memory.free,driver_version --format=csv
+python -m pip check
+for PACKING in baseline requested-only; do
+  if [ "$PACKING" = baseline ]; then
+    BUNDLE_SHA256="$APPROVED_BASELINE_SHA256"
+  else
+    BUNDLE_SHA256="$APPROVED_REQUESTED_SHA256"
+  fi
+  python -m scripts.run_generation_bundle \
+    --bundle "$APPROVED/$PACKING.json" --approved-bundle-sha256 "$BUNDLE_SHA256" \
+    --model qwen-7b-gpu --model-root "$PINNED_GPU_ROOT" \
+    --output "$RETURNED/$PACKING-qwen7.json"
+done
+```
+
+Return only the two draft envelopes and any separately approved resource observations. For each arm, import on the local verifier with the exact matching snapshot and both approval digests. The Task 306C importer checks packing-specific bundle identity, generation configuration fingerprint, full case order, individual context identity and the explicit model arm. It verifies every accepted claim locally.
+
+```bash
+python -m scripts.evaluate_generation_bundle verify \
+  --snapshot "$PRIVATE/$PACKING-authority.json" \
+  --approved-authority-sha256 "$APPROVED_AUTHORITY_SHA256" \
+  --approved-bundle-sha256 "$APPROVED_BUNDLE_SHA256" \
+  --expected-model qwen-7b-gpu \
+  --drafts "$RETURNED/$PACKING-qwen7.json" \
+  --output "$PRIVATE/$PACKING-qwen7-scores.json"
+```
+
+Join the verified case rows by case ID across A, B, C and D. Compare B with A and D with C for packing effects. Compare C with A and D with B for the measured capacity-and-environment effect. Inspect gains, regressions and cases that improve only under D. Apply the frozen safety and coverage rule before a model recommendation.

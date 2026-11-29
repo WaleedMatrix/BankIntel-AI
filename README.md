@@ -49,6 +49,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 305 evaluates optional offline cross-encoder reranking of authorized parent evidence. See the [reranking architecture](docs/architecture/15-reranking-and-query-understanding.md) and [evaluation](reports/neural-reranking-evaluation.md).
 - Task 306 adds controlled internal generation of verified literal evidence claims. See the [generation architecture](docs/architecture/16-rag-generation-and-citations.md) and [evaluation](reports/grounded-generation-evaluation.md).
 - Task 306B measures where grounded generation loses answers and adds optional requested-field packing and a reviewed synthetic-only model comparison. [Diagnostics](reports/generation-quality-diagnostics.md) · [Evaluation runbook](docs/runbooks/stronger-model-evaluation.md)
+- Task 306C measures original and requested-field packing across the development corpus and freezes the pair for a separately approved Qwen 7B evaluation. [Stronger-model comparison](reports/stronger-model-comparison.md)
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites

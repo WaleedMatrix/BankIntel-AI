@@ -1,5 +1,7 @@
 # Task 306B grounded generation diagnostics
 
+Task 306C follows this study with a full-corpus CPU comparison and a frozen GPU handoff. [Stronger-model comparison](stronger-model-comparison.md)
+
 This study uses the original 63 synthetic development questions and unchanged judgments. It separates failures to retrieve evidence, pack evidence, generate a correct closed draft and verify that draft. It adds an experimental requested-field packing option and a portable synthetic comparison. The controlled verifier, source reconstruction and fail-closed scope stay the acceptance boundary. [Task 306 historical report](grounded-generation-evaluation.md) · [Architecture](../docs/architecture/17-generation-evaluation-boundary.md)
 
 ## Baseline reproduction

@@ -2,7 +2,7 @@
 
 import hashlib
 from pathlib import Path
-from typing import Annotated, Literal, TypeVar
+from typing import Annotated, Final, Literal, TypeVar
 
 from pydantic import Field, NonNegativeInt, StringConstraints
 
@@ -18,6 +18,8 @@ from bankintel.generation.contracts import (
 from bankintel.retrieval.contracts import Span, canonical_json
 
 Mode = Literal["retrieved", "oracle"]
+Packing = Literal["baseline", "requested-only"]
+FACTORIAL: Final = "task306c-synthetic-inference-v2"
 MAX_FILE = 12_000_000
 T = TypeVar("T", bound=Contract)
 
@@ -41,11 +43,13 @@ class InputCase(Contract):
 
 
 class Bundle(Contract):
-    format: Literal["task306b-synthetic-inference-v1"] = "task306b-synthetic-inference-v1"
+    format: Literal["task306b-synthetic-inference-v1", "task306c-synthetic-inference-v2"] = (
+        "task306b-synthetic-inference-v1"
+    )
     corpus: Literal["task306-development"] = "task306-development"
     prompt: Literal["grounded-facts-v1"] = PROMPT_VERSION
     draft: Literal["closed-claim-v1"] = "closed-claim-v1"
-    packing: Literal["requested-only"] = "requested-only"
+    packing: Packing = "requested-only"
     packing_model_sha256: Sha256
     packing_template_sha256: Sha256
     authority_sha256: Sha256
@@ -69,7 +73,9 @@ class ReturnedCase(Contract):
 
 
 class DraftExport(Contract):
-    format: Literal["task306b-returned-drafts-v1"] = "task306b-returned-drafts-v1"
+    format: Literal["task306b-returned-drafts-v1", "task306c-returned-drafts-v2"] = (
+        "task306b-returned-drafts-v1"
+    )
     bundle_sha256: Sha256
     model: Key
     model_revision: str
@@ -80,6 +86,20 @@ class DraftExport(Contract):
     peak_child_rss: NonNegativeInt | None
     device: dict[str, str | int]
     rows: Annotated[tuple[ReturnedCase, ...], Field(min_length=1, max_length=126)]
+
+
+class BoundCase(ReturnedCase):
+    context_sha256: Sha256
+    status: Literal["skipped", "drafted", "failed"]
+
+
+class BoundDraftExport(DraftExport):
+    format: Literal["task306b-returned-drafts-v1", "task306c-returned-drafts-v2"] = (
+        "task306c-returned-drafts-v2"
+    )
+    configuration_sha256: Sha256
+    draft_schema: Literal["closed-claim-v1"] = "closed-claim-v1"
+    rows: Annotated[tuple[BoundCase, ...], Field(min_length=1, max_length=126)]
 
 
 def digest(value: Contract) -> str:

@@ -11,7 +11,7 @@ from bankintel.generation.contracts import Abstention, GenerationConfig, SourceI
 from bankintel.generation.evidence import Fact, collect, question_slots
 from bankintel.retrieval.rerank_contracts import Candidate
 from scripts.evaluate_embeddings import _chunks
-from scripts.generation_exchange import Anchor, Bundle, InputCase, Mode, digest
+from scripts.generation_exchange import FACTORIAL, Anchor, Bundle, InputCase, Mode, Packing, digest
 from scripts.generation_fixtures import PUBLIC, Question, evidence_cases, judgments
 
 
@@ -30,8 +30,8 @@ class FrozenCase(Contract):
 
 
 class Snapshot(Contract):
-    format: Literal["task306b-authority-v1"] = "task306b-authority-v1"
-    packing: Literal["requested-only"] = "requested-only"
+    format: Literal["task306b-authority-v1", "task306c-authority-v2"] = "task306b-authority-v1"
+    packing: Packing = "requested-only"
     packing_model_sha256: Sha256
     packing_template_sha256: Sha256
     configuration: GenerationConfig
@@ -194,6 +194,10 @@ class FixtureAuthority:
                 )
             )
         return Bundle(
+            format=FACTORIAL
+            if snapshot.format == "task306c-authority-v2"
+            else "task306b-synthetic-inference-v1",
+            packing=snapshot.packing,
             authority_sha256=digest(snapshot),
             configuration=snapshot.configuration,
             packing_model_sha256=snapshot.packing_model_sha256,

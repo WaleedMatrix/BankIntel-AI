@@ -90,6 +90,31 @@ def check_gpu() -> dict[str, str | int]:
     return {"device": name, "memory_mib": memory_mib, "driver": driver}
 
 
+def gpu_process_memory_mib(pid: int) -> int:
+    """Observe the native child's allocation on device 0 in the host PID namespace."""
+    try:
+        observed = subprocess.run(
+            [
+                "/usr/bin/nvidia-smi",
+                "-i",
+                "0",
+                "--query-compute-apps=pid,used_gpu_memory",
+                "--format=csv,noheader,nounits",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=True,
+        )
+        for line in observed.stdout.splitlines():
+            process, memory = (part.strip() for part in line.split(","))
+            if int(process) == pid and int(memory) > 0:
+                return int(memory)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    raise RuntimeError("GPU placement could not be verified for the native child")
+
+
 @contextmanager
 def open_gpu(root: Path) -> Iterator[LlamaLocal]:
     check_gpu()

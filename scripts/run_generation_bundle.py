@@ -11,8 +11,18 @@ from bankintel.generation.artifacts import Registry
 from bankintel.generation.contracts import GenerationConfig, GenerationError, GenerationIssue
 from bankintel.generation.runtime import LlamaLocal, open_local
 from bankintel.generation.verification import parse
-from scripts.generation_exchange import Bundle, DraftExport, ReturnedCase, digest, load, write
-from scripts.generation_gpu import check_gpu, open_gpu
+from scripts.generation_exchange import (
+    FACTORIAL,
+    BoundCase,
+    BoundDraftExport,
+    Bundle,
+    DraftExport,
+    ReturnedCase,
+    digest,
+    load,
+    write,
+)
+from scripts.generation_gpu import check_gpu, gpu_process_memory_mib, open_gpu
 from scripts.generation_resources import _peak
 
 CPU_MANIFEST = Path(__file__).resolve().parents[1] / "configs/generation-models.json"
@@ -34,6 +44,8 @@ def run(bundle: Bundle, model: str, root: Path, expected_digest: str) -> DraftEx
         raise ValueError("Inference requires the approved bundle digest")
     if bundle.configuration != GenerationConfig(input_tokens=768):
         raise ValueError("Unsupported portable comparison resource bounds")
+    if bundle.format == FACTORIAL and model not in {"qwen", "qwen-7b-gpu"}:
+        raise ValueError("Model is outside the frozen comparison")
     device: dict[str, str | int] = (
         check_gpu()
         if model == "qwen-7b-gpu"
@@ -44,6 +56,11 @@ def run(bundle: Bundle, model: str, root: Path, expected_digest: str) -> DraftEx
         started = perf_counter()
         local = active.enter_context(worker(model, root))
         cold_ms = (perf_counter() - started) * 1000
+        peaks: list[int] = []
+        if model == "qwen-7b-gpu":
+            device["cuda_runtime"] = "12.8"
+            device["placement"] = "gpu-0-observed"
+            device["peak_sampled_child_vram_mib"] = gpu_process_memory_mib(local.pid)
         for case in bundle.cases:
             if case.messages is None:
                 records.append(ReturnedCase(id=case.id, mode=case.mode, skipped=True))
@@ -51,6 +68,8 @@ def run(bundle: Bundle, model: str, root: Path, expected_digest: str) -> DraftEx
             if not local.alive:
                 active.close()
                 local = active.enter_context(worker(model, root))
+                if model == "qwen-7b-gpu":
+                    gpu_process_memory_mib(local.pid)
             count = 0
             completion = None
             raw = None
@@ -71,6 +90,14 @@ def run(bundle: Bundle, model: str, root: Path, expected_digest: str) -> DraftEx
                 parse(raw)
             except GenerationError as error:
                 failure = error.issue
+                if bundle.format == FACTORIAL:
+                    raw = None
+            if local.alive and (peak := _peak(local.pid)) is not None:
+                peaks.append(peak)
+            if local.alive and model == "qwen-7b-gpu":
+                device["peak_sampled_child_vram_mib"] = max(
+                    int(device["peak_sampled_child_vram_mib"]), gpu_process_memory_mib(local.pid)
+                )
             records.append(
                 ReturnedCase(
                     id=case.id,
@@ -84,7 +111,8 @@ def run(bundle: Bundle, model: str, root: Path, expected_digest: str) -> DraftEx
                     elapsed_ms=(perf_counter() - started) * 1000,
                 )
             )
-        return DraftExport(
+            print(f"{case.id} {failure or 'drafted'}", flush=True)
+        legacy = DraftExport(
             bundle_sha256=expected_digest,
             model=local.model.key,
             model_revision=local.model.revision,
@@ -92,9 +120,23 @@ def run(bundle: Bundle, model: str, root: Path, expected_digest: str) -> DraftEx
             runtime="b12831",
             template_sha256=local.template_sha256,
             cold_ms=cold_ms,
-            peak_child_rss=_peak(local.pid) if local.alive else None,
+            peak_child_rss=max(peaks, default=None),
             device=device,
             rows=tuple(records),
+        )
+        if bundle.format != FACTORIAL:
+            return legacy
+        return BoundDraftExport(
+            **legacy.model_dump(exclude={"format", "rows"}),
+            configuration_sha256=digest(bundle.configuration),
+            rows=tuple(
+                BoundCase(
+                    **row.model_dump(),
+                    context_sha256=digest(case),
+                    status="skipped" if row.skipped else "failed" if row.failure else "drafted",
+                )
+                for case, row in zip(bundle.cases, records, strict=True)
+            ),
         )
 
 
