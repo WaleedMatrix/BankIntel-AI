@@ -350,3 +350,15 @@ python -m scripts.score_phase309 --holdout "$FINAL/holdout" \
 Stage the two model bundles and migrate the disposable database using the frozen-run procedure above. Mount only application code, required runner files, pinned registries and weights, the `holdout/input` directory and the chosen private results directory. The authoring module, scorer and `holdout/truth` directory stay outside the inference namespace. Verify both manifests and source-code hashes before a retry. Retain the interrupted observations and use new result and disposable database paths.
 
 Run the historical controls in separate disposable infrastructure using the Task 308 recipes. Reuse only the original synthetic anchor preparations for the verifier-only checks. Execute the older 200-case corpus separately as regression evidence. Per-case scoring joins reference anchors after inference. [Independent evaluation](../../reports/phase-03-independent-reevaluation.md) and [acceptance decision](../../reports/phase-03-acceptance-decision.md)
+
+
+### Synthetic banking data exchange and validation
+
+Run the structured corpus evaluator locally with the existing pinned development dependencies.
+
+```text
+python -m scripts.evaluate_banking_data --out artifacts/task401
+python -m pytest tests/integration/test_banking_document_evidence.py --database --require-database -q
+```
+
+Use a private ignored output path. Keep the generator, seed, schema, manifest and artifact digests together when comparing runs. Use the existing offline English OCR environment for the PostgreSQL evidence test. The database fixture provides disposable PostgreSQL and applies the existing migration chain. The generated artifacts remain subject to explicit export approval. [Validation report](../../reports/banking-domain-data-validation.md)

@@ -53,6 +53,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 307 evaluates the frozen CPU configuration on a fresh 200-case synthetic holdout. The [evaluation report](reports/final-rag-evaluation.md) separates parser-supported requests from broader questions. Release criteria and the next-phase interface handoff are in the [Phase 3 validation report](reports/phase-03-rag-validation.md).
 - Task 308 adds [bounded query plans and financial table evidence](docs/architecture/18-query-planning-and-financial-evidence.md). The [development and regression report](reports/query-understanding-and-financial-evidence-evaluation.md) tracks coverage, the OCR scope correction and remaining review cases.
 - Task 309 records the [fresh Phase 3 evaluation](reports/phase-03-independent-reevaluation.md), its [predeclared capability boundary](docs/architecture/19-phase-03-capability-boundary.md), and the [formal acceptance decision](reports/phase-03-acceptance-decision.md).
+- Task 401 establishes the [banking domain contracts](docs/architecture/20-banking-domain-foundation.md) and [governed synthetic validation corpus](reports/banking-domain-data-validation.md) for future deterministic financial analysis.
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites
