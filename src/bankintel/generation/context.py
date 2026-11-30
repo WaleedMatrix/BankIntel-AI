@@ -94,8 +94,11 @@ def assemble(
     slots: tuple[Slot, ...],
     generator: LocalGenerator,
     deadline: float,
+    *,
+    period: str | None = None,
+    table_required: bool = False,
 ) -> Assembled:
-    facts = collect(candidates, slots)
+    facts = collect(candidates, slots, period=period, table_required=table_required)
     issue = record_issue(facts, slots)
     if issue is not None:
         return Assembled(None, {}, (), issue)

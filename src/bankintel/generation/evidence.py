@@ -9,16 +9,9 @@ from bankintel.retrieval.contracts import SourceReference, Span
 from bankintel.retrieval.rerank_contracts import Candidate
 
 from .contracts import Abstention, Citation
+from .financial_evidence import financial_value, resolve_cells
+from .terminology import FIELDS, canonical_field
 
-FIELDS = (
-    "reserve floor",
-    "minimum balance",
-    "review deadline",
-    "reporting period",
-    "effective date",
-    "policy owner",
-    "filing step",
-)
 _FIELDS = "|".join(FIELDS)
 _SUBJECT = r"[A-Za-z][A-Za-z0-9/-]*(?: [A-Za-z0-9/-]+){0,4}"
 _RECORD = re.compile(
@@ -115,71 +108,68 @@ def _text_facts(candidate: Candidate) -> tuple[Fact, ...]:
     return tuple(out)
 
 
-def _table_facts(candidate: Candidate, requested: tuple[Slot, ...]) -> FactSet:
-    evidence = candidate.evidence.table
-    assert evidence is not None
-    table = evidence.original
-    parent = evidence.parent_rows
-    if parent is None:
-        return FactSet((), {})
-    header = tuple(cell.strip().casefold() for cell in table.rows[0])
-    cols = {
-        col: name for col, name in enumerate(header) if name in FIELDS and header.count(name) == 1
-    }
-    if table.header_rows != 1 or not header or header[0] not in {"control", "policy"}:
-        return FactSet(
-            (),
-            {
-                slot: Abstention.AMBIGUOUS_TABLE
-                for slot in requested
-                if slot[0]
-                in {row[0].strip().casefold() for row in table.rows[parent.start : parent.end]}
-            },
+def _table_facts(candidate: Candidate, requested: tuple[Slot, ...], period: str | None) -> FactSet:
+    cells, ambiguous = resolve_cells(candidate, requested, period)
+    table = candidate.evidence.table
+    assert table is not None
+
+    facts = []
+    for cell in cells:
+        field = canonical_field(cell.column_label)
+        assert field is not None
+        facts.append(
+            Fact(
+                candidate,
+                (cell.row_label.strip().casefold(), field),
+                cell.original,
+                cell.original,
+                cell.body,
+                table.source,
+                row=cell.row,
+                column=cell.column,
+            )
         )
-    found = []
-    blocked = {}
-    for i in range(max(parent.start, 1), parent.end):
-        row = table.rows[i]
-        subject = row[0].strip().casefold()
-        if not re.fullmatch(_SUBJECT, subject):
-            continue
-        for slot in requested:
-            if slot[0] == subject and slot[1] in header and slot[1] not in cols.values():
-                blocked[slot] = Abstention.AMBIGUOUS_TABLE
-        for col, field in cols.items():
-            value = row[col]
-            if value:
-                found.append(
-                    Fact(
-                        candidate,
-                        (subject, field),
-                        value,
-                        value,
-                        "\n".join(
-                            f"{label}: {cell}"
-                            for label, cell in zip(table.rows[0], row, strict=True)
-                        ),
-                        evidence.source,
-                        row=i,
-                        column=col,
-                    )
-                )
-    return FactSet(tuple(found), blocked)
+    return FactSet(tuple(facts), dict.fromkeys(ambiguous, Abstention.AMBIGUOUS_TABLE))
 
 
-def collect(candidates: tuple[Candidate, ...], requested: tuple[Slot, ...]) -> FactSet:
+def collect(
+    candidates: tuple[Candidate, ...],
+    requested: tuple[Slot, ...],
+    *,
+    period: str | None = None,
+    table_required: bool = False,
+) -> FactSet:
     found = []
     blocked: dict[Slot, Abstention] = {}
     for candidate in candidates:
         if candidate.evidence.table is None:
-            raws = _text_facts(candidate)
+            raws = _text_facts(candidate) if period is None and not table_required else ()
         else:
-            table = _table_facts(candidate, requested)
+            table = _table_facts(candidate, requested, period)
             raws = table.facts
             blocked.update(table.blocked)
         for fact in raws:
             field = fact.slot[1]
-            if not re.fullmatch(_VALUES[field], fact.value, re.IGNORECASE):
+            if field == "boundary":
+                if fact.value.casefold() not in {
+                    "below",
+                    "above",
+                    "at or above",
+                    "at or below",
+                    "at least",
+                    "at most",
+                    "greater than",
+                    "less than",
+                }:
+                    continue
+            elif fact.row is not None and field in {
+                "minimum balance",
+                "reserve floor",
+                "adjustment",
+            }:
+                if financial_value(field, fact.value) is None:
+                    continue
+            elif not re.fullmatch(_VALUES[field], fact.value, re.IGNORECASE):
                 continue
             if field == "effective date":
                 exact_date = candidate.evidence.scope.dates.effective_from

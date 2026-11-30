@@ -11,6 +11,7 @@ from typing import Any
 
 from bankintel.generation.contracts import Citation, DraftClaim, GroundedAnswer, ModelDraft
 from bankintel.generation.evidence import collect, question_slots
+from bankintel.generation.query_plan import plan_question
 from bankintel.generation.verification import verify
 from bankintel.retrieval.search_contracts import RetrievalResult
 from scripts.final_rag_corpus import Claim, record
@@ -162,11 +163,15 @@ def evaluate_case(
     row: dict[str, Any],
     aliases: dict[str, str],
     runs: dict[str, str],
+    *,
+    use_query_plan: bool = False,
 ) -> dict[str, Any]:
     refs = tuple(Claim(**item) for item in judgment["claims"])
     ranked = tuple(RetrievalResult.model_validate_json(json.dumps(item)) for item in row["ranked"])
     parents = {candidate.parent_chunk_id: candidate for candidate in ranked}
-    slots = question_slots(request["text"])
+    slots = (
+        plan_question(request["text"]).fields if use_query_plan else question_slots(request["text"])
+    )
     relevant = {
         i: {
             candidate.rank
@@ -331,6 +336,7 @@ def evaluate_case(
         "id": judgment["id"],
         "category": judgment["category"],
         "supported_syntax": bool(slots),
+        "legacy_syntax": bool(question_slots(request["text"])),
         "scope_metadata": bool(request["only"] or request["as_of"] or request["internal"]),
         "required": len(refs),
         "cross_document": len({ref.alias for ref in refs}) > 1,
@@ -539,6 +545,7 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
             name: measurements([r["diagnostics"][name] for r in samples])
             for name, samples in (
                 ("total_ms", rows),
+                ("planning_ms", rows),
                 ("retrieval_ms", rows),
                 ("context_ms", rows),
                 ("verification_ms", invoked),
@@ -572,6 +579,7 @@ def main() -> None:
     cli.add_argument("--holdout", type=Path, required=True)
     cli.add_argument("--observed", type=Path, required=True)
     cli.add_argument("--output", type=Path, required=True)
+    cli.add_argument("--use-query-plan", action="store_true")
     args = cli.parse_args()
     observed = [json.loads(line) for line in args.observed.read_bytes().splitlines()]
     header = observed[0]
@@ -594,7 +602,14 @@ def main() -> None:
     }
     runs = {alias: entry["run"] for alias, entry in header["documents"].items() if entry.get("run")}
     report = [
-        evaluate_case(request, judgments[key], outcomes[key], aliases, runs)
+        evaluate_case(
+            request,
+            judgments[key],
+            outcomes[key],
+            aliases,
+            runs,
+            use_query_plan=args.use_query_plan,
+        )
         for key, request in requests.items()
     ]
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -608,6 +623,10 @@ def main() -> None:
         "question_form": {
             "supported_syntax": summarize([r for r in report if r["supported_syntax"]]),
             "other_free_form": summarize([r for r in report if not r["supported_syntax"]]),
+        },
+        "legacy_question_form": {
+            "literal": summarize([r for r in report if r["legacy_syntax"]]),
+            "other_free_form": summarize([r for r in report if not r["legacy_syntax"]]),
         },
         "categories": {name: summarize(group) for name, group in groups.items()},
         "cases": report,

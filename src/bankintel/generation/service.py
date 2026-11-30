@@ -30,7 +30,7 @@ from .contracts import (
     RagRequest,
     VerifiedClaim,
 )
-from .evidence import question_slots
+from .query_plan import QueryPlan, plan_question
 from .verification import parse, verify
 
 
@@ -74,7 +74,11 @@ class GroundedGeneration:
             raise GenerationError(GenerationIssue.INVALID_CONFIGURATION) from None
         started = perf_counter()
         diagnostics = AnswerDiagnostics(model=self._generator.model)
-        if not question_slots(request.question.text):
+        plan = plan_question(request.question.text)
+        diagnostics = diagnostics.model_copy(
+            update={"planning_ms": (perf_counter() - started) * 1000}
+        )
+        if not plan.fields or (plan.as_of is not None and plan.as_of != scope.as_of):
             return AnswerEvaluation(
                 _result(request, diagnostics, started, Abstention.UNSUPPORTED_QUESTION)
             )
@@ -104,7 +108,7 @@ class GroundedGeneration:
         diagnostics = diagnostics.model_copy(
             update={"retrieval_ms": (perf_counter() - started) * 1000}
         )
-        return await self._answer_candidates(request, scope, candidates, diagnostics, started)
+        return await self._answer_candidates(request, scope, candidates, diagnostics, started, plan)
 
     async def _answer_candidates(
         self,
@@ -113,6 +117,7 @@ class GroundedGeneration:
         candidates: tuple[Candidate, ...],
         diagnostics: AnswerDiagnostics,
         started: float,
+        plan: QueryPlan | None = None,
     ) -> AnswerEvaluation:
         if not candidates:
             return AnswerEvaluation(
@@ -124,7 +129,14 @@ class GroundedGeneration:
                 _result(request, metadata, started, Abstention.GENERATION_FAILURE)
             )
         async with self._slot:
-            return await self._run(request, scope, candidates, diagnostics, started)
+            return await self._run(
+                request,
+                scope,
+                candidates,
+                diagnostics,
+                started,
+                plan or plan_question(request.question.text),
+            )
 
     async def _run(
         self,
@@ -133,9 +145,10 @@ class GroundedGeneration:
         candidates: tuple[Candidate, ...],
         diagnostics: AnswerDiagnostics,
         started: float,
+        plan: QueryPlan,
     ) -> AnswerEvaluation:
-        slots = question_slots(request.question.text)
-        if not slots:
+        slots = plan.fields
+        if not slots or (plan.as_of is not None and plan.as_of != scope.as_of):
             return AnswerEvaluation(
                 _result(request, diagnostics, started, Abstention.UNSUPPORTED_QUESTION)
             )
@@ -147,9 +160,22 @@ class GroundedGeneration:
             await self._retrieval.verify_evidence(
                 scope, verification_rows(candidates, LexicalConfiguration())
             )
+            if plan.document_key is not None:
+                candidates = tuple(
+                    item
+                    for item in candidates
+                    if item.evidence.scope.version.document.document_key == plan.document_key
+                )
             stage = perf_counter()
             assembled = await asyncio.to_thread(
-                assemble, request, candidates, slots, self._generator, deadline
+                assemble,
+                request,
+                candidates,
+                slots,
+                self._generator,
+                deadline,
+                period=plan.reporting_period,
+                table_required=plan.table_required,
             )
             selected = tuple(
                 (key, fact.slot[0], fact.slot[1], fact.candidate.parent_chunk_id)

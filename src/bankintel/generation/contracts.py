@@ -190,6 +190,7 @@ class AnswerDiagnostics(Contract):
     omitted: tuple[Omission, ...] = ()
     failure: GenerationIssue | None = None
     retrieval_ms: FiniteFloat = 0
+    planning_ms: FiniteFloat = 0
     context_ms: FiniteFloat = 0
     verification_ms: FiniteFloat = 0
     inference_ms: FiniteFloat = 0

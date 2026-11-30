@@ -317,3 +317,17 @@ python -m scripts.score_final_rag --holdout artifacts/task307-replay/holdout \
 ```
 
 Retain partial observation files and failed logs under their original run names. Use a new results directory for a replay. Stop the disposable containers after completion and preserve the development database, its volume and existing artifacts. Report kernel and runtime changes when comparing measurements.
+
+### Task 308 regression replay
+
+Use the historical frozen Task 307 request and judgment hashes in the [Task 308 report](../../reports/query-understanding-and-financial-evidence-evaluation.md). Use a new private results directory. Run the same network-disabled inference setup with the Task 308 application. Append `--include-default-ocr` to the `scripts.evaluate_final_rag` invocation. This option verifies that the Public OCR fixture has a published generation before evaluation. Keep the separate truth mount outside the inference container.
+
+```bash
+python -m scripts.evaluate_query_preparation --output "$RESULTS/development.json"
+python -m scripts.score_final_rag --holdout "$FROZEN/holdout" \
+  --observed "$RESULTS/observed.jsonl" --output "$RESULTS/metrics.json" --use-query-plan
+python -m scripts.replay_query_controls --requests "$FROZEN/holdout/input/requests.json" \
+  --observed "$FROZEN/results-v2/observed.jsonl" --metrics "$FROZEN/metrics.json"
+```
+
+The last command uses the historic Task 307 observation and scoring artifacts to replay its 110 recorded controls against the unchanged verifier. Run the existing `scripts.diagnose_generation --prepare-only` command in separate disposable infrastructure for the other 19 controls. Treat the Task 307 replay as regression evidence. [Hosted validation procedure](../../reports/phase-03-rag-validation.md#hosted-ci)

@@ -261,23 +261,29 @@ class ObservedRetrieval(RetrievalService):
 
 
 def scoped_request(
-    q: dict[str, Any], selected: dict[str, CandidateSelection]
+    q: dict[str, Any],
+    selected: dict[str, CandidateSelection],
+    *,
+    default_ocr: frozenset[str] = frozenset(),
 ) -> TrustedRetrievalScope:
     group = q["only"] or tuple(
         k
         for k in selected
         if not k.startswith("archive-")
-        and k
-        not in {
-            "spindle-a",
-            "spindle-b",
-            "unclear-grid",
-            "damaged",
-            "partial",
-            "comet",
-            "attack-grid",
-            "ocr-sable",
-        }
+        and (
+            k in default_ocr
+            or k
+            not in {
+                "spindle-a",
+                "spindle-b",
+                "unclear-grid",
+                "damaged",
+                "partial",
+                "comet",
+                "attack-grid",
+                "ocr-sable",
+            }
+        )
     )
     targets = {alias: selected[alias] for alias in group if alias in selected}
     wrong = q["wrong_run"]
@@ -313,6 +319,17 @@ async def run(args: argparse.Namespace) -> None:
             resolver, selected, outcomes = await ingest(
                 sessions, args.input, args.artifacts, payload["documents"], e5
             )
+            default_ocr = (
+                frozenset(
+                    d["alias"]
+                    for d in payload["documents"]
+                    if d["mode"] == "ocr" and not d["internal"]
+                )
+                if args.include_default_ocr
+                else frozenset()
+            )
+            if any(not outcomes.get(alias, {}).get("indexed") for alias in default_ocr):
+                raise RuntimeError("Default Public OCR scope has an unpublished document")
             backend = ObservedRetrieval(sessions, resolver, e5)
             started = perf_counter()
             local = worker.enter_context(
@@ -338,7 +355,7 @@ async def run(args: argparse.Namespace) -> None:
                     }
                 )
                 for q in payload["requests"]:
-                    scope = scoped_request(q, selected)
+                    scope = scoped_request(q, selected, default_ocr=default_ocr)
                     question = SearchQuery(text=q["text"])
                     timings: list[RetrievalTimings] = []
                     ranked: RankedResults | None = None
@@ -404,5 +421,6 @@ if __name__ == "__main__":
     for name in ("input", "artifacts", "model-root", "embedding-root", "output"):
         p.add_argument(f"--{name}", type=Path, required=True)
     p.add_argument("--request-sha256", required=True)
+    p.add_argument("--include-default-ocr", action="store_true")
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
         runner.run(run(p.parse_args()))
