@@ -99,7 +99,9 @@ def source_manifest(doc: dict[str, Any], source: SourceEntry) -> IngestionManife
                 "institution": source.institution,
                 "provenance": {
                     "kind": "synthetic",
-                    "generator": "final-rag-holdout",
+                    "generator": "final-rag-holdout"
+                    if source.source_id == "task307-fiction"
+                    else source.source_id,
                     "generator_version": "v1",
                     "created_at": "2026-11-30T00:00:00Z",
                 },
@@ -122,6 +124,8 @@ async def ingest(
     artifacts: Path,
     documents: list[dict[str, Any]],
     provider: OfflineEmbeddingProvider,
+    *,
+    source_id: str = "task307-fiction",
 ) -> tuple[ScopeResolver, dict[str, CandidateSelection], dict[str, Any]]:
     catalog = DocumentCatalog(sessions, LocalArtifactStore(artifacts))
     history = ExtractionHistory(sessions)
@@ -131,7 +135,7 @@ async def ingest(
     if runtime.issue is not None:
         raise RuntimeError(f"Required OCR unavailable: {runtime.issue}")
     source = SourceEntry(
-        source_id="task307-fiction",
+        source_id=source_id,
         institution="Synthetic Training Corpus",
         kind=SourceKind.SYNTHETIC,
     )
@@ -265,35 +269,65 @@ def scoped_request(
     selected: dict[str, CandidateSelection],
     *,
     default_ocr: frozenset[str] = frozenset(),
+    default_targets: tuple[str, ...] | None = None,
 ) -> TrustedRetrievalScope:
-    group = q["only"] or tuple(
-        k
-        for k in selected
-        if not k.startswith("archive-")
-        and (
-            k in default_ocr
-            or k
-            not in {
-                "spindle-a",
-                "spindle-b",
-                "unclear-grid",
-                "damaged",
-                "partial",
-                "comet",
-                "attack-grid",
-                "ocr-sable",
-            }
+    group = (
+        q["only"]
+        or default_targets
+        or tuple(
+            k
+            for k in selected
+            if not k.startswith("archive-")
+            and (
+                k in default_ocr
+                or k
+                not in {
+                    "spindle-a",
+                    "spindle-b",
+                    "unclear-grid",
+                    "damaged",
+                    "partial",
+                    "comet",
+                    "attack-grid",
+                    "ocr-sable",
+                }
+            )
         )
     )
     targets = {alias: selected[alias] for alias in group if alias in selected}
     wrong = q["wrong_run"]
     if wrong and wrong in targets:
-        targets[wrong] = targets[wrong].model_copy(update={"run_id": selected["larkspur"].run_id})
+        other_run = (
+            selected["larkspur"].run_id
+            if default_targets is None
+            else next(item.run_id for alias, item in selected.items() if alias != wrong)
+        )
+        targets[wrong] = targets[wrong].model_copy(update={"run_id": other_run})
     return TrustedRetrievalScope(
         permitted_access=frozenset({PUBLIC, INTERNAL} if q["internal"] else {PUBLIC}),
         targets=tuple(targets.values()),
         as_of=date.fromisoformat(q["as_of"]) if q["as_of"] else None,
     )
+
+
+def frozen_scope_targets(
+    payload: dict[str, Any], outcomes: dict[str, Any]
+) -> tuple[str, ...] | None:
+    if "default_targets" not in payload:
+        return None
+    defaults = tuple(payload["default_targets"])
+    if not defaults:
+        raise ValueError("A frozen default scope must contain at least one target")
+    used = {alias for request in payload["requests"] for alias in request["only"] or defaults}
+    for document in payload["documents"]:
+        alias = document["alias"]
+        if alias not in used:
+            raise ValueError(f"Document missing from frozen scope inventory: {alias}")
+        if document["mode"] not in {"invalid", "partial"} and not outcomes[alias].get("indexed"):
+            raise ValueError(f"Eligible scope target has no index generation: {alias}")
+    if used - outcomes.keys():
+        raise ValueError("Frozen scope refers to a document outside its manifest")
+    return defaults
 
 
 async def run(args: argparse.Namespace) -> None:
@@ -317,8 +351,14 @@ async def run(args: argparse.Namespace) -> None:
         pins = registry()
         with open_model(configured, args.embedding_root) as e5, ExitStack() as worker:
             resolver, selected, outcomes = await ingest(
-                sessions, args.input, args.artifacts, payload["documents"], e5
+                sessions,
+                args.input,
+                args.artifacts,
+                payload["documents"],
+                e5,
+                source_id="task309-fiction" if "default_targets" in payload else "task307-fiction",
             )
+            targets = frozen_scope_targets(payload, outcomes)
             default_ocr = (
                 frozenset(
                     d["alias"]
@@ -352,10 +392,13 @@ async def run(args: argparse.Namespace) -> None:
                         "embedding": e5.model.model_dump(mode="json"),
                         "configuration": GENERATION.model_dump(mode="json"),
                         "request_sha256": args.request_sha256,
+                        "checked_scope_inventory": targets is not None,
                     }
                 )
                 for q in payload["requests"]:
-                    scope = scoped_request(q, selected, default_ocr=default_ocr)
+                    scope = scoped_request(
+                        q, selected, default_ocr=default_ocr, default_targets=targets
+                    )
                     question = SearchQuery(text=q["text"])
                     timings: list[RetrievalTimings] = []
                     ranked: RankedResults | None = None

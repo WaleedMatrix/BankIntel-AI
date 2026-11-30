@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased - Phase 3 closure
+
+- Recorded the independent synthetic RAG evaluation and formal Phase 3 decision.
+
 ## Unreleased — Phase 3 RAG validation
 
 - Added a frozen synthetic evaluation for retrieval, context packing, grounded generation, citations, abstention and evidence scope.

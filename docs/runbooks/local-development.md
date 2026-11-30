@@ -331,3 +331,22 @@ python -m scripts.replay_query_controls --requests "$FROZEN/holdout/input/reques
 ```
 
 The last command uses the historic Task 307 observation and scoring artifacts to replay its 110 recorded controls against the unchanged verifier. Run the existing `scripts.diagnose_generation --prepare-only` command in separate disposable infrastructure for the other 19 controls. Treat the Task 307 replay as regression evidence. [Hosted validation procedure](../../reports/phase-03-rag-validation.md#hosted-ci)
+
+
+## Task 309 independent Phase 3 re-evaluation
+
+Freeze the application commit, capability boundary, request manifest, PDF digests and separate reference digest before inference. Run with the existing network-disabled disposable PostgreSQL socket procedure. The holdout manifest carries explicit authorized groups and a default group. The runner verifies that every declared eligible document, including the Public OCR target, has an indexed generation before opening the local generator.
+
+```bash
+python -m scripts.phase309_corpus --out "$FINAL/holdout"
+python -m scripts.evaluate_final_rag --input /input --artifacts /tmp/evidence \
+  --model-root /tmp/staged --embedding-root /models/task302 \
+  --output /validation/observed.jsonl --request-sha256 "$REQUEST_SHA"
+python -m scripts.score_phase309 --holdout "$FINAL/holdout" \
+  --observed "$FINAL/replay/observed.jsonl" --output "$FINAL/metrics.json" \
+  --judgment-sha256 "$TRUTH_SHA"
+```
+
+Stage the two model bundles and migrate the disposable database using the frozen-run procedure above. Mount only application code, required runner files, pinned registries and weights, the `holdout/input` directory and the chosen private results directory. The authoring module, scorer and `holdout/truth` directory stay outside the inference namespace. Verify both manifests and source-code hashes before a retry. Retain the interrupted observations and use new result and disposable database paths.
+
+Run the historical controls in separate disposable infrastructure using the Task 308 recipes. Reuse only the original synthetic anchor preparations for the verifier-only checks. Execute the older 200-case corpus separately as regression evidence. Per-case scoring joins reference anchors after inference. [Independent evaluation](../../reports/phase-03-independent-reevaluation.md) and [acceptance decision](../../reports/phase-03-acceptance-decision.md)

@@ -52,6 +52,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 306C measures original and requested-field packing across the development corpus and freezes the pair for a separately approved Qwen 7B evaluation. [Stronger-model comparison](reports/stronger-model-comparison.md)
 - Task 307 evaluates the frozen CPU configuration on a fresh 200-case synthetic holdout. The [evaluation report](reports/final-rag-evaluation.md) separates parser-supported requests from broader questions. Release criteria and the next-phase interface handoff are in the [Phase 3 validation report](reports/phase-03-rag-validation.md).
 - Task 308 adds [bounded query plans and financial table evidence](docs/architecture/18-query-planning-and-financial-evidence.md). The [development and regression report](reports/query-understanding-and-financial-evidence-evaluation.md) tracks coverage, the OCR scope correction and remaining review cases.
+- Task 309 records the [fresh Phase 3 evaluation](reports/phase-03-independent-reevaluation.md), its [predeclared capability boundary](docs/architecture/19-phase-03-capability-boundary.md), and the [formal acceptance decision](reports/phase-03-acceptance-decision.md).
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites
