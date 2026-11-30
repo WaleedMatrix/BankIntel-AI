@@ -1884,7 +1884,8 @@
       "language": "en",
       "availability": "previous_access_issue",
       "local_use": {
-        "status": "unreviewed"
+        "status": "approved",
+        "decision_ref": "401c-batch-fsafs-archive-2023"
       },
       "redistribution": {
         "status": "unreviewed"
@@ -1892,7 +1893,8 @@
       "acquisition": "pending",
       "reporting_period": "2011\u20132023",
       "limitations": "Workbook link listed. Browser returned a timeout or HTML instead of a verified XLSX. Sheet coordinates remain pending.",
-      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+      "permission_evidence": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/Disclaimer.pdf",
+      "archive_review": "Task 401C attempted one approved capture. Existing transport or format checks rejected it (unexpected_artifact_media_type). No original stored."
     },
     {
       "version": {
@@ -1904,9 +1906,9 @@
       },
       "title": "Financial Statements Analysis of Financial Sectors, 2019\u20132023",
       "category": "sector_dataset",
-      "source_url": "https://archive.sbp.org.pk/reports/annual/FSAFS/2023/2023.htm",
-      "artifact_url": null,
-      "format": "html",
+      "source_url": "https://www.sbp.org.pk/our-operations/publications/financial-statement-analysis-of-financial-sector/415/financial-statement-analysis-of-financial-sector-2019-2023",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/Complete-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+      "format": "pdf",
       "published": {
         "state": "unknown"
       },
@@ -1914,9 +1916,10 @@
         "state": "not_applicable"
       },
       "language": "en",
-      "availability": "metadata_only",
+      "availability": "publisher_listed",
       "local_use": {
-        "status": "unreviewed"
+        "status": "approved",
+        "decision_ref": "401c-batch-fsafs-2023"
       },
       "redistribution": {
         "status": "unreviewed"
@@ -1924,7 +1927,8 @@
       "acquisition": "pending",
       "reporting_period": "2019\u20132023",
       "limitations": "Historical edition listed. Select verified component files after approval.",
-      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+      "permission_evidence": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/Disclaimer.pdf",
+      "archive_review": "Task 401C capture verified. Receipt details and SHA-256 are recorded in the batch inventory."
     },
     {
       "version": {
@@ -1936,9 +1940,9 @@
       },
       "title": "Financial Statements Analysis of Financial Sectors, 2018\u20132022",
       "category": "sector_dataset",
-      "source_url": "https://archive.sbp.org.pk/reports/annual/FSAFS/2023/2023.htm",
-      "artifact_url": null,
-      "format": "html",
+      "source_url": "https://www.sbp.org.pk/our-operations/publications/financial-statement-analysis-of-financial-sector/415/financial-statement-analysis-of-financial-sector-2018-22",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/Complete-financial-statement-analysis-of-financial-sector-2018-22.pdf",
+      "format": "pdf",
       "published": {
         "state": "unknown"
       },
@@ -1946,7 +1950,7 @@
         "state": "not_applicable"
       },
       "language": "en",
-      "availability": "metadata_only",
+      "availability": "previous_access_issue",
       "local_use": {
         "status": "unreviewed"
       },
@@ -1956,7 +1960,8 @@
       "acquisition": "pending",
       "reporting_period": "2018\u20132022",
       "limitations": "Historical edition listed. Select verified component files after approval.",
-      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+      "permission_evidence": "https://www.sbp.org.pk/reports/annual/FSAFS/2023/Disclaimer.pdf",
+      "archive_review": "Exact publisher listing identified. The 2018?2022 report artifact returned 403 during metadata screening. Further capture stopped for this version."
     },
     {
       "version": {
@@ -1969,8 +1974,8 @@
       "title": "Financial Statements Analysis of Financial Sectors, 2017\u20132021",
       "category": "sector_dataset",
       "source_url": "https://archive.sbp.org.pk/reports/annual/FSAFS/2023/2023.htm",
-      "artifact_url": null,
-      "format": "html",
+      "artifact_url": "https://www.sbp.org.pk/departments/stats/pdf/FSA-2017-21.pdf",
+      "format": "pdf",
       "published": {
         "state": "unknown"
       },
@@ -1978,9 +1983,10 @@
         "state": "not_applicable"
       },
       "language": "en",
-      "availability": "metadata_only",
+      "availability": "previous_access_issue",
       "local_use": {
-        "status": "unreviewed"
+        "status": "approved",
+        "decision_ref": "401c-batch-fsafs-2021"
       },
       "redistribution": {
         "status": "unreviewed"
@@ -1988,7 +1994,8 @@
       "acquisition": "pending",
       "reporting_period": "2017\u20132021",
       "limitations": "Historical edition listed. Select verified component files after approval.",
-      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+      "permission_evidence": "https://www.sbp.org.pk/departments/stats/pdf/FSA-2017-21.pdf",
+      "archive_review": "Task 401C attempted one approved capture. Existing transport or format checks rejected it (unexpected_artifact_media_type). No original stored."
     },
     {
       "version": {
@@ -2117,7 +2124,8 @@
       "reporting_period": "2015-05-25 through 2026-04-28 on reviewed listing",
       "limitations": "As needed, percent. Use public export after approval.",
       "identifier": "SBPOL0030",
-      "permission_evidence": "https://easydata.sbp.org.pk/apex/f?p=10%3A1%3A0%3A"
+      "permission_evidence": "https://easydata.sbp.org.pk/apex/f?p=10%3A1%3A0%3A",
+      "archive_review": "Task 401C reviewed indexed EasyData Help Q9, Q14 and Q16. Attributed research is supported for this portal series. Exact CSV export URL and operator approval pending."
     },
     {
       "version": {
@@ -2150,7 +2158,8 @@
       "reporting_period": "1947-08 through 2026-08 on reviewed listing",
       "limitations": "Monthly average PKR per USD. Reviewed listing includes more fractional digits than base banking quantities. Public export approval pending.",
       "identifier": "E00220",
-      "permission_evidence": "https://easydata.sbp.org.pk/apex/f?p=10%3A1%3A0%3A"
+      "permission_evidence": "https://easydata.sbp.org.pk/apex/f?p=10%3A1%3A0%3A",
+      "archive_review": "Task 401C reviewed indexed EasyData Help Q9, Q14 and Q16. Attributed research is supported for this portal series. Exact CSV export URL and operator approval pending."
     },
     {
       "version": {
@@ -2626,6 +2635,40 @@
       "expected_size": 30484727,
       "reporting_period": "2023",
       "limitations": "Reported HTTP content length exceeds 20 MiB. Consider a smaller publisher-issued financial statement package."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-2023-banks"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Statements Analysis of Financial Sector 2019?2023 ? Banks",
+      "category": "sector_dataset",
+      "source_url": "https://www.sbp.org.pk/our-operations/publications/financial-statement-analysis-of-financial-sector/415/financial-statement-analysis-of-financial-sector-2019-2023",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/Chap-01-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "approved",
+        "decision_ref": "401c-batch-fsafs-2023-banks"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2019\u20132023",
+      "limitations": "Historical edition listed. Select verified component files after approval.",
+      "permission_evidence": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/Disclaimer.pdf",
+      "archive_review": "Task 401C capture verified. Receipt details and SHA-256 are recorded in the batch inventory."
     }
   ],
   "relationships": [

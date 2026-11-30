@@ -40,3 +40,23 @@ python -m scripts.evaluate_public_documents PRIVATE_PDF_CASE.json PRIVATE_ROOT D
 Pass the private generated case file and staging directory to the existing benchmark. Set the existing test database settings for disposable PostgreSQL with `bankintel.disposable=on`, use a separate private artifact root and configure English Tesseract. Review the final run, partial status, pages and table flags. Select an eligible version and run explicitly through `ScopeResolver`. For a separately authorized local embedding run, use the existing structure-aware chunker, pinned E5 tokenizer and model, and `EmbeddingStore.publish`. Enable only that exact generation in the trusted retrieval scope. Keep the private receipt, local-use and embedding approval, query judgments, redacted metrics and cleanup responsibility together. [Local development](local-development.md) · [Phase 3 capability](../architecture/19-phase-03-capability-boundary.md)
 
 Release artifacts and derived text through a separate policy review. The storage and approval boundary applies to renders, chunks, vector generations, annotations and backups. [Corpus decisions](../../reports/sbp-corpus-integration.md)
+
+## Task 401C expanded authorization
+
+The project owner authorized eligible private, noncommercial research with retention up to 365 days. Record the publisher's research-use basis, exact version and origin, named operator, retention owner and decision reference in each candidate approval. Review local embedding rights separately. Stop on a publisher refusal and retain diagnostic metadata. [Executed research batch](../../reports/sbp-401c-research-batch.md)
+
+### Official EasyData exports
+
+Use the official portal's dataset or series search for policy target rate `SBPOL0030` or monthly-average PKR per U.S. dollar `E00220`. Select the required period and export through the portal's published CSV workflow. Follow the publisher's sign-in instructions if the portal requires an account. Record the series, period, publisher attribution, official source URL and export conditions. Keep credentials, session links and API tokens out of receipts. The pilot could identify both series but could not establish their exact export URLs. [Official portal](https://easydata.sbp.org.pk/apex/f?p=10%3A1%3A0%3A) · [EasyData Help](https://easydata.sbp.org.pk/apex/f?p=10%3A10%3A16769607972284%3A%3ANO%3A%3A%3A)
+
+### Import a publisher original held by the operator
+
+Use the original bytes from the official download or export. Pin their SHA-256 in the exact candidate approval after verifying provenance, terms and format. Retain trusted operator attestation privately. The receipt records `version`, `request_url`, `final_url`, `content_sha256`, `size_bytes`, `retrieved_at`, `media_type` and `approval_ref`. The approval binds the request URL and SHA-256. The final URL must be on the same approved origin. Record actual provenance and timestamps from the acquisition.
+
+```text
+Get-FileHash -Algorithm SHA256 -LiteralPath PRIVATE_ORIGINAL
+python -m scripts.sbp_corpus import-local --approval PRIVATE_APPROVAL.json --root PRIVATE_ROOT --input PRIVATE_ORIGINAL --receipt PRIVATE_RECEIPT.json
+python -m scripts.sbp_corpus replay --approval PRIVATE_APPROVAL.json --root PRIVATE_ROOT
+```
+
+Continue with the structured or PDF case above after replay succeeds. Apply the same evidence and retention controls used for direct captures.

@@ -1,10 +1,11 @@
 """Mock HTTP transport only, preserving approval, size, digest and store checks."""
 
-from datetime import date
+import hashlib
+from datetime import UTC, date, datetime, timedelta
 from http.client import HTTPMessage
 from io import BytesIO
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
 import pytest
@@ -197,3 +198,57 @@ def test_source_formats_and_fingerprint(tmp_path: Path, monkeypatch: pytest.Monk
         acquisition.acquire(
             candidate, approval.model_copy(update={"expected_sha256": "0" * 64}), tmp_path
         )
+
+
+@pytest.mark.parametrize("status", [401, 403, 404])
+def test_fetch_reports_http_status_without_retry(
+    status: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Denied:
+        def open(self, request: Request, timeout: int) -> Response:
+            raise HTTPError(request.full_url, status, "not available", HTTPMessage(), None)
+
+    monkeypatch.setattr(acquisition, "build_opener", lambda _: Denied())
+    with pytest.raises(ValueError, match=f"^artifact_http_{status}$"):
+        acquisition._fetch(HttpUrl("https://issuer.example/source.csv"), Format.CSV)
+
+
+def test_import_local_checks_official_receipt_and_replays(tmp_path: Path) -> None:
+    candidate, approval = authorized()
+    data = b"series,value\nexample,100\n"
+    source = tmp_path / "source.csv"
+    source.write_bytes(data)
+    digest = hashlib.sha256(data).hexdigest()
+    pinned = approval.model_copy(update={"expected_sha256": digest})
+    receipt = acquisition.Receipt(
+        version=candidate.version,
+        request_url=approval.artifact_url,
+        final_url=approval.artifact_url,
+        content_sha256=digest,
+        size_bytes=len(data),
+        retrieved_at=datetime.now(UTC),
+        media_type="text/csv",
+        approval_ref="synthetic-test-use",
+    )
+    assert acquisition.import_local(candidate, pinned, tmp_path, source, receipt) == receipt
+    assert acquisition.import_local(candidate, pinned, tmp_path, source, receipt) == receipt
+    assert acquisition.replay(candidate, pinned, tmp_path, datetime.now(UTC).date()) == receipt
+
+    for changed, error in (
+        (
+            receipt.model_copy(update={"final_url": HttpUrl("https://outside.example/download")}),
+            "conflicting_capture_identity",
+        ),
+        (
+            receipt.model_copy(update={"retrieved_at": datetime.now(UTC) + timedelta(days=1)}),
+            "invalid_capture_timestamp",
+        ),
+        (receipt.model_copy(update={"size_bytes": len(data) + 1}), "artifact_length_mismatch"),
+    ):
+        with pytest.raises(ValueError, match=error):
+            acquisition.import_local(candidate, pinned, tmp_path, source, changed)
+    with pytest.raises(ValueError, match="local_import_requires_pinned_digest"):
+        acquisition.import_local(candidate, approval, tmp_path, source, receipt)
+    source.write_bytes(data.replace(b"100", b"101"))
+    with pytest.raises(ValueError, match="artifact_fingerprint_mismatch"):
+        acquisition.import_local(candidate, pinned, tmp_path, source, receipt)

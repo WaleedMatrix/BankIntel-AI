@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import monotonic
 from typing import IO
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import is_zipfile
 
@@ -111,6 +111,8 @@ def _fetch(url: HttpUrl, fmt: Format) -> tuple[bytes, HttpUrl, str]:
             if length is not None and len(chunks) != int(length):
                 raise ValueError("artifact_length_mismatch")
             media_type = response.headers.get_content_type()
+    except HTTPError as error:
+        raise ValueError(f"artifact_http_{error.code}") from None
     except (OSError, URLError):
         raise ValueError("artifact_transport_failure") from None
     data = bytes(chunks)
@@ -141,6 +143,25 @@ def acquire(candidate: Candidate, approval: AcquisitionApproval, root: Path) -> 
         media_type=media_type,
         approval_ref=approval.local_use.decision_ref,
     )
+    return _publish(candidate, approval, root, store, receipt, data, now.date())
+
+
+def _publish(
+    candidate: Candidate,
+    approval: AcquisitionApproval,
+    root: Path,
+    store: LocalArtifactStore,
+    receipt: Receipt,
+    data: bytes,
+    today: date,
+) -> Receipt:
+    path = root / f"receipt-{candidate.version.version_id}.json"
+    digest = receipt.content_sha256
+    if path.exists():
+        prior = replay(candidate, approval, root, today)
+        if prior.content_sha256 != digest:
+            raise ValueError("conflicting_capture_identity")
+        return prior
     store.publish(digest, data)
     with NamedTemporaryFile(dir=root, delete=False) as file:
         temporary = Path(file.name)
@@ -152,7 +173,7 @@ def acquire(candidate: Candidate, approval: AcquisitionApproval, root: Path) -> 
             try:
                 os.link(temporary, path)
             except FileExistsError:
-                prior = replay(candidate, approval, root, now.date())
+                prior = replay(candidate, approval, root, today)
                 if prior.content_sha256 != digest:
                     raise ValueError("conflicting_capture_identity") from None
                 return prior
@@ -168,6 +189,15 @@ def replay(candidate: Candidate, approval: AcquisitionApproval, root: Path, toda
     path = root / f"receipt-{candidate.version.version_id}.json"
     with path.open("rb") as stream:
         receipt = Receipt.model_validate_json(stream.read(16_385))
+    _verify_receipt(candidate, approval, receipt)
+    data = store.read(receipt.content_sha256)
+    if len(data) != receipt.size_bytes:
+        raise ValueError("artifact_length_mismatch")
+    verify_format(data, candidate.format, receipt.media_type)
+    return receipt
+
+
+def _verify_receipt(candidate: Candidate, approval: AcquisitionApproval, receipt: Receipt) -> None:
     if (
         receipt.version != candidate.version
         or receipt.request_url != approval.artifact_url
@@ -176,8 +206,33 @@ def replay(candidate: Candidate, approval: AcquisitionApproval, root: Path, toda
         or approval.expected_sha256 not in (None, receipt.content_sha256)
     ):
         raise ValueError("conflicting_capture_identity")
-    data = store.read(receipt.content_sha256)
+
+
+def import_local(
+    candidate: Candidate,
+    approval: AcquisitionApproval,
+    root: Path,
+    original: Path,
+    receipt: Receipt,
+) -> Receipt:
+    """Admit a trusted operator's official download using its independently pinned digest."""
+    now = datetime.now(UTC)
+    approval.verify(candidate, now.date())
+    if approval.expected_sha256 is None:
+        raise ValueError("local_import_requires_pinned_digest")
+    _verify_receipt(candidate, approval, receipt)
+    if receipt.retrieved_at > now:
+        raise ValueError("invalid_capture_timestamp")
+    if not original.is_file() or original.is_symlink():
+        raise ValueError("invalid_local_original")
+    with original.open("rb") as file:
+        data = file.read(DEFAULT_MAX_BYTES + 1)
+    if not 1 <= len(data) <= DEFAULT_MAX_BYTES:
+        raise ValueError("artifact_size_limit")
     if len(data) != receipt.size_bytes:
         raise ValueError("artifact_length_mismatch")
+    if hashlib.sha256(data).hexdigest() != receipt.content_sha256:
+        raise ValueError("artifact_fingerprint_mismatch")
     verify_format(data, candidate.format, receipt.media_type)
-    return receipt
+    store = LocalArtifactStore(root)
+    return _publish(candidate, approval, root, store, receipt, data, now.date())

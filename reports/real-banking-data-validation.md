@@ -98,3 +98,7 @@ python -m pip_audit --no-deps --timeout 12 -r constraints-embedding-py311.txt
 The OSV fallback parsed each constraint into a PyPI package/version pair and issued a single HTTPS `/v1/querybatch` request to `api.osv.dev`. The response count matched the number of submitted pairs, and the results were counted per constraint file. The Linux test and audit runner exited successfully after its standard retries.
 
 Local workflow lint, changed-file whitespace and relative documentation links passed. Git exclusions covered dotenv credentials, private captures and weights. No confidential records or real publisher artifacts were captured in this task. The PostgreSQL service and persistent `bankintel_postgres_data` volume remain reachable. The 18 changes are local on `banking-intelligence`, based on `089238c`.
+
+## Task 401C research batch
+
+Task 401C admitted two approved original PDFs and verified both stored byte streams on separate disposable runs. Both originals hit extraction resource limits. The Task 401B results above retain their original scope. [Task 401C validation](sbp-401c-research-batch.md) · [Financial input handoff](sbp-401c-financial-inputs.md)

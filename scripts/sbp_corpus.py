@@ -7,7 +7,7 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
-from bankintel.banking.public_acquisition import acquire, replay
+from bankintel.banking.public_acquisition import Receipt, acquire, import_local, replay
 from bankintel.banking.public_inventory import AcquisitionApproval, Format, Inventory
 from bankintel.banking.public_observations import Mapping, read_observations
 from bankintel.documents.artifact_store import LocalArtifactStore
@@ -41,11 +41,14 @@ def main() -> None:
     parser.add_argument("--inventory", type=Path, default=Path("reports/sbp-source-inventory.json"))
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("validate")
-    for mode in ("capture", "replay", "structured", "pdf-case"):
+    for mode in ("capture", "import-local", "replay", "structured", "pdf-case"):
         item = sub.add_parser(mode)
         item.add_argument("--approval", type=Path, required=True)
         item.add_argument("--root", type=Path, required=True)
-        if mode == "structured":
+        if mode == "import-local":
+            item.add_argument("--input", type=Path, required=True)
+            item.add_argument("--receipt", type=Path, required=True)
+        elif mode == "structured":
             item.add_argument("--mapping", type=Path, required=True)
         elif mode == "pdf-case":
             item.add_argument("--physical-pages", type=int, required=True)
@@ -85,6 +88,9 @@ def main() -> None:
     today = datetime.now(UTC).date()
     if args.action == "capture":
         receipt = acquire(candidate, approval, root)
+    elif args.action == "import-local":
+        evidence = Receipt.model_validate_json(args.receipt.read_bytes())
+        receipt = import_local(candidate, approval, root, args.input, evidence)
     else:
         receipt = replay(candidate, approval, root, today)
     if args.action == "structured":

@@ -1,0 +1,1147 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-30",
+  "authorization": {
+    "operator": "bankintel-project-owner",
+    "retention_owner": "bankintel-project-owner",
+    "purpose": "Local noncommercial educational research and evidence engineering",
+    "max_retention_days": 365,
+    "public_redistribution": false,
+    "external_model_transmission": false
+  },
+  "original_inventory_reviewed": 81,
+  "total_candidates_reviewed": 82,
+  "source_term_counts": {
+    "pending_source_use_terms": 75,
+    "documented_research_basis": 7
+  },
+  "access_counts": {
+    "not_attempted_under_rights_hold": 67,
+    "unexpected_artifact_media_type": 2,
+    "captured": 2,
+    "blocked_http_403_at_screen": 1,
+    "exact_export_unresolved": 2,
+    "over_size_limit_and_terms_pending": 8
+  },
+  "original_total_bytes": 2857717,
+  "decisions": [
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "effective-2026-01"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "2024-10"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "shsfd-2025-05"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "shsfd-2026-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "2026-07"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "corporate-governance-framework"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2025-cl24"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2025-cl21"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "bcfrf-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "microfinance-prudential"
+        },
+        "version_key": "2025-05"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "fmu",
+          "document_key": "nra-str-guidelines"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.fmu.gov.pk/fmu-regulations-guidelines/",
+      "source_term_rationale": "Official guidance listing established. Applicable local-use terms remain unresolved.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "fmu",
+          "document_key": "str-form-guidance"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.fmu.gov.pk/reporting-forms/",
+      "source_term_rationale": "Official guidance listing established. Applicable local-use terms remain unresolved.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "corporate-prudential"
+        },
+        "version_key": "2024-06"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "ipf-prudential"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "agriculture-prudential"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-faq"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "housing-faq"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "corporate-faq"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "consumer-prudential"
+        },
+        "version_key": "2016-08"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "housing-prudential"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "aml-cft-cpf"
+        },
+        "version_key": "listed-2022"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl33"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl29"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl24"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl22"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl20"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2025-cl20"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2026-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2025-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2025-06"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2025-09"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2025-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2024-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2024-06"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2024-09"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2024-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2023-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2023-06"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2023-09"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2023-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2022-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2026-09"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2026-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2025-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2025-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2024-06"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2022"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2021"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2025-pilot-chapter"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2024-pilot-chapter"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2023-pilot-chapter"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2022-pilot-chapter"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsafs-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsafs-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-archive-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "documented_research_basis",
+      "review_evidence_url": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/Disclaimer.pdf",
+      "source_term_rationale": "Publication-specific research notice supports private attributed analysis of this exact artifact.",
+      "access_outcome": "unexpected_artifact_media_type",
+      "local_approval_ref": "401c-batch-fsafs-archive-2023",
+      "artifact_url": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/DataTable/FSA_F_Archive_11_23.xlsx"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "documented_research_basis",
+      "review_evidence_url": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/Disclaimer.pdf",
+      "source_term_rationale": "Publication-specific research notice supports private attributed analysis of this exact artifact.",
+      "access_outcome": "captured",
+      "local_approval_ref": "401c-batch-fsafs-2023",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/Complete-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+      "receipt": {
+        "version": {
+          "document": {
+            "source_id": "sbp",
+            "document_key": "fsafs-2023"
+          },
+          "version_key": "publisher-listing-1"
+        },
+        "request_url": "https://www.sbp.org.pk/assets/document/Complete-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+        "final_url": "https://www.sbp.org.pk/assets/document/Complete-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+        "content_sha256": "914c5bb1b5de98df8f4675c790ada2d424d5156cf588a01010758f3940770860",
+        "size_bytes": 2056187,
+        "retrieved_at": "2026-11-30T15:06:24.550397Z",
+        "media_type": "application/pdf",
+        "approval_ref": "401c-batch-fsafs-2023"
+      },
+      "local_embedding_approved": false,
+      "retain_until": "2027-11-30",
+      "published": {
+        "state": "unknown"
+      },
+      "reporting_period": "2019\u20132023"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-2022"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "documented_research_basis",
+      "review_evidence_url": "https://www.sbp.org.pk/reports/annual/FSAFS/2023/Disclaimer.pdf",
+      "source_term_rationale": "Companion publication notice supports research. Official report and chapter links returned HTTP 403.",
+      "access_outcome": "blocked_http_403_at_screen"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-2021"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "documented_research_basis",
+      "review_evidence_url": "https://www.sbp.org.pk/departments/stats/pdf/FSA-2017-21.pdf",
+      "source_term_rationale": "Publication-specific research notice supports private attributed analysis of this exact artifact.",
+      "access_outcome": "unexpected_artifact_media_type",
+      "local_approval_ref": "401c-batch-fsafs-2021",
+      "artifact_url": "https://www.sbp.org.pk/departments/stats/pdf/FSA-2017-21.pdf"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "banking-statistics-2020"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "banking-statistics-2019"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "banking-statistics-2018"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "source_term_rationale": "No applicable research-use permission established for this artifact.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-easydata",
+          "document_key": "easydata-policy-target"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "documented_research_basis",
+      "review_evidence_url": "https://easydata.sbp.org.pk/apex/f?p=10%3A10%3A16769607972284%3A%3ANO%3A%3A%3A",
+      "source_term_rationale": "SBP EasyData Help Q9 and Q14 support attributed research. Exact public CSV export URL was not resolved.",
+      "access_outcome": "exact_export_unresolved"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-easydata",
+          "document_key": "easydata-pkr-usd-average"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "documented_research_basis",
+      "review_evidence_url": "https://easydata.sbp.org.pk/apex/f?p=10%3A10%3A16769607972284%3A%3ANO%3A%3A%3A",
+      "source_term_rationale": "SBP EasyData Help Q9 and Q14 support attributed research. Exact public CSV export URL was not resolved.",
+      "access_outcome": "exact_export_unresolved"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "hbl",
+          "document_key": "hbl-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.hbl.com/investor-relations/annual-accounts",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "hbl",
+          "document_key": "hbl-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.hbl.com/investor-relations/annual-accounts",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "hbl",
+          "document_key": "hbl-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.hbl.com/investor-relations/annual-accounts",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "ubl",
+          "document_key": "ubl-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://ubldigital.com/Investor-Relations/Financial-Statements",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "ubl",
+          "document_key": "ubl-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://ubldigital.com/Investor-Relations/Financial-Statements",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "ubl",
+          "document_key": "ubl-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://ubldigital.com/Investor-Relations/Financial-Statements",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "mcb",
+          "document_key": "mcb-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.mcb.com.pk/investor-relations//investor-information/financial-reports",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "over_size_limit_and_terms_pending"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "mcb",
+          "document_key": "mcb-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.mcb.com.pk/investor-relations//investor-information/financial-reports",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "over_size_limit_and_terms_pending"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "mcb",
+          "document_key": "mcb-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.mcb.com.pk/investor-relations//investor-information/financial-reports",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "over_size_limit_and_terms_pending"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "meezan",
+          "document_key": "meezan-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.meezanbank.com/financial-information",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "over_size_limit_and_terms_pending"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "meezan",
+          "document_key": "meezan-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.meezanbank.com/financial-information",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "over_size_limit_and_terms_pending"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "meezan",
+          "document_key": "meezan-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.meezanbank.com/financial-information",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "not_attempted_under_rights_hold"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "nbp",
+          "document_key": "nbp-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.nbp.com.pk/FinancialStatements/AnnualReports.aspx",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "over_size_limit_and_terms_pending"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "nbp",
+          "document_key": "nbp-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.nbp.com.pk/FinancialStatements/AnnualReports.aspx",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "over_size_limit_and_terms_pending"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "nbp",
+          "document_key": "nbp-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "pending_source_use_terms",
+      "review_evidence_url": "https://www.nbp.com.pk/FinancialStatements/AnnualReports.aspx",
+      "source_term_rationale": "Investor disclosure establishes publication. Reviewed terms did not establish this artifact's intended research use.",
+      "access_outcome": "over_size_limit_and_terms_pending"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-2023-banks"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "source_term_review": "documented_research_basis",
+      "review_evidence_url": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/Disclaimer.pdf",
+      "source_term_rationale": "Publication-specific research notice supports private attributed analysis of this exact artifact.",
+      "access_outcome": "captured",
+      "local_approval_ref": "401c-batch-fsafs-2023-banks",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/Chap-01-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+      "receipt": {
+        "version": {
+          "document": {
+            "source_id": "sbp",
+            "document_key": "fsafs-2023-banks"
+          },
+          "version_key": "publisher-listing-1"
+        },
+        "request_url": "https://www.sbp.org.pk/assets/document/Chap-01-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+        "final_url": "https://www.sbp.org.pk/assets/document/Chap-01-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+        "content_sha256": "33c24f75e1434fc5ada67483ba6a8464f62dde70857501cea95e008c76db56b5",
+        "size_bytes": 801530,
+        "retrieved_at": "2026-11-30T15:06:18.420455Z",
+        "media_type": "application/pdf",
+        "approval_ref": "401c-batch-fsafs-2023-banks"
+      },
+      "local_embedding_approved": true,
+      "retain_until": "2027-11-30",
+      "published": {
+        "state": "unknown"
+      },
+      "reporting_period": "2019\u20132023"
+    }
+  ]
+}
