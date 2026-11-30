@@ -43,6 +43,7 @@ class Scale(StrEnum):
     UNIT = "unit"
     THOUSAND = "thousand"
     MILLION = "million"
+    BILLION = "billion"
 
 
 class Amount(Contract):
@@ -54,7 +55,7 @@ class Amount(Contract):
 
     @property
     def units(self) -> Decimal:
-        power = {Scale.UNIT: 0, Scale.THOUSAND: 3, Scale.MILLION: 6}[self.scale]
+        power = {Scale.UNIT: 0, Scale.THOUSAND: 3, Scale.MILLION: 6, Scale.BILLION: 9}[self.scale]
         with localcontext(Context(prec=40)):
             return self.value.scaleb(power)
 
