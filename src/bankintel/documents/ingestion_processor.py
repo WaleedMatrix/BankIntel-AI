@@ -13,6 +13,7 @@ from bankintel.documents.artifact_store import ArtifactError, ArtifactIssue
 from bankintel.documents.catalog import DocumentCatalog, VersionRecord
 from bankintel.documents.extraction import ExtractionErrorCode, ExtractionResult, ExtractionStatus
 from bankintel.documents.extraction_history import EngineVersion, ExtractionAttempt, OcrVersion
+from bankintel.documents.extraction_quality import enforce_table_expectations
 from bankintel.documents.ingestion_contracts import Claim, FailureCode, Outcome
 from bankintel.documents.manifest import MediaType
 from bankintel.documents.ocr import extract_with_ocr
@@ -26,15 +27,17 @@ _FAILURES = {
     Code.UNSUPPORTED_MEDIA: FailureCode.UNSUPPORTED_MEDIA,
     Code.INVALID_PDF: FailureCode.INVALID_DOCUMENT,
     Code.ENCRYPTED_PDF: FailureCode.INVALID_DOCUMENT,
+    Code.OCR_ENGINE_UNAVAILABLE: FailureCode.OCR_UNAVAILABLE,
+    Code.OCR_LANGUAGE_UNAVAILABLE: FailureCode.OCR_UNAVAILABLE,
     Code.FILE_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.PAGE_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.OBJECT_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.TIME_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.OCR_RASTER_LIMIT: FailureCode.RESOURCE_LIMIT,
+    Code.OCR_PAGE_LIMIT: FailureCode.RESOURCE_LIMIT,
+    Code.OCR_TASK_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.OCR_TIMEOUT: FailureCode.OCR_TIMEOUT,
-    Code.OCR_ENGINE_UNAVAILABLE: FailureCode.OCR_UNAVAILABLE,
-    Code.OCR_LANGUAGE_UNAVAILABLE: FailureCode.OCR_UNAVAILABLE,
-    Code.OCR_TASK_LIMIT: FailureCode.OCR_BUSY,
+    Code.OCR_SLOT_BUSY: FailureCode.OCR_BUSY,
 }
 
 
@@ -44,8 +47,15 @@ def classify(result: ExtractionResult) -> FailureCode | None:
     codes = {error.code for error in result.errors}
     # The ordering gives permanent input errors precedence over transient OCR failures.
     for code, failure in _FAILURES.items():
-        if code in codes and (result.status is ExtractionStatus.FAILED or failure.retryable):
-            return failure
+        if code in codes:
+            if result.status is ExtractionStatus.FAILED or failure in {
+                FailureCode.OCR_UNAVAILABLE,
+                FailureCode.OCR_BUSY,
+            }:
+                return failure
+            # A fixed limit alongside usable evidence closes as partial, even if another
+            # page reported contention. Reprocessing requires a fresh explicit request.
+            return None
     return FailureCode.EXTRACTION_FAILED if result.status is ExtractionStatus.FAILED else None
 
 
@@ -128,6 +138,7 @@ class IngestionProcessor:
             # Task 201 admits verified text, but this worker only implements PDF extraction.
             result = pdf_failure(record.manifest.version, Code.UNSUPPORTED_MEDIA)
         configuration = claim.job.request.configuration
+        result = enforce_table_expectations(result, configuration.required_table_pages)
         return Outcome(
             extraction=ExtractionAttempt(
                 run_id=claim.token,

@@ -1,5 +1,6 @@
 """PostgreSQL submission, leasing and atomic extraction finalization."""
 
+import json
 from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -30,7 +31,7 @@ _RUNNABLE = (JobStatus.QUEUED, JobStatus.RETRY_WAIT)
 
 
 def _job(row: RowMapping) -> Job:
-    configuration = ExtractionConfiguration.model_validate(row["configuration"])
+    configuration = ExtractionConfiguration.model_validate_json(json.dumps(row["configuration"]))
     if configuration.sha256 != row["configuration_sha256"]:
         raise PersistenceError(PersistenceIssue.DATABASE_FAILURE)
     return Job(

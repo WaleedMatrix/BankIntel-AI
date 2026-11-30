@@ -1,0 +1,38 @@
+{
+  "models": [
+    {
+      "key": "qwen",
+      "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+      "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "artifact_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "artifact_bytes": 1117320736,
+      "upstream_context": 32768,
+      "filename": "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+    },
+    {
+      "key": "smollm",
+      "repository": "HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF",
+      "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+      "artifact_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+      "artifact_bytes": 1055609536,
+      "upstream_context": 8192,
+      "filename": "smollm2-1.7b-instruct-q4_k_m.gguf"
+    }
+  ],
+  "runtimes": [
+    {
+      "platform": "win32",
+      "revision": "b12831",
+      "filename": "llama-b12831-bin-win-cpu-x64.zip",
+      "sha256": "b55e9cc23bd2c670e779aaa8c40db14ecf6f98eebd414b1e1460ce373417cebc",
+      "size": 25370687
+    },
+    {
+      "platform": "linux",
+      "revision": "b12831",
+      "filename": "llama-b12831-bin-ubuntu-x64.tar.gz",
+      "sha256": "21f311f6273e1f8ffb455ccc5cf778f5af84cab1a747ae9221f729dd40033d71",
+      "size": 23522700
+    }
+  ]
+}

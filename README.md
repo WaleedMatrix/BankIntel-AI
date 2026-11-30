@@ -41,6 +41,18 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Phase 2 adds [offline manifest validation](docs/architecture/05-document-ingestion-contracts.md) and [native PDF extraction](docs/architecture/06-pdf-extraction-pipeline.md), including physical page evidence, ruled tables, and OCR routing. See the [synthetic evaluation](reports/native-pdf-extraction-evaluation.md). The [offline OCR pipeline](docs/architecture/07-ocr-and-mixed-page-pipeline.md) recognizes selected English scans. See the [OCR evaluation](reports/ocr-extraction-evaluation.md). Task 204 adds [internal versioned persistence](docs/architecture/08-document-persistence.md) and [validation evidence](reports/document-persistence-validation.md).
 - Task 205 adds an internal PostgreSQL queue and a separate worker for [durable asynchronous document ingestion](docs/architecture/09-ingestion-worker-and-job-lifecycle.md). See the [ingestion benchmark and validation](reports/ingestion-orchestration-validation.md).
 - Task 206 consolidates the [Phase 2 evaluation](reports/phase-02-document-intelligence-validation.md), [public corpus findings](reports/real-world-document-evaluation.md), and [document intelligence interfaces](docs/architecture/10-document-intelligence-overview.md). Local synthetic and reliability gates passed. Broader acceptance remains conditional on the quality and operational gates in the report.
+- Task 207 adds trusted table expectations, separates fixed OCR budgets from temporary contention, and defines internal evidence eligibility. See the [hardening evaluation and controlled acceptance recommendation](reports/document-intelligence-hardening-validation.md).
+- Task 301 prepares eligible sealed runs and produces deterministic chunks with exact span and table provenance. Use the [evidence preparation interfaces](docs/architecture/11-evidence-preparation-and-chunking.md) and run the [offline strategy comparison](reports/chunking-strategy-evaluation.md) with `python -m scripts.evaluate_chunks`.
+- Task 302 compares three pinned CPU embedding models and publishes immutable pgvector generations for selected evidence. The [embedding architecture](docs/architecture/12-embedding-generation-and-indexing.md) and [benchmark report](reports/embedding-model-evaluation.md) describe model setup, bounded representations and exact validation.
+- Task 303 adds separate internal PostgreSQL lexical and E5 semantic searches with explicit evidence scope and original source references. See the [retrieval architecture](docs/architecture/13-retrieval-services.md) and [benchmark](reports/retrieval-baseline-evaluation.md).
+- Task 304 combines the two governed rankings with reciprocal rank fusion. See the [hybrid retrieval architecture](docs/architecture/14-hybrid-retrieval.md) and [fusion evaluation](reports/hybrid-retrieval-evaluation.md).
+- Task 305 evaluates optional offline cross-encoder reranking of authorized parent evidence. See the [reranking architecture](docs/architecture/15-reranking-and-query-understanding.md) and [evaluation](reports/neural-reranking-evaluation.md).
+- Task 306 adds controlled internal generation of verified literal evidence claims. See the [generation architecture](docs/architecture/16-rag-generation-and-citations.md) and [evaluation](reports/grounded-generation-evaluation.md).
+- Task 306B measures where grounded generation loses answers and adds optional requested-field packing and a reviewed synthetic-only model comparison. [Diagnostics](reports/generation-quality-diagnostics.md) · [Evaluation runbook](docs/runbooks/stronger-model-evaluation.md)
+- Task 306C measures original and requested-field packing across the development corpus and freezes the pair for a separately approved Qwen 7B evaluation. [Stronger-model comparison](reports/stronger-model-comparison.md)
+- Task 307 evaluates the frozen CPU configuration on a fresh 200-case synthetic holdout. The [evaluation report](reports/final-rag-evaluation.md) separates parser-supported requests from broader questions. Release criteria and the next-phase interface handoff are in the [Phase 3 validation report](reports/phase-03-rag-validation.md).
+- Task 308 adds [bounded query plans and financial table evidence](docs/architecture/18-query-planning-and-financial-evidence.md). The [development and regression report](reports/query-understanding-and-financial-evidence-evaluation.md) tracks coverage, the OCR scope correction and remaining review cases.
+- Task 309 records the [fresh Phase 3 evaluation](reports/phase-03-independent-reevaluation.md), its [predeclared capability boundary](docs/architecture/19-phase-03-capability-boundary.md), and the [formal acceptance decision](reports/phase-03-acceptance-decision.md).
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites
@@ -110,7 +122,7 @@ python -m alembic upgrade head
 python -m alembic current
 ```
 
-The expected revision is `0003_durable_ingestion (head)`.
+The expected revision is `0005_lexical_retrieval (head)`.
 
 | Variable suffix after `BANKINTEL_DB_` | Default and purpose |
 | --- | --- |

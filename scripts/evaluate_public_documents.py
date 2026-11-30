@@ -18,6 +18,7 @@ from bankintel.database.engine import create_database_engine
 from bankintel.database.session import create_session_factory
 from bankintel.documents.artifact_store import LocalArtifactStore
 from bankintel.documents.catalog import DocumentCatalog
+from bankintel.documents.evidence_eligibility import evaluate_eligibility
 from bankintel.documents.extraction import PageContent, QualityFlag
 from bankintel.documents.extraction_history import (
     ExtractionAttempt,
@@ -48,6 +49,7 @@ class Case(Contract):
     local_rights_ref: Label
     expected_job: Literal[JobStatus.COMPLETED, JobStatus.FAILED]
     physical_pages: Annotated[int, Field(ge=1)]
+    required_table_pages: tuple[int, ...] = ()
 
 
 class Corpus(Contract):
@@ -103,15 +105,19 @@ async def evaluate(
     staging: Path,
     root: Path,
     sessions: async_sessionmaker[AsyncSession],
+    *,
+    reprocess: bool = False,
 ) -> dict[str, object]:
     async with sessions.begin() as session:
         marker = await session.scalar(text("SELECT current_setting('bankintel.disposable', true)"))
         if marker != "on":
             raise RuntimeError("Public evaluation requires a marked disposable database")
-        if await session.scalar(select(func.count()).select_from(versions)) != 0:
-            raise RuntimeError("Public evaluation requires an empty migrated catalog")
+        count = await session.scalar(select(func.count()).select_from(versions))
+        if count != (len(corpus.cases) if reprocess else 0):
+            raise RuntimeError("Public evaluation catalog differs from the selected mode")
     catalog = DocumentCatalog(sessions, LocalArtifactStore(root))
     queue = IngestionQueue(sessions, catalog)
+    from_history = ExtractionHistory(sessions)
     registry = {source.source_id: source for source in corpus.sources}
     engine = inspect_ocr(OcrConfig.from_environment())
     if engine.issue is not None:
@@ -119,6 +125,7 @@ async def evaluate(
     for source in registry.values():
         await catalog.register_source(source)
     submitted: list[Job] = []
+    prior: dict[str, list[ExtractionAttempt]] = {}
     by_case: dict[str, dict[str, object]] = {}
     for case in corpus.cases:
         manifest = case.manifest
@@ -137,11 +144,25 @@ async def evaluate(
         if not isinstance(intake, AcceptedInput):
             summary["intake_issue"] = intake.issue
             continue
+        if reprocess:
+            old = await catalog.get_version(manifest.version.version_id)
+            if old is None or old.manifest != manifest:
+                raise RuntimeError("Historical evaluation manifest differs")
+            prior[label] = []
+            for stored in await from_history.history(manifest.version.version_id):
+                earlier = await from_history.get_run(stored.run_id)
+                if earlier is None:
+                    raise RuntimeError("Historical run disappeared")
+                prior[label].append(earlier)
+            if not prior[label]:
+                raise RuntimeError("Expected original evaluation history")
         content = (staging / manifest.relative_path).read_bytes()
         request = IngestionRequest(
             request_key=f"public-evaluation-{uuid4().hex}",
             version_id=manifest.version.version_id,
-            configuration=ExtractionConfiguration(pdf=PdfLimits(), ocr=OcrLimits()),
+            configuration=ExtractionConfiguration(
+                pdf=PdfLimits(), ocr=OcrLimits(), required_table_pages=case.required_table_pages
+            ),
         )
         job = await queue.register_and_submit(intake, content, request)
         with pypdfium2.PdfDocument(content) as document:
@@ -167,7 +188,6 @@ async def evaluate(
         if not await task:
             raise RuntimeError("Public evaluation worker did not drain")
 
-    from_history = ExtractionHistory(sessions)
     retries = 0
     final_states: Counter[str] = Counter()
     for job in finished:
@@ -188,11 +208,31 @@ async def evaluate(
             raise RuntimeError("Public ingestion history reconstruction failed")
         retries += len(history) - 1
         final_states[result.result.status] += 1
+        old_runs = prior.get(label, [])
+        for older in old_runs:
+            if await from_history.get_run(older.run_id) != older:
+                raise RuntimeError("Historical evaluation evidence changed")
+        eligibility = evaluate_eligibility(
+            record.manifest, result, selected_run_id=job.result_run_id, review_confirmed=True
+        )
         by_case[label].update(
             _summarize(result),
             job_status=job.status,
             artifact_integrity="verified",
             attempts=len(history),
+            failure=job.failure,
+            run_id=str(result.run_id),
+            configuration_sha256=result.configuration.sha256,
+            required_table_pages=result.configuration.required_table_pages,
+            eligible_structured_tables=len(eligibility.structured_tables),
+            historical_runs=[
+                {
+                    "run_id": str(run.run_id),
+                    "configuration_sha256": run.configuration.sha256,
+                    "extraction_status": run.result.status,
+                }
+                for run in old_runs
+            ],
         )
     async with sessions() as session:
         stored_jobs = await session.scalar(select(func.count()).select_from(jobs))
@@ -205,17 +245,20 @@ async def evaluate(
         "extraction_counts": dict(final_states),
         "retries": retries,
         "lost_jobs": len(submitted) - len(finished),
-        "duplicate_jobs": int(stored_jobs or 0) - len(submitted),
+        "duplicate_jobs": int(stored_jobs or 0) - len(submitted) * (2 if reprocess else 1),
         "duplicate_versions": int(stored_versions or 0) - len(submitted),
         "duplicate_completions": len(finished) - len({job.result_run_id for job in finished}),
         "earlier_extraction_runs": int(stored_runs or 0) - len(finished),
+        "preserved_prior_runs": sum(map(len, prior.values())),
     }
 
 
-async def _run(corpus: Corpus, staging: Path, root: Path) -> dict[str, object]:
+async def _run(corpus: Corpus, staging: Path, root: Path, reprocess: bool) -> dict[str, object]:
     engine = create_database_engine(Settings(environment="test", _env_file=None))
     try:
-        return await evaluate(corpus, staging, root, create_session_factory(engine))
+        return await evaluate(
+            corpus, staging, root, create_session_factory(engine), reprocess=reprocess
+        )
     finally:
         await engine.dispose()
 
@@ -225,10 +268,11 @@ def main() -> None:
     parser.add_argument("manifest", type=Path)
     parser.add_argument("staging", type=Path)
     parser.add_argument("private_root", type=Path)
+    parser.add_argument("--reprocess", action="store_true")
     args = parser.parse_args()
     corpus = Corpus.model_validate_json(args.manifest.read_bytes())
     with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
-        result = runner.run(_run(corpus, args.staging, args.private_root))
+        result = runner.run(_run(corpus, args.staging, args.private_root, args.reprocess))
     print(json.dumps(result, sort_keys=True, indent=2))
 
 

@@ -1,0 +1,30 @@
+{
+  "format": "task306c-factorial-v1",
+  "corpus": "task306-development",
+  "case_selection": "All existing Public synthetic development cases in authored order. The Internal positive case is measured separately on the controlled local service.",
+  "portable_context": "retrieved",
+  "retrieval": "E5-small-v2 exact cosine, five candidates and at most five source records",
+  "matrix": {
+    "A": ["qwen", "baseline"],
+    "B": ["qwen", "requested-only"],
+    "C": ["qwen-7b-gpu", "baseline"],
+    "D": ["qwen-7b-gpu", "requested-only"]
+  },
+  "approval": "Task 306C local synthetic evaluation only. External transfer and GPU execution require separately recorded operator approval.",
+  "metrics": {
+    "verified_answers": "All independent claims correctly supported and accepted, divided by answerable cases.",
+    "required_claim_coverage": "Correct independently referenced accepted claims divided by all required claims.",
+    "draft_validity": "Strictly parsed drafts divided by worker attempts, including timeouts and malformed results.",
+    "citation_validity": "Raw claims with a supplied source identifier divided by all raw claims.",
+    "citation_correctness": "Raw claims selecting independently judged document, page, span or table coordinates divided by all raw claims.",
+    "unsupported": "Raw claims without an exact requested claim and approved supporting source, including wrong values, duplicate slots and invalid quotations.",
+    "surplus": "Raw claims targeting an unrequested subject or field or repeating a requested slot.",
+    "abstention_recall": "Unanswerable cases with no accepted claims divided by all unanswerable cases, with pre-inference dispositions reported separately.",
+    "latency": "Median tokenization-through-return elapsed time across attempted worker cases, with cold start separate."
+  },
+  "selection": [
+    "Reject a configuration with any incorrect accepted claim, unauthorized disclosure, or unexpectedly accepted negative verifier control.",
+    "Prefer verified answer coverage on paired cases and then correct required claim coverage.",
+    "Inspect timeout counts and measured resource use before recommending a configuration. Distinguish runtime and hardware differences from model size."
+  ]
+}

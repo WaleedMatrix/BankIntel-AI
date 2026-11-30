@@ -116,8 +116,12 @@ class ExtractionErrorCode(StrEnum):
     OCR_TIMEOUT = "ocr_timeout"
     OCR_ENGINE_FAILED = "ocr_engine_failed"
     OCR_NO_TEXT = "ocr_no_text"
+    # Retain compatibility with sealed runs that used one code for both conditions.
     OCR_TASK_LIMIT = "ocr_task_limit"
+    OCR_PAGE_LIMIT = "ocr_page_limit"
+    OCR_SLOT_BUSY = "ocr_slot_busy"
     OCR_CONFLICT = "ocr_conflict"
+    TABLE_REQUIRED = "table_required"
 
 
 class ExtractionError(Contract):

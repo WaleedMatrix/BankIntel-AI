@@ -4,17 +4,20 @@ from collections.abc import AsyncIterator
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import func, select, text
+from sqlalchemy import func, literal, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from bankintel.documents import ingestion_queue, ocr
 from bankintel.documents.artifact_store import ArtifactError, LocalArtifactStore
 from bankintel.documents.catalog import DocumentCatalog
 from bankintel.documents.extraction import (
     BlockType,
     ContentBlock,
+    ExtractionErrorCode,
     ExtractionMethod,
     ExtractionResult,
     ExtractionStatus,
@@ -43,9 +46,10 @@ from bankintel.documents.ingestion_processor import IngestionProcessor, inspect_
 from bankintel.documents.ingestion_queue import IngestionQueue
 from bankintel.documents.ingestion_schema import jobs
 from bankintel.documents.ingestion_worker import IngestionWorker
-from bankintel.documents.ocr_engine import OcrConfig
+from bankintel.documents.ocr_engine import OcrConfig, OcrLimits
 from bankintel.documents.pdf import PdfLimits
 from bankintel.documents.persistence import PersistenceError
+from scripts import evaluate_native_pdfs, evaluate_ocr
 from scripts.benchmark_ingestion import run_batch
 from tests.integration.test_document_persistence import (
     admitted,
@@ -63,6 +67,123 @@ __all__ = ["anyio_backend", "engine_config", "migrated_database", "root", "sessi
 LEASE = timedelta(seconds=3)
 RETRY = RetryPolicy(base_seconds=0.001, jitter_fraction=0.0)
 LIMITS = ExtractionConfiguration(pdf=PdfLimits())
+
+
+async def test_expected_table_without_structure_preserves_text(
+    queue: IngestionQueue, sessions: async_sessionmaker[AsyncSession], root: Path
+) -> None:
+    catalog = DocumentCatalog(sessions, LocalArtifactStore(root))
+    case = next(case for case in evaluate_native_pdfs.annotations() if case.name == "columns")
+    _, data = evaluate_native_pdfs.load_fixture(case)
+    source = await catalog.register_source(trusted_source())
+    intake, _ = admitted(source, content=data, path="columns.pdf")
+    intake = intake.model_copy(
+        update={"manifest": intake.manifest.model_copy(update={"media_type": "application/pdf"})}
+    )
+    baseline = IngestionRequest(
+        request_key=uuid4().hex,
+        version_id=intake.manifest.version.version_id,
+        configuration=ExtractionConfiguration(pdf=PdfLimits()),
+    )
+    await queue.register_and_submit(intake, data, baseline)
+    processor = IngestionProcessor(catalog, inspect_ocr(OcrConfig()))
+    first = await queue.claim(uuid4(), timedelta(seconds=30), RETRY)
+    assert first is not None
+    original = await processor.process(first)
+    assert original.extraction is not None
+    assert original.extraction.result.status is ExtractionStatus.COMPLETE
+    await queue.finalize(first, original, RETRY)
+    configuration = ExtractionConfiguration(pdf=PdfLimits(), required_table_pages=(1,))
+    job = await queue.submit(
+        baseline.model_copy(update={"request_key": uuid4().hex, "configuration": configuration})
+    )
+    claim = await queue.claim(uuid4(), timedelta(seconds=30), RETRY)
+    assert claim is not None and claim.job.job_id == job.job_id
+    outcome = await processor.process(claim)
+    assert outcome.extraction is not None
+    result = outcome.extraction.result
+    assert result.status is ExtractionStatus.PARTIAL
+    assert result.blocks and all(block.table is None for block in result.blocks)
+    assert result.errors[0].page_number == 1
+    assert result.blocks == original.extraction.result.blocks
+    assert original.extraction.configuration.sha256 != outcome.extraction.configuration.sha256
+    assert (await queue.finalize(claim, outcome, RETRY)).disposition == JobStatus.COMPLETED
+    assert await ExtractionHistory(sessions).get_run(claim.token) == outcome.extraction
+    assert await ExtractionHistory(sessions).get_run(first.token) == original.extraction
+
+
+@pytest.mark.parametrize("mode", ["page_budget", "raster_budget", "configuration", "contention"])
+async def test_ocr_job_disposition_and_retained_partial_evidence(
+    mode: str,
+    queue: IngestionQueue,
+    sessions: async_sessionmaker[AsyncSession],
+    root: Path,
+    engine_config: OcrConfig,
+) -> None:
+    catalog = DocumentCatalog(sessions, LocalArtifactStore(root))
+    _, data = evaluate_ocr.load_fixture("multi")
+    source = await catalog.register_source(trusted_source())
+    intake, _ = admitted(source, content=data, path="mixed.pdf")
+    intake = intake.model_copy(
+        update={"manifest": intake.manifest.model_copy(update={"media_type": "application/pdf"})}
+    )
+    limits = {
+        "page_budget": OcrLimits(max_pages=1),
+        "raster_budget": OcrLimits(max_pixels=1),
+    }.get(mode, OcrLimits())
+    runtime = inspect_ocr(OcrConfig() if mode == "configuration" else engine_config)
+    if mode != "configuration":
+        assert runtime.issue is None
+    worker = IngestionProcessor(catalog, runtime)
+    job = await queue.register_and_submit(
+        intake,
+        data,
+        IngestionRequest(
+            request_key=uuid4().hex,
+            version_id=intake.manifest.version.version_id,
+            configuration=ExtractionConfiguration(pdf=PdfLimits(), ocr=limits),
+            max_attempts=2,
+        ),
+    )
+    claim = await queue.claim(uuid4(), timedelta(seconds=30), RETRY)
+    assert claim is not None and claim.job.job_id == job.job_id
+    if mode == "contention":
+        with ocr._SLOTS, ocr._SLOTS:
+            outcome = await worker.process(claim)
+    else:
+        outcome = await worker.process(claim)
+    assert outcome.extraction is not None
+    result = outcome.extraction.result
+    assert result.status is ExtractionStatus.PARTIAL and result.blocks
+    expected = {
+        "page_budget": (ExtractionErrorCode.OCR_PAGE_LIMIT, JobStatus.COMPLETED, None),
+        "raster_budget": (ExtractionErrorCode.OCR_RASTER_LIMIT, JobStatus.COMPLETED, None),
+        "configuration": (
+            ExtractionErrorCode.OCR_ENGINE_UNAVAILABLE,
+            JobStatus.FAILED,
+            FailureCode.OCR_UNAVAILABLE,
+        ),
+        "contention": (
+            ExtractionErrorCode.OCR_SLOT_BUSY,
+            JobStatus.RETRY_WAIT,
+            FailureCode.OCR_BUSY,
+        ),
+    }[mode]
+    code, disposition, reason = expected
+    assert code in {error.code for error in result.errors}
+    closed = await queue.finalize(claim, outcome, RETRY)
+    assert (closed.disposition, closed.failure) == (disposition, reason)
+    assert await ExtractionHistory(sessions).get_run(claim.token) == outcome.extraction
+    if mode == "contention":
+        await asyncio.sleep(0.02)
+        new = await queue.claim(uuid4(), timedelta(seconds=30), RETRY)
+        assert new is not None and new.token != claim.token
+        with ocr._SLOTS, ocr._SLOTS:
+            exhausted = await worker.process(new)
+        closed = await queue.finalize(new, exhausted, RETRY)
+        assert (closed.disposition, closed.failure) == (JobStatus.FAILED, FailureCode.OCR_BUSY)
+        assert len(await queue.history(job.job_id)) == 2
+    assert await queue.claim(uuid4(), timedelta(seconds=30), RETRY) is None
 
 
 @pytest.fixture
@@ -353,6 +474,7 @@ async def test_retry_scheduling_and_exhaustion(
     queue: IngestionQueue,
     sessions: async_sessionmaker[AsyncSession],
     root: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     job = await queued(queue, sessions, root, max_attempts=2)
     failure = Outcome(failure=FailureCode.ARTIFACT_UNAVAILABLE)
@@ -361,9 +483,15 @@ async def test_retry_scheduling_and_exhaustion(
     waiting = await queue.get(job.job_id)
     assert waiting is not None and waiting.status is JobStatus.RETRY_WAIT
     assert waiting.available_at == attempt.finished_at + timedelta(seconds=0.1)
+    # Control the SQL readiness instant while retaining the real lease clock.
+    ready_at = waiting.available_at - timedelta(microseconds=1)
+    monkeypatch.setattr(
+        ingestion_queue,
+        "func",
+        SimpleNamespace(now=lambda: literal(ready_at), clock_timestamp=func.clock_timestamp),
+    )
     assert await queue.claim(uuid4(), LEASE, RETRY) is None
-    async with sessions.begin() as session:
-        await session.execute(select(func.pg_sleep(0.12)))
+    ready_at = waiting.available_at
     second = await claim_one(queue)
     exhausted = await queue.finalize(second, failure, RETRY)
     assert exhausted.disposition is JobStatus.FAILED and exhausted.number == 2

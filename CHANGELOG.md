@@ -1,11 +1,21 @@
 # Changelog
 
+## Unreleased - Phase 3 closure
+
+- Recorded the independent synthetic RAG evaluation and formal Phase 3 decision.
+
+## Unreleased — Phase 3 RAG validation
+
+- Added a frozen synthetic evaluation for retrieval, context packing, grounded generation, citations, abstention and evidence scope.
+- Documented the [selected RAG configuration](docs/adr/0017-phase-03-rag-configuration.md), the [final holdout measurements](reports/final-rag-evaluation.md) and the [Phase 3 acceptance decision](reports/phase-03-rag-validation.md).
+
 ## Unreleased — Phase 2 document intelligence
 
 - Added source-scoped identity, trusted provenance, verified intake and private versioned originals.
 - Added native PDF extraction, page-level evidence, supported ruled tables and bounded offline English OCR.
 - Added sealed extraction history and a durable PostgreSQL worker queue with retries, leases and fencing.
 - Recorded synthetic regressions, reliability and performance checks, governed public-document findings, and the conditional [Phase 2 acceptance recommendation](reports/phase-02-document-intelligence-validation.md).
+- Hardened table completeness and OCR retry handling, preserved historical runs during reprocessing, and documented evidence eligibility and the independent human review handoff. See the [Task 207 validation](reports/document-intelligence-hardening-validation.md).
 
 ## 0.1.0 — Phase 1 foundation
 

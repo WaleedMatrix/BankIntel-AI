@@ -11,6 +11,8 @@ from bankintel.documents import (
     ingestion_schema,  # noqa: F401 -- register queue metadata
     persistence_schema,  # noqa: F401 -- register document metadata
 )
+from bankintel.embeddings import schema  # noqa: F401 -- register embedding metadata
+from bankintel.retrieval import lexical_schema  # noqa: F401 -- register lexical metadata
 
 
 def run_migrations_offline() -> None:

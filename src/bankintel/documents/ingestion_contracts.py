@@ -40,7 +40,6 @@ class FailureCode(StrEnum):
         return self in {
             self.LEASE_EXPIRED,
             self.ARTIFACT_UNAVAILABLE,
-            self.OCR_UNAVAILABLE,
             self.OCR_BUSY,
         }
 

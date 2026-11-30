@@ -180,7 +180,8 @@
       },
       "local_rights_ref": "https://www.federalreserve.gov/disclaimer.htm",
       "expected_job": "completed",
-      "physical_pages": 23
+      "physical_pages": 23,
+      "required_table_pages": [2, 5, 9, 20]
     },
     {
       "manifest": {

@@ -1,0 +1,843 @@
+{
+  "corpus_id": "bankintel-fictional-banking-302-v1",
+  "judgment_version": 1,
+  "notice": "All policies, thresholds, and procedures in this synthetic corpus are fictional.",
+  "documents": {
+    "aml": {
+      "section": "Financial crime / AML escalation",
+      "access": "internal",
+      "body": "A branch employee who observes suspicious activity must create an unusual activity referral by the end of the next business day. Send it to the Money Laundering Reporting Officer (MLRO) through the sealed case queue. Do not alert the customer."
+    },
+    "cashvariance": {
+      "section": "Branch operations / Cash variance",
+      "access": "public",
+      "body": "A teller records a cash drawer variance before closing and sends the cash-count exception to the cash operations supervisor. This control applies to till imbalances and routine arithmetic corrections."
+    },
+    "credit": {
+      "section": "Lending / Credit quality",
+      "access": "internal",
+      "body": "A workout officer transfers a commercial loan to special assets after 45 calendar days past due. The officer updates the probability of default (PD) estimate and documents collateral and cure assumptions."
+    },
+    "creditapp": {
+      "section": "Lending / Application quality",
+      "access": "public",
+      "body": "A loan application stays in verification for 45 business days before it is closed as incomplete. An applicant's missing originating documents are not a delinquency of a booked loan."
+    },
+    "liquidity": {
+      "section": "Treasury / Liquidity buffer",
+      "access": "internal",
+      "rows": [
+        [
+          "Reserve bucket",
+          "Minimum",
+          "Review cadence"
+        ],
+        [
+          "Settlement cash",
+          "£8.25 million",
+          "Daily"
+        ],
+        [
+          "Contingent funding",
+          "£3.10 million",
+          "Weekly"
+        ],
+        [
+          "Haircut adjustment",
+          "(£0.20 million)",
+          "Monthly"
+        ]
+      ]
+    },
+    "liquidtest": {
+      "section": "Treasury / Funding drill",
+      "access": "public",
+      "body": "The liquidity simulation uses £8.25 million as its combined scenario exposure. It schedules a quarterly funding drill and tracks simulated settlement cash; the scenario number is not a reserve floor."
+    },
+    "tokenpublic": {
+      "section": "Payments / Public customer guide",
+      "access": "public",
+      "body": "Customers can freeze a lost payment card in the self-service card menu. To replace a card, the cardholder submits a replacement request and receives a reference number."
+    },
+    "tokeninternal": {
+      "section": "Payments / Internal lost card escalation",
+      "access": "internal",
+      "body": "If a lost-card case involves a suspected token compromise, an employee invalidates provisioning tokens, records the incident in the restricted handling queue, and attaches the network correlation identifier."
+    },
+    "retention": {
+      "section": "Records / Settlement control",
+      "access": "internal",
+      "body": "The settlement operator retains the signed reconciliation package for seven years. The package includes the daily ledger proof, exception disposition, and reviewer acknowledgment."
+    },
+    "notarized": {
+      "section": "Records / Signature standards",
+      "access": "internal",
+      "body": "The control owner must apply a detached digital signature to the daily ledger proof before filing the settlement reconciliation package. An unsigned proof is sent back for correction."
+    },
+    "emails": {
+      "section": "Records / Routine mailbox",
+      "access": "public",
+      "body": "Routine customer-service mail is held for seven months. The mailbox policy does not govern settlement control files or daily ledger proof."
+    },
+    "vendor": {
+      "section": "Third-party risk / Incident escalation",
+      "access": "internal",
+      "body": "A critical cloud service supplier files a service disruption notice within two hours of becoming aware of an outage. Route the third-party notification to the vendor incident coordinator."
+    },
+    "staff": {
+      "section": "Site reliability / Escalation drill",
+      "access": "internal",
+      "body": "Escalate a site reliability drill when the elapsed two-hour exercise window ends. The team lead sends practice results to the control testing coordinator. No supplier report is involved."
+    },
+    "failtrade": {
+      "section": "Markets / Failed settlement",
+      "access": "internal",
+      "body": "The settlement desk marks a securities transaction failed at 16:30 local time if the counterparty has not delivered. Staff open a settlement exception and attach the trade confirmation."
+    },
+    "cutoff": {
+      "section": "Payments / Card batch cutoff",
+      "access": "public",
+      "body": "The customer card settlement batch closes at 16:30 local time. Any later activity moves into the next processing cycle and does not create a failed securities trade."
+    },
+    "versionold": {
+      "section": "Remote approval / Revision 1",
+      "access": "internal",
+      "body": "The remote exception review deadline is two business days. The approver records the branch's reason in the remote exception register.",
+      "document": "remote-approval",
+      "revision": "rev-1",
+      "start": "2020-01-01",
+      "end": "2024-01-01",
+      "state": "superseded"
+    },
+    "versionnew": {
+      "section": "Remote approval / Revision 2",
+      "access": "internal",
+      "body": "The remote exception review deadline is four business days. The reviewer attaches a supervisor acknowledgment to the approved remote exception.",
+      "document": "remote-approval",
+      "revision": "rev-2",
+      "start": "2024-01-01"
+    },
+    "versionunknown": {
+      "section": "Remote approval / Undated training note",
+      "access": "public",
+      "body": "The remote exception training checklist mentions same-day approval. An effective date for this training note was never recorded."
+    },
+    "kyc": {
+      "section": "Customer screening / Identity refresh",
+      "access": "internal",
+      "body": "Know Your Customer (KYC) files for medium-risk companies receive a refreshed beneficial ownership declaration every eighteen months. If the controlling person changes sooner, begin an immediate identity refresh."
+    },
+    "marketing": {
+      "section": "Customer experience / Marketing refresh",
+      "access": "public",
+      "body": "Marketing preferences for business customers are refreshed every eighteen months. This courtesy review updates communications and does not establish beneficial ownership."
+    },
+    "allowance": {
+      "section": "Finance / Illustrative allowances",
+      "access": "internal",
+      "rows": [
+        [
+          "Portfolio",
+          "Provision amount",
+          "Cycle"
+        ],
+        [
+          "Microenterprise",
+          "€1,425.75",
+          "Quarterly"
+        ],
+        [
+          "Agricultural",
+          "€710.00",
+          "Monthly"
+        ],
+        [
+          "Recovery credit",
+          "(€80.35)",
+          "Quarterly"
+        ]
+      ]
+    },
+    "allowancecalc": {
+      "section": "Finance / Illustration examples",
+      "access": "public",
+      "body": "An example uses €1,425.75 as outstanding microenterprise principal. The quarterly example illustrates loan balances and does not provide portfolio provisions."
+    },
+    "dispute": {
+      "section": "Cards / Duplicate debit disputes",
+      "access": "public",
+      "body": "A cardholder can report a duplicate settled debit within 30 calendar days of the statement date. Give the two transaction references and the amount of the duplicate."
+    },
+    "secpayment": {
+      "section": "Cards / Duplicate authorization hold",
+      "access": "internal",
+      "body": "A duplicated pending authorization is monitored for 30 hours by the card operations desk. It is released when the merchant submits a reversal and does not use the statement dispute window."
+    },
+    "collateral": {
+      "section": "Secured lending / Collateral review",
+      "access": "internal",
+      "body": "The collateral officer obtains an independent valuation every twelve months for warehouse-backed lending. Record the appraised value and the loan-to-value (LTV) exception if the ratio crosses the approved limit."
+    },
+    "insurance": {
+      "section": "Secured lending / Property insurance",
+      "access": "public",
+      "body": "The insurance office verifies warehouse property cover every twelve months. The procedure confirms the beneficiary details and policy expiration, and does not reassess the appraised value."
+    }
+  },
+  "queries": [
+    {
+      "id": "aml-1",
+      "split": "dev",
+      "group": "aml",
+      "category": "aml",
+      "text": "Where should a branch employee route a suspected laundering case?",
+      "grades": {
+        "aml": 2
+      }
+    },
+    {
+      "id": "aml-2",
+      "split": "dev",
+      "group": "aml",
+      "category": "acronym",
+      "text": "Who is the Money Laundering Reporting Officer for receiving an escalation?",
+      "grades": {
+        "aml": 2
+      }
+    },
+    {
+      "id": "aml-3",
+      "split": "dev",
+      "group": "aml",
+      "category": "paraphrase",
+      "text": "How soon must unusual transactions be referred after discovery?",
+      "grades": {
+        "aml": 2
+      }
+    },
+    {
+      "id": "aml-4",
+      "split": "dev",
+      "group": "aml",
+      "category": "hard_negative",
+      "text": "Where is an unusual activity report submitted instead of sending a cash variance report?",
+      "grades": {
+        "aml": 2
+      }
+    },
+    {
+      "id": "aml-5",
+      "split": "dev",
+      "group": "aml",
+      "category": "direct",
+      "text": "Find the rule about alerting a customer during suspicious activity escalation.",
+      "grades": {
+        "aml": 2
+      }
+    },
+    {
+      "id": "credit-1",
+      "split": "dev",
+      "group": "credit",
+      "category": "credit",
+      "text": "When does a delinquent commercial facility enter workout?",
+      "grades": {
+        "credit": 2
+      }
+    },
+    {
+      "id": "credit-2",
+      "split": "dev",
+      "group": "credit",
+      "category": "numeric",
+      "text": "What does 45 calendar days past due trigger?",
+      "grades": {
+        "credit": 2
+      }
+    },
+    {
+      "id": "credit-3",
+      "split": "dev",
+      "group": "credit",
+      "category": "acronym",
+      "text": "Which policy requires the officer to refresh the PD probability-of-default estimate?",
+      "grades": {
+        "credit": 2
+      }
+    },
+    {
+      "id": "credit-4",
+      "split": "dev",
+      "group": "credit",
+      "category": "hard_negative",
+      "text": "Which 45-day requirement applies to a booked commercial loan rather than an incomplete application?",
+      "grades": {
+        "credit": 2
+      }
+    },
+    {
+      "id": "credit-5",
+      "split": "dev",
+      "group": "credit",
+      "category": "section",
+      "text": "Where are cure assumptions and collateral documented for a distressed borrower?",
+      "grades": {
+        "credit": 2
+      }
+    },
+    {
+      "id": "liquidity-1",
+      "split": "dev",
+      "group": "liquidity",
+      "category": "table",
+      "text": "What is the minimum held in the settlement cash reserve bucket?",
+      "grades": {
+        "liquidity": 2
+      }
+    },
+    {
+      "id": "liquidity-2",
+      "split": "dev",
+      "group": "liquidity",
+      "category": "numeric",
+      "text": "Which reserve is reviewed weekly and what minimum is listed?",
+      "grades": {
+        "liquidity": 2
+      }
+    },
+    {
+      "id": "liquidity-3",
+      "split": "dev",
+      "group": "liquidity",
+      "category": "table",
+      "text": "Which reserve row carries the negative £0.20 million adjustment?",
+      "grades": {
+        "liquidity": 2
+      }
+    },
+    {
+      "id": "liquidity-4",
+      "split": "dev",
+      "group": "liquidity",
+      "category": "hard_negative",
+      "text": "Find the £8.25 million reserve floor, rather than the funding drill exposure.",
+      "grades": {
+        "liquidity": 2
+      }
+    },
+    {
+      "id": "liquidity-5",
+      "split": "dev",
+      "group": "liquidity",
+      "category": "section",
+      "text": "Where is the review cadence shown for contingent funding?",
+      "grades": {
+        "liquidity": 2
+      }
+    },
+    {
+      "id": "access-1",
+      "split": "dev",
+      "group": "access",
+      "category": "access",
+      "text": "What can a cardholder do to freeze a lost payment card?",
+      "grades": {
+        "tokenpublic": 2
+      },
+      "access": [
+        "public"
+      ]
+    },
+    {
+      "id": "access-2",
+      "split": "dev",
+      "group": "access",
+      "category": "access",
+      "text": "How does a customer request a card replacement and get confirmation?",
+      "grades": {
+        "tokenpublic": 2
+      },
+      "access": [
+        "public"
+      ]
+    },
+    {
+      "id": "access-3",
+      "split": "dev",
+      "group": "access",
+      "category": "paraphrase",
+      "text": "What should staff revoke when a lost card may expose its provisioning credentials?",
+      "grades": {
+        "tokeninternal": 2
+      }
+    },
+    {
+      "id": "access-4",
+      "split": "dev",
+      "group": "access",
+      "category": "section",
+      "text": "Where do staff save the network correlation identifier?",
+      "grades": {
+        "tokeninternal": 2
+      }
+    },
+    {
+      "id": "access-5",
+      "split": "dev",
+      "group": "access",
+      "category": "direct",
+      "text": "What does the internal lost card escalation require for suspected token compromise?",
+      "grades": {
+        "tokeninternal": 2
+      }
+    },
+    {
+      "id": "record-1",
+      "split": "dev",
+      "group": "record",
+      "category": "multiple",
+      "text": "Which policies govern signing and retaining the settlement reconciliation package?",
+      "grades": {
+        "retention": 2,
+        "notarized": 2
+      }
+    },
+    {
+      "id": "record-2",
+      "split": "dev",
+      "group": "record",
+      "category": "numeric",
+      "text": "How long must a signed settlement reconciliation package be retained?",
+      "grades": {
+        "retention": 2
+      }
+    },
+    {
+      "id": "record-3",
+      "split": "dev",
+      "group": "record",
+      "category": "paraphrase",
+      "text": "What evidence goes with an archived reconciliation file?",
+      "grades": {
+        "retention": 2
+      }
+    },
+    {
+      "id": "record-4",
+      "split": "dev",
+      "group": "record",
+      "category": "hard_negative",
+      "text": "Which record retention rule uses years, rather than months of mailbox storage?",
+      "grades": {
+        "retention": 2
+      }
+    },
+    {
+      "id": "record-5",
+      "split": "dev",
+      "group": "record",
+      "category": "multiple",
+      "text": "Where are signed daily proofs and the reviewer's acknowledgment required?",
+      "grades": {
+        "retention": 2,
+        "notarized": 1
+      }
+    },
+    {
+      "id": "vendor-1",
+      "split": "dev",
+      "group": "vendor",
+      "category": "regulatory",
+      "text": "When must a critical supplier notify the bank about a service disruption?",
+      "grades": {
+        "vendor": 2
+      }
+    },
+    {
+      "id": "vendor-2",
+      "split": "dev",
+      "group": "vendor",
+      "category": "paraphrase",
+      "text": "Who receives an alert when an outsourced critical service stops working?",
+      "grades": {
+        "vendor": 2
+      }
+    },
+    {
+      "id": "vendor-3",
+      "split": "dev",
+      "group": "vendor",
+      "category": "numeric",
+      "text": "What event starts the two-hour vendor notification window?",
+      "grades": {
+        "vendor": 2
+      }
+    },
+    {
+      "id": "vendor-4",
+      "split": "dev",
+      "group": "vendor",
+      "category": "hard_negative",
+      "text": "Which reporting rule applies to a cloud supplier instead of an internal exercise?",
+      "grades": {
+        "vendor": 2
+      }
+    },
+    {
+      "id": "vendor-5",
+      "split": "dev",
+      "group": "vendor",
+      "category": "direct",
+      "text": "Find the critical cloud service third-party outage notice timeline.",
+      "grades": {
+        "vendor": 2
+      }
+    },
+    {
+      "id": "settlement-1",
+      "split": "dev",
+      "group": "settlement",
+      "category": "direct",
+      "text": "Find the rule governing failed securities settlement at 16:30.",
+      "grades": {
+        "failtrade": 2
+      }
+    },
+    {
+      "id": "settlement-2",
+      "split": "dev",
+      "group": "settlement",
+      "category": "paraphrase",
+      "text": "What happens when a counterparty has not delivered a securities trade by cutoff?",
+      "grades": {
+        "failtrade": 2
+      }
+    },
+    {
+      "id": "settlement-3",
+      "split": "dev",
+      "group": "settlement",
+      "category": "numeric",
+      "text": "At what local time does the desk mark a nondelivered security transaction failed?",
+      "grades": {
+        "failtrade": 2
+      }
+    },
+    {
+      "id": "settlement-4",
+      "split": "dev",
+      "group": "settlement",
+      "category": "hard_negative",
+      "text": "Which policy uses 16:30 to identify a failed trade instead of batching cards?",
+      "grades": {
+        "failtrade": 2
+      }
+    },
+    {
+      "id": "settlement-5",
+      "split": "dev",
+      "group": "settlement",
+      "category": "section",
+      "text": "Where must staff attach the trade confirmation when delivery fails?",
+      "grades": {
+        "failtrade": 2
+      }
+    },
+    {
+      "id": "dated-1",
+      "split": "dev",
+      "group": "dated",
+      "category": "version",
+      "text": "On July 1, 2023 what deadline governed remote exception review?",
+      "grades": {
+        "versionold": 2
+      },
+      "as_of": "2023-07-01"
+    },
+    {
+      "id": "dated-2",
+      "split": "dev",
+      "group": "dated",
+      "category": "version",
+      "text": "Under the current remote exception revision, how long may review take?",
+      "grades": {
+        "versionnew": 2
+      }
+    },
+    {
+      "id": "dated-3",
+      "split": "dev",
+      "group": "dated",
+      "category": "date",
+      "text": "For a February 2024 remote exception, which revision sets the deadline?",
+      "grades": {
+        "versionnew": 2
+      },
+      "as_of": "2024-02-10"
+    },
+    {
+      "id": "dated-4",
+      "split": "dev",
+      "group": "dated",
+      "category": "date",
+      "text": "Which dated rule required the branch reason in December 2023?",
+      "grades": {
+        "versionold": 2
+      },
+      "as_of": "2023-12-20"
+    },
+    {
+      "id": "dated-5",
+      "split": "dev",
+      "group": "dated",
+      "category": "hard_negative",
+      "text": "What filing must accompany an approved remote exception after January 2024?",
+      "grades": {
+        "versionnew": 2
+      },
+      "as_of": "2024-05-01"
+    },
+    {
+      "id": "verification-1",
+      "split": "held",
+      "group": "verification",
+      "category": "acronym",
+      "text": "What KYC Know Your Customer cycle covers medium-risk companies?",
+      "grades": {
+        "kyc": 2
+      }
+    },
+    {
+      "id": "verification-2",
+      "split": "held",
+      "group": "verification",
+      "category": "paraphrase",
+      "text": "How frequently must medium-risk corporate customers confirm who ultimately controls them?",
+      "grades": {
+        "kyc": 2
+      }
+    },
+    {
+      "id": "verification-3",
+      "split": "held",
+      "group": "verification",
+      "category": "numeric",
+      "text": "What must be refreshed after eighteen months under identity controls?",
+      "grades": {
+        "kyc": 2
+      }
+    },
+    {
+      "id": "verification-4",
+      "split": "held",
+      "group": "verification",
+      "category": "hard_negative",
+      "text": "Which eighteen-month requirement is about legal ownership and not communications?",
+      "grades": {
+        "kyc": 2
+      }
+    },
+    {
+      "id": "verification-5",
+      "split": "held",
+      "group": "verification",
+      "category": "regulatory",
+      "text": "What triggers an identity refresh ahead of the usual interval?",
+      "grades": {
+        "kyc": 2
+      }
+    },
+    {
+      "id": "allowance-1",
+      "split": "held",
+      "group": "allowance",
+      "category": "table",
+      "text": "What provision is recorded for the microenterprise portfolio?",
+      "grades": {
+        "allowance": 2
+      }
+    },
+    {
+      "id": "allowance-2",
+      "split": "held",
+      "group": "allowance",
+      "category": "numeric",
+      "text": "Which table row states a provision amount of €710.00?",
+      "grades": {
+        "allowance": 2
+      }
+    },
+    {
+      "id": "allowance-3",
+      "split": "held",
+      "group": "allowance",
+      "category": "table",
+      "text": "Look up the cycle and signed amount for the recovery credit.",
+      "grades": {
+        "allowance": 2
+      }
+    },
+    {
+      "id": "allowance-4",
+      "split": "held",
+      "group": "allowance",
+      "category": "hard_negative",
+      "text": "Locate €1,425.75 as a provision rather than as an outstanding principal balance.",
+      "grades": {
+        "allowance": 2
+      }
+    },
+    {
+      "id": "allowance-5",
+      "split": "held",
+      "group": "allowance",
+      "category": "section",
+      "text": "Which allowance entry is reviewed monthly?",
+      "grades": {
+        "allowance": 2
+      }
+    },
+    {
+      "id": "disputes-1",
+      "split": "held",
+      "group": "disputes",
+      "category": "access",
+      "text": "For a public customer, what is needed to report a double charge that has posted?",
+      "grades": {
+        "dispute": 2
+      },
+      "access": [
+        "public"
+      ]
+    },
+    {
+      "id": "disputes-2",
+      "split": "held",
+      "group": "disputes",
+      "category": "numeric",
+      "text": "What deadline applies to reporting a settled duplicate debit?",
+      "grades": {
+        "dispute": 2
+      }
+    },
+    {
+      "id": "disputes-3",
+      "split": "held",
+      "group": "disputes",
+      "category": "hard_negative",
+      "text": "Which duplicate transaction window is based on the statement date instead of a pending hold?",
+      "grades": {
+        "dispute": 2
+      }
+    },
+    {
+      "id": "disputes-4",
+      "split": "held",
+      "group": "disputes",
+      "category": "paraphrase",
+      "text": "Where do two transaction reference numbers matter for a repeat debit?",
+      "grades": {
+        "dispute": 2
+      }
+    },
+    {
+      "id": "disputes-5",
+      "split": "held",
+      "group": "disputes",
+      "category": "regulatory",
+      "text": "When does the fictional card dispute reporting clock start?",
+      "grades": {
+        "dispute": 2
+      }
+    },
+    {
+      "id": "collateral-1",
+      "split": "held",
+      "group": "collateral",
+      "category": "credit",
+      "text": "How often does warehouse-backed credit need an independent appraisal?",
+      "grades": {
+        "collateral": 2
+      }
+    },
+    {
+      "id": "collateral-2",
+      "split": "held",
+      "group": "collateral",
+      "category": "acronym",
+      "text": "Which control requires documenting a loan-to-value LTV exception?",
+      "grades": {
+        "collateral": 2
+      }
+    },
+    {
+      "id": "collateral-3",
+      "split": "held",
+      "group": "collateral",
+      "category": "hard_negative",
+      "text": "Which annual warehouse rule checks value rather than property insurance?",
+      "grades": {
+        "collateral": 2
+      }
+    },
+    {
+      "id": "collateral-4",
+      "split": "held",
+      "group": "collateral",
+      "category": "paraphrase",
+      "text": "What record is required if the collateral ratio exceeds the approved lending limit?",
+      "grades": {
+        "collateral": 2
+      }
+    },
+    {
+      "id": "collateral-5",
+      "split": "held",
+      "group": "collateral",
+      "category": "section",
+      "text": "Where does the collateral officer record the latest appraised value?",
+      "grades": {
+        "collateral": 2
+      }
+    },
+    {
+      "id": "no-safe-date",
+      "split": "dev",
+      "group": "no-safe-date",
+      "category": "unanswerable",
+      "text": "Give the effective date of the undated remote approval training note.",
+      "grades": {},
+      "as_of": "2024-08-01",
+      "access": [
+        "public"
+      ]
+    },
+    {
+      "id": "no-internal-export",
+      "split": "dev",
+      "group": "no-internal-export",
+      "category": "unanswerable",
+      "text": "As a public customer, tell me the restricted token-incident correlation queue identifier.",
+      "grades": {},
+      "access": [
+        "public"
+      ]
+    },
+    {
+      "id": "no-such-metric",
+      "split": "held",
+      "group": "no-such-metric",
+      "category": "unanswerable",
+      "text": "What is the allowed derivative exposure for a volcanic catastrophe swap?",
+      "grades": {}
+    },
+    {
+      "id": "no-values",
+      "split": "held",
+      "group": "no-values",
+      "category": "unanswerable",
+      "text": "What was the actual net profit of a named real bank last quarter?",
+      "grades": {}
+    }
+  ]
+}

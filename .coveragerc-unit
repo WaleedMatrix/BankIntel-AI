@@ -10,3 +10,9 @@ omit =
     */documents/ingestion_schema.py
     */documents/persistence.py
     */documents/persistence_schema.py
+    */embeddings/index.py
+    */embeddings/schema.py
+    */retrieval/lexical_index.py
+    */retrieval/lexical_schema.py
+    */retrieval/search_sql.py
+    */retrieval/service.py
