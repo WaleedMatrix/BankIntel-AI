@@ -5,6 +5,7 @@ import hashlib
 import os
 import re
 import subprocess
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -15,10 +16,12 @@ from bankintel.documents.extraction import ExtractionErrorCode, ExtractionResult
 from bankintel.documents.extraction_history import EngineVersion, ExtractionAttempt, OcrVersion
 from bankintel.documents.extraction_quality import enforce_table_expectations
 from bankintel.documents.ingestion_contracts import Claim, FailureCode, Outcome
+from bankintel.documents.large_pdf import RangeMetrics, extract_reviewed_pdf
 from bankintel.documents.manifest import MediaType
 from bankintel.documents.ocr import extract_with_ocr
 from bankintel.documents.ocr_engine import OcrConfig
 from bankintel.documents.pdf import extract_pdf, pdf_failure
+from bankintel.documents.pdf_ranges import ReviewedPdf
 from bankintel.documents.validation import AcceptedInput
 
 Code = ExtractionErrorCode
@@ -33,6 +36,7 @@ _FAILURES = {
     Code.PAGE_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.OBJECT_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.TIME_LIMIT: FailureCode.RESOURCE_LIMIT,
+    Code.OUTPUT_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.OCR_RASTER_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.OCR_PAGE_LIMIT: FailureCode.RESOURCE_LIMIT,
     Code.OCR_TASK_LIMIT: FailureCode.RESOURCE_LIMIT,
@@ -106,14 +110,28 @@ def inspect_ocr(config: OcrConfig) -> OcrRuntime:
 
 
 class IngestionProcessor:
-    def __init__(self, catalog: DocumentCatalog, ocr: OcrRuntime) -> None:
+    def __init__(
+        self,
+        catalog: DocumentCatalog,
+        ocr: OcrRuntime,
+        *,
+        reviewed_pdfs: Mapping[str, ReviewedPdf] | None = None,
+        observe_range: Callable[[RangeMetrics], None] | None = None,
+    ) -> None:
         self._catalog = catalog
         self._ocr = ocr
         self._parser = EngineVersion(name="pdfplumber", version=version("pdfplumber"))
+        self._reviewed_pdfs = dict(reviewed_pdfs or {})
+        self._observe_range = observe_range
 
     def _extract(self, claim: Claim, record: VersionRecord, content: bytes) -> ExtractionResult:
         intake = AcceptedInput(outcome="accepted", manifest=record.manifest)
         limits = claim.job.request.configuration
+        if limits.native_profile is not None:
+            reviewed = self._reviewed_pdfs.get(record.manifest.version.version_id)
+            if reviewed is None:
+                return pdf_failure(record.manifest.version, Code.PROFILE_NOT_AUTHORIZED)
+            return extract_reviewed_pdf(intake, content, reviewed, observe=self._observe_range)
         if limits.ocr is None:
             return extract_pdf(intake, content, limits=limits.pdf)
         return extract_with_ocr(

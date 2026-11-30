@@ -1,5 +1,7 @@
 # Task 401C SBP research acquisition batch
 
+Task 401C-R used the two existing originals and reconciled all 252 physical pages. The stock-limit outcomes below remain the historical 401C baseline. [Reviewed large-document results](large-financial-document-extraction.md)
+
 **Two official SBP PDFs acquired and byte-verified. Zero eligible extractions.** The operator authorized bounded private research acquisition on 30 November 2026 under `bankintel-project-owner`, also the retention owner. This superseded the proposed P09-only scope. The batch reviewed all 81 original candidates and one newly identified publisher chapter. The existing evidence policy withheld both PDFs after resource-limit failures. [Per-candidate decisions and receipts](sbp-401c-batch-inventory.json) · [Financial input inventory](sbp-401c-financial-inputs.md)
 
 ## Source permission and availability

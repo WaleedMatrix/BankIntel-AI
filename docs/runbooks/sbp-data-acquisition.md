@@ -60,3 +60,14 @@ python -m scripts.sbp_corpus replay --approval PRIVATE_APPROVAL.json --root PRIV
 ```
 
 Continue with the structured or PDF case above after replay succeeds. Apply the same evidence and retention controls used for direct captures.
+
+### Reviewed native range extraction
+
+For a reviewed large original, keep the prior approval, receipt, original bytes and independently inspected `pdf-case` together. Use a fresh marked disposable PostgreSQL database for each source. The evaluator checks the exact digest and permission expiry before admitting the profile.
+
+```text
+python -m alembic upgrade head
+python -m scripts.evaluate_large_financial_pdf --approval PRIVATE_APPROVAL.json --staging PRIVATE_STAGING --private-root PRIVATE_RUN_ROOT
+```
+
+Use `--retain-private-run` only in a governed private root when evaluating exact source coordinates. Review complete and partial sealed results through the existing eligibility policy. Extraction permission and transferable review confirmation are separate from local embedding permission. Retain metrics without original text in shared reports. [Task 401C-R results](../../reports/large-financial-document-extraction.md)

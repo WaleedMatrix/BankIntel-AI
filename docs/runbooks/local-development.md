@@ -161,6 +161,8 @@ For Task 207 comparison, first run the recorded Task 206 evaluator and corpus at
 
 `ocr_page_limit` means the fixed per-document allowance was reached. Use an explicit new reviewed request for configuration changes. `ocr_slot_busy` uses existing bounded backoff. A missing OCR executable or English language data is a terminal configuration failure. Retained partial evidence stays available for review. See [the human-review worksheet](../../reports/public-document-human-review.csv) and keep filled reference text and reviewer notes private.
 
+The reviewed native ranges evaluator processes a specific approved original through a serial worker and a marked disposable database. Its one-attempt configuration uses `0006_reviewed_pdf_ranges`. Keep ordinary development database migrations separate from this pilot. Review the sealed run and its restrictions before downstream use. [Reviewed PDF procedure](sbp-data-acquisition.md#reviewed-native-range-extraction)
+
 ## Troubleshooting
 
 | Symptom | Diagnostic and recovery |

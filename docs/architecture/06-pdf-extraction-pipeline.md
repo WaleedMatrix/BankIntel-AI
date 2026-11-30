@@ -2,6 +2,12 @@
 
 [ADR 0006](../adr/0006-native-pdf-extraction-strategy.md) records the parser decision. The pipeline consumes a Task 201 accepted or duplicate manifest and a byte snapshot supplied by trusted application code. It preserves the version identity, physical pages, raw parser text, layout blocks, tables, review signals, and stable errors. Its entry point is `bankintel.documents.pdf.extract_pdf`.
 
+## Reviewed large-document profile
+
+An internal evaluator can bind `reviewed-native-ranges-v1` to an approved version, original SHA-256 and independently inspected physical page count. A worker with this exact trusted binding dispatches at most 48 serial five-page ranges. It uses the original PDF bytes and original physical page ordinals. The final range can be shorter. Ordinary intake retains its limits.
+
+The profile caps originals at 20 MiB and 240 pages. The caps are 12,000 parser elements per page, 55,000 per batch, 1.4 million charged elements across the document, 15 seconds per child, 4 MiB per batch response and 24 MiB in combined response bytes. The overall extraction deadline is 420 seconds, including a 15-second reserve for reconciliation. Child timeout enforcement is process-based. The parent checks the same deadline between pages during reconciliation. Linux child address space and Windows child memory commitment are capped at 768 MiB. The existing storage boundary publishes one reconciled result with the same run and version identities. A range with missing or duplicate page numbers fails closed. An unsuccessful range produces explicit assessments for its intended pages. The profile preserves OCR routing signals and page-local evidence while keeping financial table continuations and qualifications subject to review. [ADR 0021](../adr/0021-bounded-large-document-extraction.md)
+
 ## Boundary and resource controls
 
 1. Validate the manifest and initial file with the [intake evaluator](05-document-ingestion-contracts.md). Read or retain a trusted immutable snapshot for extraction. The extraction entry point checks declared PDF media, file size, and the snapshot SHA-256. It passes the verified bytes to the child over standard input without reopening the manifest path.

@@ -28,6 +28,7 @@ from bankintel.documents.identity import Contract, DocumentIdentity, DocumentVer
 from bankintel.documents.manifest import Label
 from bankintel.documents.ocr_engine import OcrLimits
 from bankintel.documents.pdf import PdfLimits
+from bankintel.documents.pdf_ranges import MAX_PAGES, PROFILE
 from bankintel.documents.persistence import PersistenceError, PersistenceIssue, transaction
 from bankintel.documents.persistence_schema import blocks, documents, pages, runs, versions
 
@@ -44,10 +45,13 @@ class OcrVersion(EngineVersion):
 class ExtractionConfiguration(Contract):
     pdf: PdfLimits
     ocr: OcrLimits | None = None
+    native_profile: Literal["reviewed-native-ranges-v1"] | None = None
     required_table_pages: tuple[Annotated[int, Field(ge=1, le=100)], ...] = ()
 
     @model_validator(mode="after")
     def validate_required_pages(self) -> Self:
+        if self.native_profile is not None and (self.ocr is not None or self.pdf != PdfLimits()):
+            raise ValueError("The reviewed native profile uses fixed limits and no OCR")
         if self.required_table_pages != tuple(sorted(set(self.required_table_pages))):
             raise ValueError("Required table pages must be unique and increasing")
         return self
@@ -58,6 +62,8 @@ class ExtractionConfiguration(Contract):
         if not self.required_table_pages:
             # Old job and run fingerprints cover exactly the original fields.
             snapshot.pop("required_table_pages", None)
+        if self.native_profile is None:
+            snapshot.pop("native_profile", None)
         return snapshot
 
     @property
@@ -82,7 +88,10 @@ class ExtractionAttempt(Contract):
     def validate_attempt(self) -> Self:
         if self.completed_at < self.started_at:
             raise ValueError("Completion precedes extraction start")
-        if (self.result.page_count or 0) > 100 or max(_page_numbers(self.result), default=0) > 100:
+        limit = MAX_PAGES if self.configuration.native_profile == PROFILE else 100
+        if (self.result.page_count or 0) > limit or max(
+            _page_numbers(self.result), default=0
+        ) > limit:
             raise ValueError("Physical page count exceeds the stored result limit")
         return self
 

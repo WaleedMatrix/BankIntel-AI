@@ -3,10 +3,10 @@
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Self
 from uuid import UUID, uuid4
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, model_validator
 
 from bankintel.documents.extraction import ExtractionStatus
 from bankintel.documents.extraction_history import ExtractionAttempt, ExtractionConfiguration
@@ -63,6 +63,12 @@ class IngestionRequest(Contract):
     max_attempts: Annotated[int, Field(ge=1, le=10)] = 3
     scheduled_for: AwareDatetime | None = None
     correlation_id: UUID = Field(default_factory=uuid4)
+
+    @model_validator(mode="after")
+    def verify_reviewed_attempts(self) -> Self:
+        if self.configuration.native_profile is not None and self.max_attempts != 1:
+            raise ValueError("Reviewed native processing requires a single durable attempt")
+        return self
 
 
 class WorkerSettings(Contract):

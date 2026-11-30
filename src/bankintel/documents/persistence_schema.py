@@ -192,7 +192,11 @@ runs = Table(
     Column("sealed", Boolean, nullable=False, server_default=text("false")),
     CheckConstraint("schema_version = 1", name="ck_run_schema"),
     CheckConstraint("completed_at >= started_at", name="ck_run_chronology"),
-    CheckConstraint("page_count IS NULL OR page_count BETWEEN 1 AND 100", name="ck_run_pages"),
+    CheckConstraint(
+        "page_count IS NULL OR page_count BETWEEN 1 AND CASE WHEN "
+        "config->>'native_profile' = 'reviewed-native-ranges-v1' THEN 240 ELSE 100 END",
+        name="ck_run_pages",
+    ),
     CheckConstraint("status IN ('complete','partial','failed')", name="ck_run_status"),
     CheckConstraint(
         "jsonb_typeof(errors) = 'array' AND jsonb_typeof(quality_flags) = 'array' AND "
@@ -216,7 +220,7 @@ pages = Table(
     Column("run_id", Uuid, ForeignKey("extraction_runs.run_id"), primary_key=True),
     Column("page_number", Integer, primary_key=True),
     Column("assessment", JSONB(none_as_null=True)),
-    CheckConstraint("page_number BETWEEN 1 AND 100", name="ck_page_number"),
+    CheckConstraint("page_number BETWEEN 1 AND 240", name="ck_page_number"),
     CheckConstraint(
         "assessment IS NULL OR (jsonb_typeof(assessment) = 'object' AND "
         "coalesce(assessment->>'page_number' = page_number::text, false))",

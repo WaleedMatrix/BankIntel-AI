@@ -107,6 +107,8 @@ class ExtractionErrorCode(StrEnum):
     PAGE_LIMIT = "page_limit"
     OBJECT_LIMIT = "object_limit"
     TIME_LIMIT = "time_limit"
+    OUTPUT_LIMIT = "output_limit"
+    PROFILE_NOT_AUTHORIZED = "profile_not_authorized"
     OCR_REQUIRED = "ocr_required"
     PAGE_REVIEW_REQUIRED = "page_review_required"
     OCR_ENGINE_UNAVAILABLE = "ocr_engine_unavailable"
