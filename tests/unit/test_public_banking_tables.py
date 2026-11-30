@@ -10,6 +10,8 @@ import pytest
 from pydantic import HttpUrl, ValidationError
 
 from bankintel.banking import public_acquisition as acquisition
+from bankintel.banking.calculation_engine import calculate_ratio
+from bankintel.banking.evidence import AttributedAmount, DatasetSource
 from bankintel.banking.public_inventory import AcquisitionApproval, Candidate, Format
 from bankintel.banking.public_observations import (
     CheckedLabel,
@@ -23,9 +25,23 @@ from bankintel.banking.public_observations import (
 )
 from bankintel.banking.public_tables import Cell, read_csv, read_xlsx
 from bankintel.banking.quantities import Amount, Count, Currency, Percentage, Ratio, Scale
+from bankintel.banking.ratio_contracts import (
+    CalculationCode,
+    StatementSelection,
+    TrustedFinancialScope,
+)
+from bankintel.banking.ratio_formulas import FormulaId
+from bankintel.banking.statements import StatementField
 from bankintel.documents.artifact_store import LocalArtifactStore
 from bankintel.documents.identity import DocumentIdentity, DocumentVersionIdentity
-from bankintel.documents.manifest import DateFact, DateState, RightsReview, RightsStatus
+from bankintel.documents.manifest import (
+    AccessClassification,
+    DateFact,
+    DateState,
+    RightsReview,
+    RightsStatus,
+)
+from scripts.banking_financial_corpus import financial_corpus
 from scripts.score_sbp_structured import Judgment, score
 
 SS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -215,6 +231,115 @@ def spec(row: int, label: str) -> ObservationSpec:
         revision="provisional",
         suppressed_text="..",
     )
+
+
+def test_reverified_structured_operand_preserves_scale_and_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    candidate, approval = authorized()
+    monkeypatch.setattr(
+        acquisition,
+        "_fetch",
+        lambda url, fmt: (b"Operating income,EUR thousand,FY-2026,8.50\n", url, "text/csv"),
+    )
+    acquisition.acquire(candidate, approval, tmp_path)
+    customers, periods, statements, _ = financial_corpus()
+    customer, period = customers[1], periods[1]
+    spec_json = spec(1, "Operating income").model_dump()
+    definition = ObservationSpec.model_validate(
+        {
+            **spec_json,
+            "coordinate": Coordinate(row=1, column=4),
+            "series_cell": CheckedLabel(
+                coordinate=Coordinate(row=1, column=1), original="Operating income"
+            ),
+            "unit_cell": CheckedLabel(
+                coordinate=Coordinate(row=1, column=2), original="EUR thousand"
+            ),
+            "period_cell": CheckedLabel(coordinate=Coordinate(row=1, column=3), original="FY-2026"),
+            "period": ObservationPeriod(
+                basis="fiscal",
+                frequency="annual",
+                start=date(2025, 10, 1),
+                end=date(2026, 9, 30),
+                label="FY-2026",
+            ),
+            "population": customer.display_name,
+            "measure": "flow",
+            "level": "institution",
+            "statement_basis": "standalone",
+            "assurance": "audited",
+            "currency": Currency.EUR,
+            "scale": Scale.THOUSAND,
+            "revision": "as_published",
+            "institution_field": "operating_income",
+        }
+    )
+    mapping = Mapping(
+        version=candidate.version, sheet="csv", review_ref="synthetic", specs=(definition,)
+    )
+    today = datetime.now(UTC).date()
+    observations = read_observations(candidate, approval, tmp_path, mapping, today)
+    verify_observations(candidate, approval, tmp_path, mapping, observations, today)
+    observation = observations[0]
+    assert isinstance(observation.value, Amount)
+    attributed = AttributedAmount(
+        amount=observation.value, evidence=DatasetSource(observation=observation)
+    )
+    with pytest.raises(ValidationError, match="structured_amount_mismatch"):
+        AttributedAmount(
+            amount=observation.value.model_copy(update={"value": Decimal(8500)}),
+            evidence=attributed.evidence,
+        )
+    statement = next(
+        item
+        for item in statements
+        if item.customer == customer.identity and item.period == period.identity
+    )
+    lines = tuple(
+        line.model_copy(update={"value": attributed})
+        if line.field is StatementField.OPERATING_INCOME
+        else line
+        for line in statement.lines
+        if line.field is not StatementField.EXPENSES
+    )
+    selected = StatementSelection(
+        statement=statement.model_copy(update={"lines": lines}),
+        period=period,
+        accounting_basis="standalone_commercial_v1",
+    )
+    access = frozenset({AccessClassification.PUBLIC, AccessClassification.INTERNAL})
+    denied = calculate_ratio(
+        FormulaId.INTEREST, "v1", customer, selected, TrustedFinancialScope(access)
+    )
+    assert denied.code is CalculationCode.EVIDENCE and not denied.operands
+    scope = TrustedFinancialScope(access, frozenset({selected.fingerprint}))
+    result = calculate_ratio(FormulaId.INTEREST, "v1", customer, selected, scope)
+    assert result.value == Decimal(10) and result.operands[0].value == attributed
+    assert result.operands[0].normalized_units == Decimal(8500)
+    assert result.access is AccessClassification.INTERNAL
+
+    provisional = observation.model_copy(
+        update={"definition": definition.model_copy(update={"revision": "provisional"})}
+    )
+    changed = attributed.model_copy(update={"evidence": DatasetSource(observation=provisional)})
+    changed_lines = tuple(
+        line.model_copy(update={"value": changed})
+        if line.field is StatementField.OPERATING_INCOME
+        else line
+        for line in lines
+    )
+    revised = selected.model_copy(
+        update={"statement": selected.statement.model_copy(update={"lines": changed_lines})}
+    )
+    outcome = calculate_ratio(
+        FormulaId.INTEREST,
+        "v1",
+        customer,
+        revised,
+        TrustedFinancialScope(access, frozenset({revised.fingerprint})),
+    )
+    assert outcome.code is CalculationCode.EVIDENCE and not outcome.operands
 
 
 def test_capture_replay_and_verify_structured_values(

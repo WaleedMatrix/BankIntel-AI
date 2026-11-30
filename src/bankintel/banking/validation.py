@@ -8,7 +8,7 @@ from typing import Literal
 from bankintel.documents.identity import Contract
 from bankintel.documents.manifest import AccessClassification
 
-from .evidence import AttributedAmount, DocumentSource, Evidence
+from .evidence import AttributedAmount, DatasetSource, DocumentSource, Evidence
 from .facilities import LoanFacility
 from .parties import Customer
 from .periods import ReportingPeriod
@@ -91,10 +91,31 @@ def _attribution(field: str, evidence: Evidence, parent: Evidence) -> tuple[Issu
         "_", " "
     ):
         issues.append(Issue(code=Code.CONFLICTING_SOURCE, field=field))
+    if isinstance(evidence, DatasetSource):
+        definition = evidence.observation.definition
+        expected = {
+            "assets": F.ASSETS,
+            "liabilities": F.LIABILITIES,
+            "equity": F.EQUITY,
+            "cash_equivalents": F.CASH,
+            "net_income": F.NET_INCOME,
+            "operating_income": F.OPERATING_INCOME,
+        }.get(definition.institution_field or "")
+        if expected is None or expected != field:
+            issues.append(Issue(code=Code.CONFLICTING_SOURCE, field=field))
     return tuple(issues)
 
 
-def _source_location(evidence: Evidence) -> tuple[object, ...]:
+def source_location(evidence: Evidence) -> tuple[object, ...]:
+    if isinstance(evidence, DatasetSource):
+        item = evidence.observation
+        return (
+            "dataset",
+            item.artifact.version,
+            item.artifact.content_sha256,
+            item.sheet,
+            item.definition.coordinate,
+        )
     if isinstance(evidence, DocumentSource):
         cite = evidence.citation
         return (
@@ -113,7 +134,7 @@ def _source_conflicts(values: tuple[tuple[str, AttributedAmount], ...]) -> list[
     seen: dict[tuple[object, ...], tuple[str, Decimal]] = {}
     issues: list[Issue] = []
     for field, value in values:
-        location = _source_location(value.evidence)
+        location = source_location(value.evidence)
         current = (field, value.amount.units)
         if seen.setdefault(location, current) != current:
             issues.append(Issue(code=Code.CONFLICTING_SOURCE, field=field))

@@ -11,8 +11,21 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from bankintel.banking.evidence import AttributedAmount, DocumentSource, attach_verified_claim
+from bankintel.banking.calculation_engine import calculate_ratio
+from bankintel.banking.evidence import (
+    AttributedAmount,
+    DocumentSource,
+    attach_verified_claim,
+    attach_verified_statement_cell,
+)
 from bankintel.banking.quantities import Amount, Currency
+from bankintel.banking.ratio_contracts import (
+    CalculationCode,
+    StatementSelection,
+    TrustedFinancialScope,
+)
+from bankintel.banking.ratio_formulas import FormulaId
+from bankintel.banking.statements import StatementField
 from bankintel.documents.catalog import DocumentCatalog
 from bankintel.documents.extraction import ExtractionMethod, ExtractionStatus
 from bankintel.documents.extraction_history import ExtractionConfiguration, ExtractionHistory
@@ -41,11 +54,12 @@ from bankintel.retrieval.search_contracts import (
     TrustedRetrievalScope,
 )
 from bankintel.retrieval.service import RetrievalService
-from scripts.banking_financial_corpus import attributed
+from scripts.banking_financial_corpus import attributed, financial_corpus
 from scripts.banking_reference import DOCUMENT_CELLS, OCR_SPANS
 from scripts.evaluate_banking_data import documents
 from scripts.evaluate_final_rag import source_manifest
-from scripts.final_rag_corpus import pdf
+from scripts.final_rag_corpus import Document, pdf
+from scripts.generate_pdf_fixtures import _pdf, _text
 from tests.integration.test_document_persistence import (
     anyio_backend,
     catalog,
@@ -59,6 +73,21 @@ from tests.integration.test_document_persistence import (
 pytestmark = [pytest.mark.database, pytest.mark.anyio]
 _FIXTURES = (anyio_backend, catalog, engine_config, migrated_database, root, sessions)
 PUBLIC, INTERNAL = AccessClassification.PUBLIC, AccessClassification.INTERNAL
+
+
+def _statement_pdf(subject: str) -> bytes:
+    page = _text(54, 721, "Synthetic current assets statement", 18, bold=True)
+    for y in (650, 621, 592):
+        page += f"50 {y} m 570 {y} l S\n".encode()
+    for x in (50, 265, 420, 570):
+        page += f"{x} 592 m {x} 650 l S\n".encode()
+    for x, label, value in (
+        (56, "Entity", subject),
+        (271, "Current Assets", "EUR 5,000.00"),
+        (426, "Reporting Period", "FY-2026"),
+    ):
+        page += _text(x, 632, label, bold=True) + _text(x, 603, value)
+    return _pdf([(page, False)])
 
 
 async def test_banking_pdf_evidence(
@@ -79,8 +108,18 @@ async def test_banking_pdf_evidence(
     search = SearchConfiguration(method=SearchMethod.LEXICAL, lexical=lexical)
     backend = RetrievalService(sessions, resolver)
     scopes = {}
-    for doc in documents():
-        content = pdf(doc)
+    customers, periods, statements, _ = financial_corpus()
+    customer = customers[1]
+    ratio_doc = Document(
+        "ratio-cell",
+        (("Synthetic current assets statement",),),
+        table=(
+            ("Entity", "Current Assets", "Reporting Period"),
+            (customer.display_name, "EUR 5,000.00", "FY-2026"),
+        ),
+    )
+    for doc in (*documents(), ratio_doc):
+        content = _statement_pdf(customer.display_name) if doc == ratio_doc else pdf(doc)
         manifest = source_manifest(
             {**asdict(doc), "sha256": hashlib.sha256(content).hexdigest()}, source
         )
@@ -205,3 +244,54 @@ async def test_banking_pdf_evidence(
                 "citation": text_ref.citation.model_copy(update={"quote": "short"}),
             }
         )
+
+    scoped_table = scopes["ratio-cell"]
+    ranked = await backend.search(SearchQuery(text="current assets"), scoped_table, search)
+    candidate = next(hit for hit in ranked.results if hit.evidence.table is not None)
+    with pytest.raises(ValueError, match="statement_cell_unresolved"):
+        await attach_verified_statement_cell(
+            backend,
+            scoped_table,
+            candidate,
+            subject="Wrong entity",
+            field="current assets",
+            period_label="FY-2026",
+        )
+    amount = await attach_verified_statement_cell(
+        backend,
+        scoped_table,
+        candidate,
+        subject=customer.display_name,
+        field="current assets",
+        period_label="FY-2026",
+    )
+    assert isinstance(amount.evidence, DocumentSource)
+    assert amount.evidence.citation.reference.page.page_number == 1
+    assert amount.evidence.citation.quote == "EUR 5,000.00"
+    original = next(
+        item
+        for item in statements
+        if item.customer == customer.identity and item.period == periods[1].identity
+    )
+    lines = tuple(
+        line.model_copy(update={"value": amount})
+        if line.field is StatementField.CURRENT_ASSETS
+        else line
+        for line in original.lines
+        if line.field is not StatementField.NONCURRENT_ASSETS
+    )
+    selected = StatementSelection(
+        statement=original.model_copy(update={"lines": lines}),
+        period=periods[1],
+        accounting_basis="standalone_commercial_v1",
+    )
+    access = frozenset({PUBLIC, INTERNAL})
+    rejected = calculate_ratio(
+        FormulaId.CURRENT, "v1", customer, selected, TrustedFinancialScope(access)
+    )
+    assert rejected.code is CalculationCode.EVIDENCE and not rejected.operands
+    approved = TrustedFinancialScope(access, frozenset({selected.fingerprint}))
+    ratio = calculate_ratio(FormulaId.CURRENT, "v1", customer, selected, approved)
+    assert ratio.value == Decimal(2)
+    assert ratio.access is INTERNAL
+    assert ratio.operands[0].value == amount

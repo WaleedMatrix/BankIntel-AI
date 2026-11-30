@@ -364,3 +364,11 @@ python -m pytest tests/integration/test_banking_document_evidence.py --database 
 ```
 
 Use a private ignored output path. Keep the generator, seed, schema, manifest and artifact digests together when comparing runs. Use the existing offline English OCR environment for the PostgreSQL evidence test. The database fixture provides disposable PostgreSQL and applies the existing migration chain. The generated artifacts remain subject to explicit export approval. [Validation report](../../reports/banking-domain-data-validation.md)
+
+### Synthetic financial calculations
+
+```text
+python -m scripts.evaluate_financial_calculations --measure --output artifacts/task402-summary.json
+```
+
+Create the private output directory first if needed. Compare the result digest across environments and keep timing metadata separate. Use `CalculationResult.diagnostic()` for ordinary logs and avoid emitting model dumps, raw excerpts or validation error input details. The detailed audit record is for access-controlled callers. Reverify PDF and dataset operands before granting a snapshot. Task 401C-R source excerpts stay out of further diagnostics. [Calculation report](../../reports/financial-calculation-evaluation.md)
