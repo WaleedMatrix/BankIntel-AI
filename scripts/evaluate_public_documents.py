@@ -4,6 +4,8 @@ import argparse
 import asyncio
 import json
 from collections import Counter
+from collections.abc import Callable, Mapping
+from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, Literal
 from uuid import uuid4
@@ -37,9 +39,11 @@ from bankintel.documents.ingestion_processor import IngestionProcessor, inspect_
 from bankintel.documents.ingestion_queue import IngestionQueue
 from bankintel.documents.ingestion_schema import jobs
 from bankintel.documents.ingestion_worker import IngestionWorker
+from bankintel.documents.large_pdf import RangeMetrics
 from bankintel.documents.manifest import IngestionManifest, Label, RightsStatus, SourceEntry
 from bankintel.documents.ocr_engine import OcrConfig, OcrLimits
 from bankintel.documents.pdf import PdfLimits
+from bankintel.documents.pdf_ranges import PROFILE, ReviewedPdf
 from bankintel.documents.persistence_schema import runs, versions
 from bankintel.documents.validation import AcceptedInput, evaluate_manifest
 
@@ -90,6 +94,15 @@ def _summarize(attempt: ExtractionAttempt) -> dict[str, object]:
         ),
         "blocks": len(result.blocks),
         "tables": sum(block.table is not None for block in result.blocks),
+        "table_cells": sum(
+            len(row) for block in result.blocks if block.table for row in block.table.rows
+        ),
+        "native_failure_pages": [
+            page.page_number for page in result.pages if page.content is PageContent.NATIVE_FAILURE
+        ],
+        "pages_with_errors": sorted(
+            {error.page_number for error in result.errors if error.page_number}
+        ),
         "warnings": dict(Counter(error.code for error in result.errors)),
         "flags": sorted(
             set(result.quality_flags).union(
@@ -107,6 +120,8 @@ async def evaluate(
     sessions: async_sessionmaker[AsyncSession],
     *,
     reprocess: bool = False,
+    reviewed_pdfs: Mapping[str, ReviewedPdf] | None = None,
+    observe_attempt: Callable[[ExtractionAttempt], None] | None = None,
 ) -> dict[str, object]:
     async with sessions.begin() as session:
         marker = await session.scalar(text("SELECT current_setting('bankintel.disposable', true)"))
@@ -120,7 +135,7 @@ async def evaluate(
     from_history = ExtractionHistory(sessions)
     registry = {source.source_id: source for source in corpus.sources}
     engine = inspect_ocr(OcrConfig.from_environment())
-    if engine.issue is not None:
+    if engine.issue is not None and reviewed_pdfs is None:
         raise RuntimeError("Public evaluation requires the configured English OCR engine")
     for source in registry.values():
         await catalog.register_source(source)
@@ -157,17 +172,25 @@ async def evaluate(
             if not prior[label]:
                 raise RuntimeError("Expected original evaluation history")
         content = (staging / manifest.relative_path).read_bytes()
+        reviewed = reviewed_pdfs is not None
+        if reviewed and manifest.version.version_id not in (reviewed_pdfs or {}):
+            raise RuntimeError("Expected an exact trusted profile selection")
         request = IngestionRequest(
             request_key=f"public-evaluation-{uuid4().hex}",
             version_id=manifest.version.version_id,
             configuration=ExtractionConfiguration(
-                pdf=PdfLimits(), ocr=OcrLimits(), required_table_pages=case.required_table_pages
+                pdf=PdfLimits(),
+                ocr=None if reviewed else OcrLimits(),
+                required_table_pages=case.required_table_pages,
+                native_profile=PROFILE if reviewed else None,
             ),
+            max_attempts=1 if reviewed else 3,
         )
         job = await queue.register_and_submit(intake, content, request)
-        with pypdfium2.PdfDocument(content) as document:
-            if len(document) != case.physical_pages:
-                raise RuntimeError("Physical page count differs from the reviewed inventory")
+        if not reviewed:
+            with pypdfium2.PdfDocument(content) as document:
+                if len(document) != case.physical_pages:
+                    raise RuntimeError("Physical page count differs from the reviewed inventory")
         summary["physical_pages"] = case.physical_pages
         if await queue.submit(request) != job:
             raise RuntimeError("Public job submission did not replay exactly")
@@ -175,7 +198,13 @@ async def evaluate(
             raise RuntimeError("Public evaluation must retain the redistribution block")
         submitted.append(job)
 
-    processor = IngestionProcessor(catalog, engine)
+    range_metrics: list[RangeMetrics] = []
+    processor = IngestionProcessor(
+        catalog,
+        engine,
+        reviewed_pdfs=reviewed_pdfs,
+        observe_range=range_metrics.append if reviewed_pdfs is not None else None,
+    )
     stop = asyncio.Event()
     worker = IngestionWorker(
         queue, processor.process, WorkerSettings(concurrency=1, poll_seconds=0.05), RetryPolicy()
@@ -213,7 +242,10 @@ async def evaluate(
             if await from_history.get_run(older.run_id) != older:
                 raise RuntimeError("Historical evaluation evidence changed")
         eligibility = evaluate_eligibility(
-            record.manifest, result, selected_run_id=job.result_run_id, review_confirmed=True
+            record.manifest,
+            result,
+            selected_run_id=job.result_run_id,
+            review_confirmed=reviewed_pdfs is None,
         )
         by_case[label].update(
             _summarize(result),
@@ -225,6 +257,8 @@ async def evaluate(
             configuration_sha256=result.configuration.sha256,
             required_table_pages=result.configuration.required_table_pages,
             eligible_structured_tables=len(eligibility.structured_tables),
+            evidence_issue=eligibility.issue,
+            review_required=eligibility.review_required,
             historical_runs=[
                 {
                     "run_id": str(run.run_id),
@@ -234,6 +268,14 @@ async def evaluate(
                 for run in old_runs
             ],
         )
+        if reviewed_pdfs is not None:
+            by_case[label]["ranges"] = [
+                {**asdict(metric), "request": metric.request.model_dump(mode="json")}
+                for metric in range_metrics
+                if metric.request.reviewed.content_sha256 == record.manifest.content_sha256
+            ]
+        if observe_attempt is not None:
+            observe_attempt(result)
     async with sessions() as session:
         stored_jobs = await session.scalar(select(func.count()).select_from(jobs))
         stored_versions = await session.scalar(select(func.count()).select_from(versions))

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased - Banking domain foundation
+
+- Added immutable banking records, exact financial quantities, authoritative evidence attribution, and synthetic validation fixtures for future deterministic calculations.
+
 ## Unreleased - Phase 3 closure
 
 - Recorded the independent synthetic RAG evaluation and formal Phase 3 decision.

@@ -53,6 +53,13 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 307 evaluates the frozen CPU configuration on a fresh 200-case synthetic holdout. The [evaluation report](reports/final-rag-evaluation.md) separates parser-supported requests from broader questions. Release criteria and the next-phase interface handoff are in the [Phase 3 validation report](reports/phase-03-rag-validation.md).
 - Task 308 adds [bounded query plans and financial table evidence](docs/architecture/18-query-planning-and-financial-evidence.md). The [development and regression report](reports/query-understanding-and-financial-evidence-evaluation.md) tracks coverage, the OCR scope correction and remaining review cases.
 - Task 309 records the [fresh Phase 3 evaluation](reports/phase-03-independent-reevaluation.md), its [predeclared capability boundary](docs/architecture/19-phase-03-capability-boundary.md), and the [formal acceptance decision](reports/phase-03-acceptance-decision.md).
+- Task 401 establishes the [banking domain contracts](docs/architecture/20-banking-domain-foundation.md) and [governed synthetic validation corpus](reports/banking-domain-data-validation.md) for future deterministic financial analysis.
+- Tasks 401B through 401C-R add approval-gated source intake and bounded SBP PDF extraction. The selected originals require further review before financial calculation. [Corpus report](reports/sbp-corpus-integration.md) · [Real evidence handoff](reports/sbp-401c-financial-inputs.md)
+- Task 402 adds eight versioned deterministic financial ratios using compatible governed statement evidence. [Calculation architecture](docs/architecture/22-financial-calculation-engine.md) · [Synthetic evaluation](reports/financial-calculation-evaluation.md)
+- Task 403 extracts narrowly supported regulatory obligation candidates from verified provision text and preserves unresolved material for review. [Obligation architecture](docs/architecture/23-regulatory-obligation-engine.md) · [Evaluation](reports/regulatory-obligation-extraction-evaluation.md)
+- Task 404 adds internal written-policy comparisons, synthetic financial risk indicators, and immutable analyst reports. [Banking intelligence services](docs/architecture/24-banking-intelligence-services.md) · [Phase 4 validation](reports/phase-04-banking-intelligence-validation.md)
+
+The [seven-phase portfolio roadmap](docs/roadmap.md) places tool integration and bounded orchestration in Phase 5, assurance and observability in Phase 6, and the analyst interface and portfolio release in Phase 7.
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites

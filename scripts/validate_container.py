@@ -197,7 +197,7 @@ def main() -> None:
         )
         run(*migration, "upgrade", "head")
         revision = run(*migration, "current", capture=True)
-        assert revision == "0005_lexical_retrieval (head)", revision
+        assert revision == "0006_reviewed_pdf_ranges (head)", revision
         print(f"Alembic revision: {revision}", flush=True)
         run(*psql, sql=GRANT_WORKER)
         verify_worker(

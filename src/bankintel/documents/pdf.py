@@ -52,12 +52,6 @@ def extract_pdf(
     if hashlib.sha256(content).hexdigest() != manifest.content_sha256:
         return pdf_failure(version, ExtractionErrorCode.INTEGRITY_MISMATCH)
 
-    # Pass only platform settings needed to start the interpreter. No app settings or credentials.
-    environment = {
-        key: os.environ[key]
-        for key in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG")
-        if key in os.environ
-    }
     try:
         process = subprocess.run(
             [
@@ -71,7 +65,7 @@ def extract_pdf(
             input=content,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            env=environment,
+            env=worker_environment(),
             timeout=limits.timeout_seconds,
             check=True,
         )
@@ -83,3 +77,12 @@ def extract_pdf(
     if result.version != version:
         return pdf_failure(version, ExtractionErrorCode.EXTRACTION_FAILED)
     return result
+
+
+def worker_environment() -> dict[str, str]:
+    # Pass only platform settings needed to start the interpreter.
+    return {
+        key: os.environ[key]
+        for key in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR", "LANG")
+        if key in os.environ
+    }

@@ -1,0 +1,2828 @@
+{
+  "schema_version": 1,
+  "jurisdiction": "PK",
+  "reviewed_on": "2026-11-30",
+  "sources": [
+    {
+      "source_id": "sbp",
+      "kind": "public",
+      "institution": "State Bank of Pakistan",
+      "public_origin": "https://www.sbp.org.pk"
+    },
+    {
+      "source_id": "sbp-archive",
+      "kind": "public",
+      "institution": "State Bank of Pakistan",
+      "public_origin": "https://archive.sbp.org.pk"
+    },
+    {
+      "source_id": "sbp-easydata",
+      "kind": "public",
+      "institution": "State Bank of Pakistan",
+      "public_origin": "https://easydata.sbp.org.pk"
+    },
+    {
+      "source_id": "fmu",
+      "kind": "public",
+      "institution": "Financial Monitoring Unit",
+      "public_origin": "https://www.fmu.gov.pk"
+    },
+    {
+      "source_id": "hbl",
+      "kind": "public",
+      "institution": "Habib Bank Limited",
+      "public_origin": "https://www.hbl.com"
+    },
+    {
+      "source_id": "ubl",
+      "kind": "public",
+      "institution": "United Bank Limited",
+      "public_origin": "https://ubldigital.com"
+    },
+    {
+      "source_id": "mcb",
+      "kind": "public",
+      "institution": "MCB Bank Limited",
+      "public_origin": "https://www.mcb.com.pk"
+    },
+    {
+      "source_id": "meezan",
+      "kind": "public",
+      "institution": "Meezan Bank Limited",
+      "public_origin": "https://www.meezanbank.com"
+    },
+    {
+      "source_id": "nbp",
+      "kind": "public",
+      "institution": "National Bank of Pakistan",
+      "public_origin": "https://www.nbp.com.pk"
+    }
+  ],
+  "candidates": [
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "effective-2026-01"
+      },
+      "title": "Prudential Regulations for SME Financing",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/publications/prudential/SME-PRs-Updtd-Jan-2025.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "known",
+        "value": "2026-01-01"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "archive_review": "Task 206 archive PDF response timed out. Task 401B archive lookup also timed out. Check that an approved future capture matches the intended edition.",
+      "identifier": "SH&SFD Circular No. 05 of 2025",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "2024-10"
+      },
+      "title": "Prudential Regulations for SME Financing, updated till October 07, 2024",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/publications/prudential/SME-PRs-Updated.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "limitations": "Consolidation cutoff 2024-10-07. Publication and provision effective dates unresolved.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "shsfd-2025-05"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Revised Prudential Regulations for Small and Medium Enterprise Financing",
+      "category": "regulatory",
+      "source_url": "https://www.sbp.org.pk/circulars/shsfd-circular-no-05-of-2025",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2025-11-06"
+      },
+      "effective": {
+        "state": "known",
+        "value": "2026-01-01"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "SH&SFD Circular No. 05 of 2025",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "shsfd-2026-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Amendment in Prudential Regulations for SME Financing \u2013 Revision in SMEs\u2019 Definition",
+      "category": "regulatory",
+      "source_url": "https://www.sbp.org.pk/circulars/shsfd-circular-no-03-of-2026",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2026-07-16"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "SH&SFD Circular No. 03 of 2026",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "2026-07"
+      },
+      "title": "Prudential Regulations for SME Financing (Updated till July 16, 2026)",
+      "category": "regulatory",
+      "source_url": "https://www.sbp.org.pk/laws-regulations",
+      "artifact_url": "https://www.sbp.org.pk/publications/prudential/SME-PRs-Updtd-Jan-2025.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "limitations": "July 16 is the stated consolidation date. Resolve applicability provision by provision.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "corporate-governance-framework"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Corporate Governance Regulatory Framework",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/bprd/2021/C5.htm",
+      "artifact_url": "https://www.sbp.org.pk/assets/documents/circulars/BPRD-2021-C5-Annex-A.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "known",
+        "value": "2021-11-22"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "BPRD Circular No. 05 of 2021",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2025-cl24"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Amendments in Corporate Governance Regulatory Framework",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/bprd/2025/CL24.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2025-12-12"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "BPRD Circular Letter No. 24 of 2025",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2025-cl21"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Amendment in Regulation G-4 of Corporate Governance Regulatory Framework",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/bprd/2025/CL21.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2025-11-07"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "BPRD Circular Letter No. 21 of 2025",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "bcfrf-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Business Conduct and Fair Treatment of Consumers Regulatory Framework",
+      "category": "regulatory",
+      "source_url": "https://www.sbp.org.pk/circulars/bprd-circular-no-04-of-2025",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/BPRD-2025-C4-BCFRF.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "known",
+        "value": "2025-10-17"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "limitations": "Circular gives 2026-01-01 for EMIs and Pillar 1 of Part II, subject to actual audience and provision.",
+      "archive_review": "Task 206 PDF-labelled URL returned HTML. Circular page listed. Applicability varies by audience and provision.",
+      "identifier": "BPRD Circular No. 04 of 2025",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "microfinance-prudential"
+        },
+        "version_key": "2025-05"
+      },
+      "title": "Prudential Regulations for Microfinance Banks (Updated on May 2025)",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/publications/prudential/PRs-Microfinance-Banks-2025.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "archive_review": "Task 206 verified the publisher index and PDF. Task 401B archive lookup timed out.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "fmu",
+          "document_key": "nra-str-guidelines"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "National Risk Assessment Guidelines on Reporting of STR",
+      "category": "regulatory",
+      "source_url": "https://www.fmu.gov.pk/fmu-regulations-guidelines/",
+      "artifact_url": "https://www.fmu.gov.pk/docs/2024/National-Risk-Assessment-Guidelines-Reporting-STRs.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "archive_review": "Task 206 verified index and PDF. Task 401B rechecked the official index."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "fmu",
+          "document_key": "str-form-guidance"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Guidance Notes to Reporting Entities for Filling STR Form",
+      "category": "regulatory",
+      "source_url": "https://www.fmu.gov.pk/reporting-forms/",
+      "artifact_url": "https://www.fmu.gov.pk/docs/STR_Guidance_Notes.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "archive_review": "Task 206 marked this candidate guidance only. Task 401B rechecked the official reporting resources."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "corporate-prudential"
+        },
+        "version_key": "2024-06"
+      },
+      "title": "Prudential Regulations for Corporate/Commercial Banking (Updated till June 2024)",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/publications/prudential/PRs-IPF-June-24.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "limitations": "Archive filename contains IPF. The publisher-served cover identifies Corporate/Commercial Banking, updated through June 2024. Provision-level dates still require review.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "ipf-prudential"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Prudential Regulations for Infrastructure Project Finance (IPF)",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/publications/prudential/PRs-IPF.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer",
+      "limitations": "Main SBP index displays 2016-01-30. Exact issue date remains unverified."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "agriculture-prudential"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Prudential Regulations for Agriculture Financing",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/publications/prudential/PRsAgriApproved.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "limitations": "Current index labels 2024-02-12. Publication and effective dates not verified.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-faq"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "FAQs - Prudential Regulations for SME Financing",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/publications/prudential/FAQs-Prudential-Regulations-SME-Financing.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "limitations": "Guidance. Current index labels 2026-01-27.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "housing-faq"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "FAQs-Housing Finance Prudential Regulations",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/publications/prudential/FAQs-PrudentialRegulationsHousingFinance.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "limitations": "Guidance. Current index labels 2026-01-27.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "corporate-faq"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Prudential Regulations for Corporate/Commercial Banking FAQs (Updated December 13, 2016)",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/bpd/bpd_faqs/PRs_Corp_Comm_Bkg_FAQs.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "consumer-prudential"
+        },
+        "version_key": "2016-08"
+      },
+      "title": "Prudential Regulations for Consumer Financing (as of August 03, 2016)",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/publications/prudential/PRs-Consumer.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "housing-prudential"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Prudential Regulations for Housing Finance",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "artifact_url": "https://www.sbp.org.pk/smefd/2016/Housing-Finance-Prudential-Regulations.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "limitations": "Archive attachment redirects to circular search. Exact original availability unresolved.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "aml-cft-cpf"
+        },
+        "version_key": "listed-2022"
+      },
+      "title": "Anti-Money Laundering, Combating the Financing of Terrorism & Countering Proliferation Financing (AML/CFT/CPF) Regulations",
+      "category": "regulatory",
+      "source_url": "https://www.sbp.org.pk/laws-regulations",
+      "artifact_url": "https://www.sbp.org.pk/assets/documents/laws_regulations/CL33-Annex-B.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "limitations": "Current index labels 2022-11-28. Amendment and effective dates need provision-level confirmation.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl33"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Amendment in Annexure-I of Prudential Regulations for Corporate/Commercial Banking",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/bprd/2021/CL33.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2021-12-22"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "BPRD Circular Letter No. 33 of 2021",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl29"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Prudential Regulations for Consumer Financing",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/bprd/2021/CL29.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2021-09-23"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "BPRD Circular Letter No. 29 of 2021",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl24"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Implementation of International Financial Reporting Standard 9 (IFRS 9)",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/bprd/2021/CL24.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2021-07-05"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "BPRD Circular Letter No. 24 of 2021",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl22"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Amendment In Annexure-I Of Prudential Regulations For Corporate/ Commercial Banking",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/bprd/2021/CL22.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2021-06-24"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "BPRD Circular Letter No. 22 of 2021",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl20"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Provision of Account Opening for Mentally Disordered Persons- AML/CFT/CPF Regulations",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/bprd/2021/CL20.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2021-06-08"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "BPRD Circular Letter No. 20 of 2021",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2025-cl20"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Implementation of International Financial Reporting Standard 9 (IFRS 9)",
+      "category": "regulatory",
+      "source_url": "https://archive.sbp.org.pk/bprd/2025/CL20.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2025-09-12"
+      },
+      "effective": {
+        "state": "unknown"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "identifier": "BPRD Circular Letter No. 20 of 2025",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2026-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Mar-2026.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2026-03",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2025-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Mar-2025.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025-03",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2025-06"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Jun-2025.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025-06",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2025-09"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Sep-2025.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025-09",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2025-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Dec-2025.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025-12",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2024-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Mar-2024.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2024-03",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2024-06"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Jun-2024.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2024-06",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2024-09"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Sep-2024.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2024-09",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2024-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Dec-2024.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2024-12",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2023-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Mar-2023.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2023-03",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2023-06"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Jun-2023.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2023-06",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2023-09"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Sep-2023.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2023-09",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2023-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Dec-2023.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2023-12",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "scheduled-banks-2022-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Statistics on Scheduled Banks, Microfinance Banks and Development Finance Institutions in Pakistan",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/publications/Quarterly/Dec-2022.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2022-12",
+      "limitations": "Edition index listed by SBP. Inspect the section downloads before selecting an artifact.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2026-09"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Quarterly Compendium: Statistics of the Banking System",
+      "category": "financial_publication",
+      "source_url": "https://www.sbp.org.pk/economic-data/fsi-and-quarterly-compendium-of-the-banking-system",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/QC-_Sep-26.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2026-09",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2026-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Quarterly Compendium: Statistics of the Banking System",
+      "category": "financial_publication",
+      "source_url": "https://www.sbp.org.pk/economic-data/fsi-and-quarterly-compendium-of-the-banking-system",
+      "artifact_url": "https://www.sbp.org.pk/ecodata/fsi/qc/2026/QC-%20Mar-26.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2026-03",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2025-12"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Quarterly Compendium: Statistics of the Banking System",
+      "category": "financial_publication",
+      "source_url": "https://www.sbp.org.pk/economic-data/fsi-and-quarterly-compendium-of-the-banking-system",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/QC-_Dec-25.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025-12",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2025-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Quarterly Compendium: Statistics of the Banking System",
+      "category": "financial_publication",
+      "source_url": "https://www.sbp.org.pk/economic-data/fsi-and-quarterly-compendium-of-the-banking-system",
+      "artifact_url": "https://www.sbp.org.pk/Ecodata/fsi/qc/2025/QC-%20Mar-25.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025-03",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "quarterly-compendium-2024-06"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Quarterly Compendium: Statistics of the Banking System",
+      "category": "financial_publication",
+      "source_url": "https://www.sbp.org.pk/economic-data/fsi-and-quarterly-compendium-of-the-banking-system",
+      "artifact_url": "https://www.sbp.org.pk/ecodata/fsi/qc/2024/Jun.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2024-06",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Stability Review 2025",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/FSR/2025/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/FSR/2025/Complete%20FSR%202025.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025",
+      "limitations": "Full report can exceed existing page or time limits. Review publisher-supplied chapter selection independently.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Stability Review 2024",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/FSR/2024/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/FSR/2024/FSR-2024.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "known",
+        "value": "2025-04-24"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2024",
+      "limitations": "Full report can exceed existing page or time limits. Review publisher-supplied chapter selection independently.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Stability Review 2023",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/FSR/2023/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/FSR/2023/FSR%202023.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2023",
+      "limitations": "Full report can exceed existing page or time limits. Review publisher-supplied chapter selection independently.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2022"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Stability Review 2022",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/FSR/2022/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/FSR/2022/FSR-2022.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2022",
+      "limitations": "Full report can exceed existing page or time limits. Review publisher-supplied chapter selection independently.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2021"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Stability Review 2021",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/FSR/2021/index.htm",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "known",
+        "value": "2022-06-21"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2021",
+      "limitations": "Full report can exceed existing page or time limits. Review publisher-supplied chapter selection independently.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2025-pilot-chapter"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Stability Review 2025 \u2014 The Overview",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/FSR/2025/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/FSR/2025/8.The%20Overview.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2024-pilot-chapter"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Stability Review 2024 \u2014 The Overview",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/FSR/2024/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/FSR/2024/Overview.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2024",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2023-pilot-chapter"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Stability Review 2023 \u2014 The Banking Sector",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/FSR/2023/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/FSR/2023/Chapter-3.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2023",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsr-2022-pilot-chapter"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Stability Review 2022 \u2014 The Banking Sector",
+      "category": "financial_publication",
+      "source_url": "https://archive.sbp.org.pk/FSR/2022/index.htm",
+      "artifact_url": "https://archive.sbp.org.pk/FSR/2022/Chp-3.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2022",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsafs-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Statements Analysis of Financial Sectors, 2021\u20132025",
+      "category": "sector_dataset",
+      "source_url": "https://archive.sbp.org.pk/reports/annual/FSAFS/2023/2023.htm",
+      "artifact_url": "https://archive.sbp.org.pk/reports/annual/FSAFS/2025/Flag_A_FSA_F_2025.xlsx",
+      "format": "xlsx",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2021\u20132025",
+      "limitations": "Workbook link listed. Browser returned a timeout or HTML instead of a verified XLSX. Sheet coordinates remain pending.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "fsafs-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Statements Analysis of Financial Sectors, 2020\u20132024",
+      "category": "sector_dataset",
+      "source_url": "https://archive.sbp.org.pk/reports/annual/FSAFS/2023/2023.htm",
+      "artifact_url": "https://archive.sbp.org.pk/reports/annual/FSAFS/2024/Flag%20A_FSA_F_2024.xlsx",
+      "format": "xlsx",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2020\u20132024",
+      "limitations": "Workbook link listed. Browser returned a timeout or HTML instead of a verified XLSX. Sheet coordinates remain pending.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-archive-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Statements Analysis of Financial Sectors, 2011\u20132023",
+      "category": "sector_dataset",
+      "source_url": "https://archive.sbp.org.pk/reports/annual/FSAFS/2023/2023.htm",
+      "artifact_url": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/DataTable/FSA_F_Archive_11_23.xlsx",
+      "format": "xlsx",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "approved",
+        "decision_ref": "401c-batch-fsafs-archive-2023"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2011\u20132023",
+      "limitations": "Workbook link listed. Browser returned a timeout or HTML instead of a verified XLSX. Sheet coordinates remain pending.",
+      "permission_evidence": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/Disclaimer.pdf",
+      "archive_review": "Task 401C attempted one approved capture. Existing transport or format checks rejected it (unexpected_artifact_media_type). No original stored."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Statements Analysis of Financial Sectors, 2019\u20132023",
+      "category": "sector_dataset",
+      "source_url": "https://www.sbp.org.pk/our-operations/publications/financial-statement-analysis-of-financial-sector/415/financial-statement-analysis-of-financial-sector-2019-2023",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/Complete-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "approved",
+        "decision_ref": "401c-batch-fsafs-2023"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2019\u20132023",
+      "limitations": "Historical edition listed. Select verified component files after approval.",
+      "permission_evidence": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/Disclaimer.pdf",
+      "archive_review": "Task 401C capture verified. Receipt details and SHA-256 are recorded in the batch inventory."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-2022"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Statements Analysis of Financial Sectors, 2018\u20132022",
+      "category": "sector_dataset",
+      "source_url": "https://www.sbp.org.pk/our-operations/publications/financial-statement-analysis-of-financial-sector/415/financial-statement-analysis-of-financial-sector-2018-22",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/Complete-financial-statement-analysis-of-financial-sector-2018-22.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2018\u20132022",
+      "limitations": "Historical edition listed. Select verified component files after approval.",
+      "permission_evidence": "https://www.sbp.org.pk/reports/annual/FSAFS/2023/Disclaimer.pdf",
+      "archive_review": "Exact publisher listing identified. The 2018?2022 report artifact returned 403 during metadata screening. Further capture stopped for this version."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-2021"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Statements Analysis of Financial Sectors, 2017\u20132021",
+      "category": "sector_dataset",
+      "source_url": "https://archive.sbp.org.pk/reports/annual/FSAFS/2023/2023.htm",
+      "artifact_url": "https://www.sbp.org.pk/departments/stats/pdf/FSA-2017-21.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "approved",
+        "decision_ref": "401c-batch-fsafs-2021"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2017\u20132021",
+      "limitations": "Historical edition listed. Select verified component files after approval.",
+      "permission_evidence": "https://www.sbp.org.pk/departments/stats/pdf/FSA-2017-21.pdf",
+      "archive_review": "Task 401C attempted one approved capture. Existing transport or format checks rejected it (unexpected_artifact_media_type). No original stored."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "banking-statistics-2020"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Banking Statistics of Pakistan 2020",
+      "category": "financial_publication",
+      "source_url": "https://www.sbp.org.pk/our-operations/publications/banking-statistics-of-pakistan/416",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2020",
+      "limitations": "Historical Banking Statistics series. SBP December 2022 scheduled-banks preface describes its discontinuation.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "banking-statistics-2019"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Banking Statistics of Pakistan 2019",
+      "category": "financial_publication",
+      "source_url": "https://www.sbp.org.pk/our-operations/publications/banking-statistics-of-pakistan/416",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2019",
+      "limitations": "Historical Banking Statistics series. SBP December 2022 scheduled-banks preface describes its discontinuation.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "banking-statistics-2018"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Banking Statistics of Pakistan 2018",
+      "category": "financial_publication",
+      "source_url": "https://www.sbp.org.pk/our-operations/publications/banking-statistics-of-pakistan/416",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2018",
+      "limitations": "Historical Banking Statistics series. SBP December 2022 scheduled-banks preface describes its discontinuation.",
+      "permission_evidence": "https://www.sbp.org.pk/our-operations/disclaimer"
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-easydata",
+          "document_key": "easydata-policy-target"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "State Bank of Pakistan\u2019s Policy (Target) Rate",
+      "category": "economic_series",
+      "source_url": "https://easydata.sbp.org.pk/apex/f?p=10%3A1%3A0%3A",
+      "artifact_url": null,
+      "format": "series",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2015-05-25 through 2026-04-28 on reviewed listing",
+      "limitations": "As needed, percent. Use public export after approval.",
+      "identifier": "SBPOL0030",
+      "permission_evidence": "https://easydata.sbp.org.pk/apex/f?p=10%3A1%3A0%3A",
+      "archive_review": "Task 401C reviewed indexed EasyData Help Q9, Q14 and Q16. Attributed research is supported for this portal series. Exact CSV export URL and operator approval pending."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp-easydata",
+          "document_key": "easydata-pkr-usd-average"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Average Exchange rate of Pak Rupees per U.S. Dollar",
+      "category": "economic_series",
+      "source_url": "https://easydata.sbp.org.pk/apex/f?p=10%3A1%3A0%3A",
+      "artifact_url": null,
+      "format": "series",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "metadata_only",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "1947-08 through 2026-08 on reviewed listing",
+      "limitations": "Monthly average PKR per USD. Reviewed listing includes more fractional digits than base banking quantities. Public export approval pending.",
+      "identifier": "E00220",
+      "permission_evidence": "https://easydata.sbp.org.pk/apex/f?p=10%3A1%3A0%3A",
+      "archive_review": "Task 401C reviewed indexed EasyData Help Q9, Q14 and Q16. Attributed research is supported for this portal series. Exact CSV export URL and operator approval pending."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "hbl",
+          "document_key": "hbl-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "HBL Annual Report 2025",
+      "category": "bank_report",
+      "source_url": "https://www.hbl.com/investor-relations/annual-accounts",
+      "artifact_url": "https://www.hbl.com/assets/documents/HBL_Annual_Report_2025.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025",
+      "limitations": "Publication, assurance, consolidated/standalone basis and restatements require source-level review."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "hbl",
+          "document_key": "hbl-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "HBL Annual Report 2024",
+      "category": "bank_report",
+      "source_url": "https://www.hbl.com/investor-relations/annual-accounts",
+      "artifact_url": "https://www.hbl.com/assets/documents/Annual_Report_2024.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2024",
+      "limitations": "Publication, assurance, consolidated/standalone basis and restatements require source-level review.",
+      "archive_review": "Task 206 HBL investor index returned HTTP 403; the current index also returned HTTP 403."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "hbl",
+          "document_key": "hbl-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "HBL Annual Report 2023",
+      "category": "bank_report",
+      "source_url": "https://www.hbl.com/investor-relations/annual-accounts",
+      "artifact_url": null,
+      "format": "html",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2023",
+      "limitations": "Publication, assurance, consolidated/standalone basis and restatements require source-level review."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "ubl",
+          "document_key": "ubl-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "UBL Annual Report 2025",
+      "category": "bank_report",
+      "source_url": "https://ubldigital.com/Investor-Relations/Financial-Statements",
+      "artifact_url": "https://ubldigital.com/Portals/0/pdf/UBL_AR_2025.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2025",
+      "limitations": "Publication, assurance, consolidated/standalone basis and restatements require source-level review."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "ubl",
+          "document_key": "ubl-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "UBL Annual Report 2024",
+      "category": "bank_report",
+      "source_url": "https://ubldigital.com/Investor-Relations/Financial-Statements",
+      "artifact_url": "https://ubldigital.com/Portals/0/pdf/UBL_AR_2024.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2024",
+      "limitations": "Publication, assurance, consolidated/standalone basis and restatements require source-level review."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "ubl",
+          "document_key": "ubl-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "UBL Annual Report 2023",
+      "category": "bank_report",
+      "source_url": "https://ubldigital.com/Investor-Relations/Financial-Statements",
+      "artifact_url": "https://ubldigital.com/Portals/0/pdf/UBL_AR_2023.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2023",
+      "limitations": "Publication, assurance, consolidated/standalone basis and restatements require source-level review."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "mcb",
+          "document_key": "mcb-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "MCB Annual Report 2025",
+      "category": "bank_report",
+      "source_url": "https://www.mcb.com.pk/investor-relations//investor-information/financial-reports",
+      "artifact_url": "https://www.mcb.com.pk/assets/documents/MCB-Annual-Report-2025.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "expected_size": 83163498,
+      "reporting_period": "2025",
+      "limitations": "Reported HTTP content length exceeds 20 MiB. Consider a smaller publisher-issued financial statement package."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "mcb",
+          "document_key": "mcb-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "MCB Annual Report 2024",
+      "category": "bank_report",
+      "source_url": "https://www.mcb.com.pk/investor-relations//investor-information/financial-reports",
+      "artifact_url": "https://www.mcb.com.pk/assets/documents/MCB-Anual-Report-2024.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "expected_size": 63275645,
+      "reporting_period": "2024",
+      "limitations": "Reported HTTP content length exceeds 20 MiB. Consider a smaller publisher-issued financial statement package.",
+      "archive_review": "Task 206 official index verified, PDF returned 403. Task 401B obtained publisher content length above the project cap."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "mcb",
+          "document_key": "mcb-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "MCB Annual Report 2023",
+      "category": "bank_report",
+      "source_url": "https://www.mcb.com.pk/investor-relations//investor-information/financial-reports",
+      "artifact_url": "https://www.mcb.com.pk/assets/documents/Annual-Report-2023.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "expected_size": 89617108,
+      "reporting_period": "2023",
+      "limitations": "Reported HTTP content length exceeds 20 MiB. Consider a smaller publisher-issued financial statement package."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "meezan",
+          "document_key": "meezan-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Meezan Bank Annual Report 2025",
+      "category": "bank_report",
+      "source_url": "https://www.meezanbank.com/financial-information",
+      "artifact_url": "https://www.meezanbank.com/wp-content/themes/mbl/downloads/annualreport2025.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "expected_size": 25447575,
+      "reporting_period": "2025",
+      "limitations": "Reported HTTP content length exceeds 20 MiB. Consider a smaller publisher-issued financial statement package."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "meezan",
+          "document_key": "meezan-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Meezan Bank Annual Report 2024",
+      "category": "bank_report",
+      "source_url": "https://www.meezanbank.com/financial-information",
+      "artifact_url": "https://www.meezanbank.com/wp-content/themes/mbl/downloads/annualreport2024.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "expected_size": 27009994,
+      "reporting_period": "2024",
+      "limitations": "Reported HTTP content length exceeds 20 MiB. Consider a smaller publisher-issued financial statement package."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "meezan",
+          "document_key": "meezan-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Meezan Bank Annual Report 2023",
+      "category": "bank_report",
+      "source_url": "https://www.meezanbank.com/financial-information",
+      "artifact_url": "https://www.meezanbank.com/wp-content/themes/mbl/downloads/annualreport2023.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "previous_access_issue",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2023",
+      "limitations": "Publication, assurance, consolidated/standalone basis and restatements require source-level review."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "nbp",
+          "document_key": "nbp-annual-2025"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "NBP Annual Report 2025",
+      "category": "bank_report",
+      "source_url": "https://www.nbp.com.pk/FinancialStatements/AnnualReports.aspx",
+      "artifact_url": "https://www.nbp.com.pk/FinancialStatements/NBP-Annual-Report-2025-.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "expected_size": 34381845,
+      "reporting_period": "2025",
+      "limitations": "Reported HTTP content length exceeds 20 MiB. Consider a smaller publisher-issued financial statement package."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "nbp",
+          "document_key": "nbp-annual-2024"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "NBP Annual Report 2024",
+      "category": "bank_report",
+      "source_url": "https://www.nbp.com.pk/FinancialStatements/AnnualReports.aspx",
+      "artifact_url": "https://www.nbp.com.pk/FinancialStatements/NBP-Annual-Report---2024.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "expected_size": 70454278,
+      "reporting_period": "2024",
+      "limitations": "Reported HTTP content length exceeds 20 MiB. Consider a smaller publisher-issued financial statement package."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "nbp",
+          "document_key": "nbp-annual-2023"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "NBP Annual Report 2023",
+      "category": "bank_report",
+      "source_url": "https://www.nbp.com.pk/FinancialStatements/AnnualReports.aspx",
+      "artifact_url": "https://www.nbp.com.pk/FinancialStatements/Annual-Financial-Statements__2023.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "unreviewed"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "expected_size": 30484727,
+      "reporting_period": "2023",
+      "limitations": "Reported HTTP content length exceeds 20 MiB. Consider a smaller publisher-issued financial statement package."
+    },
+    {
+      "version": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "fsafs-2023-banks"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "title": "Financial Statements Analysis of Financial Sector 2019?2023 ? Banks",
+      "category": "sector_dataset",
+      "source_url": "https://www.sbp.org.pk/our-operations/publications/financial-statement-analysis-of-financial-sector/415/financial-statement-analysis-of-financial-sector-2019-2023",
+      "artifact_url": "https://www.sbp.org.pk/assets/document/Chap-01-financial-statement-analysis-of-financial-sector-2019-2023.pdf",
+      "format": "pdf",
+      "published": {
+        "state": "unknown"
+      },
+      "effective": {
+        "state": "not_applicable"
+      },
+      "language": "en",
+      "availability": "publisher_listed",
+      "local_use": {
+        "status": "approved",
+        "decision_ref": "401c-batch-fsafs-2023-banks"
+      },
+      "redistribution": {
+        "status": "unreviewed"
+      },
+      "acquisition": "pending",
+      "reporting_period": "2019\u20132023",
+      "limitations": "Historical edition listed. Select verified component files after approval.",
+      "permission_evidence": "https://www.sbp.org.pk/reports/annual/FSAFS/2023-Annual/Disclaimer.pdf",
+      "archive_review": "Task 401C capture verified. Receipt details and SHA-256 are recorded in the batch inventory."
+    }
+  ],
+  "relationships": [
+    {
+      "source": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "shsfd-2026-03"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "target": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "effective-2026-01"
+      },
+      "kind": "amends_provision",
+      "evidence_url": "https://www.sbp.org.pk/circulars/shsfd-circular-no-03-of-2026",
+      "reference": "Circular cites the November 2025 release and revises the SME definition in Part I."
+    },
+    {
+      "source": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2025-cl24"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "target": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "corporate-governance-framework"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "kind": "amends_provision",
+      "evidence_url": "https://www.sbp.org.pk/circulars/bprd-circular-letter-no-24-of-2025",
+      "reference": "Circular cites the 2021 framework and identifies Regulation G-14(2)(v)."
+    },
+    {
+      "source": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2025-cl21"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "target": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "corporate-governance-framework"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "kind": "amends_provision",
+      "evidence_url": "https://archive.sbp.org.pk/bprd/2025/CL21.htm",
+      "reference": "Publisher identifies Regulation G-4."
+    },
+    {
+      "source": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "2026-07"
+      },
+      "target": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "effective-2026-01"
+      },
+      "kind": "unknown",
+      "evidence_url": "https://www.sbp.org.pk/laws-regulations",
+      "reference": "The main and archive listings differ. Immutable byte equivalence and whole-document supersession are unestablished."
+    },
+    {
+      "source": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "effective-2026-01"
+      },
+      "target": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "2024-10"
+      },
+      "kind": "unknown",
+      "evidence_url": "https://archive.sbp.org.pk/publications/prudential/index.htm",
+      "reference": "The index lists both editions. The extent of replacement and effective transitions needs review."
+    },
+    {
+      "source": {
+        "document": {
+          "source_id": "sbp",
+          "document_key": "shsfd-2025-05"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "target": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "sme-prudential"
+        },
+        "version_key": "2024-10"
+      },
+      "kind": "unknown",
+      "evidence_url": "https://www.sbp.org.pk/circulars/shsfd-circular-no-05-of-2025",
+      "reference": "Keep exact prior-edition relationships pending until provision review."
+    },
+    {
+      "source": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl33"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "target": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "corporate-prudential"
+        },
+        "version_key": "2024-06"
+      },
+      "kind": "unknown",
+      "evidence_url": "https://archive.sbp.org.pk/bprd/2021/CL33.htm",
+      "reference": "The letter predates the June 2024 consolidation. Incorporation has not been verified."
+    },
+    {
+      "source": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "bprd-2021-cl29"
+        },
+        "version_key": "publisher-listing-1"
+      },
+      "target": {
+        "document": {
+          "source_id": "sbp-archive",
+          "document_key": "consumer-prudential"
+        },
+        "version_key": "2016-08"
+      },
+      "kind": "unknown",
+      "evidence_url": "https://archive.sbp.org.pk/bprd/2021/CL29.htm",
+      "reference": "Confirm which clauses in the archived consolidated edition the circular affects."
+    }
+  ]
+}

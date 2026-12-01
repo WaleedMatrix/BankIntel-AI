@@ -161,6 +161,8 @@ For Task 207 comparison, first run the recorded Task 206 evaluator and corpus at
 
 `ocr_page_limit` means the fixed per-document allowance was reached. Use an explicit new reviewed request for configuration changes. `ocr_slot_busy` uses existing bounded backoff. A missing OCR executable or English language data is a terminal configuration failure. Retained partial evidence stays available for review. See [the human-review worksheet](../../reports/public-document-human-review.csv) and keep filled reference text and reviewer notes private.
 
+The reviewed native ranges evaluator processes a specific approved original through a serial worker and a marked disposable database. Its one-attempt configuration uses `0006_reviewed_pdf_ranges`. Keep ordinary development database migrations separate from this pilot. Review the sealed run and its restrictions before downstream use. [Reviewed PDF procedure](sbp-data-acquisition.md#reviewed-native-range-extraction)
+
 ## Troubleshooting
 
 | Symptom | Diagnostic and recovery |
@@ -350,3 +352,32 @@ python -m scripts.score_phase309 --holdout "$FINAL/holdout" \
 Stage the two model bundles and migrate the disposable database using the frozen-run procedure above. Mount only application code, required runner files, pinned registries and weights, the `holdout/input` directory and the chosen private results directory. The authoring module, scorer and `holdout/truth` directory stay outside the inference namespace. Verify both manifests and source-code hashes before a retry. Retain the interrupted observations and use new result and disposable database paths.
 
 Run the historical controls in separate disposable infrastructure using the Task 308 recipes. Reuse only the original synthetic anchor preparations for the verifier-only checks. Execute the older 200-case corpus separately as regression evidence. Per-case scoring joins reference anchors after inference. [Independent evaluation](../../reports/phase-03-independent-reevaluation.md) and [acceptance decision](../../reports/phase-03-acceptance-decision.md)
+
+
+### Synthetic banking data exchange and validation
+
+Run the structured corpus evaluator locally with the existing pinned development dependencies.
+
+```text
+python -m scripts.evaluate_banking_data --out artifacts/task401
+python -m pytest tests/integration/test_banking_document_evidence.py --database --require-database -q
+```
+
+Use a private ignored output path. Keep the generator, seed, schema, manifest and artifact digests together when comparing runs. Use the existing offline English OCR environment for the PostgreSQL evidence test. The database fixture provides disposable PostgreSQL and applies the existing migration chain. The generated artifacts remain subject to explicit export approval. [Validation report](../../reports/banking-domain-data-validation.md)
+
+### Synthetic financial calculations
+
+```text
+python -m scripts.evaluate_financial_calculations --measure --output artifacts/task402-summary.json
+```
+
+Create the private output directory first if needed. Compare the result digest across environments and keep timing metadata separate. Use `CalculationResult.diagnostic()` for ordinary logs and avoid emitting model dumps, raw excerpts or validation error input details. The detailed audit record is for access-controlled callers. Reverify PDF and dataset operands before granting a snapshot. Task 401C-R source excerpts stay out of further diagnostics. [Calculation report](../../reports/financial-calculation-evaluation.md)
+
+### Regulatory extraction evaluation
+
+```text
+python -m scripts.evaluate_regulatory_extraction --split dev
+python -m scripts.evaluate_regulatory_extraction --split fresh
+```
+
+The first split selects configuration. Freeze the strategy and fixture inventory before the fresh run. The two commands work on fictional evidence offline. PostgreSQL evidence integration uses the existing disposable service. [Regulatory report](../../reports/regulatory-obligation-extraction-evaluation.md)

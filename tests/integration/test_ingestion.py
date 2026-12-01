@@ -48,9 +48,11 @@ from bankintel.documents.ingestion_schema import jobs
 from bankintel.documents.ingestion_worker import IngestionWorker
 from bankintel.documents.ocr_engine import OcrConfig, OcrLimits
 from bankintel.documents.pdf import PdfLimits
+from bankintel.documents.pdf_ranges import PROFILE, ReviewedPdf
 from bankintel.documents.persistence import PersistenceError
 from scripts import evaluate_native_pdfs, evaluate_ocr
 from scripts.benchmark_ingestion import run_batch
+from scripts.generate_pdf_fixtures import _pdf, _text
 from tests.integration.test_document_persistence import (
     admitted,
     anyio_backend,
@@ -67,6 +69,56 @@ __all__ = ["anyio_backend", "engine_config", "migrated_database", "root", "sessi
 LEASE = timedelta(seconds=3)
 RETRY = RetryPolicy(base_seconds=0.001, jitter_fraction=0.0)
 LIMITS = ExtractionConfiguration(pdf=PdfLimits())
+
+
+async def test_reviewed_native_profile_requires_worker_scope_and_seals_original_pages(
+    queue: IngestionQueue, sessions: async_sessionmaker[AsyncSession], root: Path
+) -> None:
+    catalog = DocumentCatalog(sessions, LocalArtifactStore(root))
+    data = _pdf(
+        [(_text(50, 710, f"Synthetic evidence for page {n}."), False) for n in range(1, 102)]
+    )
+    source = await catalog.register_source(trusted_source())
+    intake, _ = admitted(source, content=data, path="large.pdf")
+    manifest = intake.manifest.model_copy(update={"media_type": "application/pdf"})
+    intake = intake.model_copy(update={"manifest": manifest})
+    request = IngestionRequest(
+        request_key=uuid4().hex,
+        version_id=manifest.version.version_id,
+        configuration=ExtractionConfiguration(pdf=PdfLimits(), native_profile=PROFILE),
+        max_attempts=1,
+    )
+    runtime = inspect_ocr(OcrConfig())
+    await queue.register_and_submit(intake, data, request)
+    claim = await queue.claim(uuid4(), timedelta(seconds=90), RETRY)
+    assert claim is not None
+    denied = await IngestionProcessor(catalog, runtime).process(claim)
+    assert denied.extraction is not None
+    assert denied.extraction.result.errors[0].code is ExtractionErrorCode.PROFILE_NOT_AUTHORIZED
+    assert (await queue.finalize(claim, denied, RETRY)).disposition is JobStatus.FAILED
+
+    authorized = request.model_copy(update={"request_key": uuid4().hex})
+    job = await queue.submit(authorized)
+    claim = await queue.claim(uuid4(), timedelta(seconds=90), RETRY)
+    assert claim is not None and claim.job.job_id == job.job_id
+    allowed = IngestionProcessor(
+        catalog,
+        runtime,
+        reviewed_pdfs={
+            request.version_id: ReviewedPdf(content_sha256=manifest.content_sha256, page_count=101)
+        },
+    )
+    outcome = await allowed.process(claim)
+    assert outcome.extraction is not None
+    assert outcome.extraction.result.status is ExtractionStatus.COMPLETE
+    assert outcome.extraction.result.blocks[-1].source_page.page_number == 101
+    finalized = await queue.finalize(claim, outcome, RETRY)
+    assert finalized.disposition is JobStatus.COMPLETED
+    assert await queue.finalize(claim, outcome, RETRY) == finalized
+    assert (await queue.submit(authorized)).result_run_id == claim.token
+    history = ExtractionHistory(sessions)
+    assert await history.get_run(claim.token) == outcome.extraction
+    assert len(await history.history(request.version_id)) == 2
 
 
 async def test_expected_table_without_structure_preserves_text(
