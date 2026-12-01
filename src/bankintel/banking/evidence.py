@@ -117,6 +117,13 @@ class DatasetSource(Contract):
 Evidence = Annotated[SyntheticSource | DocumentSource | DatasetSource, Field(discriminator="kind")]
 
 
+class AnalysisEvidenceUnavailable(ValueError):
+    """The selected record cannot be used in this trusted analysis scope."""
+
+    def __init__(self) -> None:
+        super().__init__("analysis_evidence_unavailable")
+
+
 class EvidenceVerifier(Protocol):
     async def verify_evidence(
         self, scope: TrustedRetrievalScope, results: tuple[RetrievalResult, ...]

@@ -57,6 +57,9 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Tasks 401B through 401C-R add approval-gated source intake and bounded SBP PDF extraction. The selected originals require further review before financial calculation. [Corpus report](reports/sbp-corpus-integration.md) · [Real evidence handoff](reports/sbp-401c-financial-inputs.md)
 - Task 402 adds eight versioned deterministic financial ratios using compatible governed statement evidence. [Calculation architecture](docs/architecture/22-financial-calculation-engine.md) · [Synthetic evaluation](reports/financial-calculation-evaluation.md)
 - Task 403 extracts narrowly supported regulatory obligation candidates from verified provision text and preserves unresolved material for review. [Obligation architecture](docs/architecture/23-regulatory-obligation-engine.md) · [Evaluation](reports/regulatory-obligation-extraction-evaluation.md)
+- Task 404 adds internal written-policy comparisons, synthetic financial risk indicators, and immutable analyst reports. [Banking intelligence services](docs/architecture/24-banking-intelligence-services.md) · [Phase 4 validation](reports/phase-04-banking-intelligence-validation.md)
+
+The [seven-phase portfolio roadmap](docs/roadmap.md) places tool integration and bounded orchestration in Phase 5, assurance and observability in Phase 6, and the analyst interface and portfolio release in Phase 7.
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites
