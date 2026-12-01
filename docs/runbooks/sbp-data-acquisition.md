@@ -71,3 +71,7 @@ python -m scripts.evaluate_large_financial_pdf --approval PRIVATE_APPROVAL.json 
 ```
 
 Use `--retain-private-run` only in a governed private root when evaluating exact source coordinates. Review complete and partial sealed results through the existing eligibility policy. Extraction permission and transferable review confirmation are separate from local embedding permission. Retain metrics without original text in shared reports. [Task 401C-R results](../../reports/large-financial-document-extraction.md)
+
+### Regulatory candidate preparation
+
+The Task 403 shortlist remains pending source-specific research-use decisions. If a reviewed regulator original becomes available, use the existing exact-version approval and hashed replay before normal admission. Select the eligible sealed extraction run explicitly. Bind the authority decision to its exact version, artifact hash and issuer in the trusted caller, then use `RegulatoryExtractionService` with the authorized retrieval scope. Keep original passages and qualification evidence in private storage. Ordinary diagnostics use `ObligationExtraction.metadata()`. [Task 403 publisher review](../../reports/regulatory-obligation-extraction-evaluation.md)

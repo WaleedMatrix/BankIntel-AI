@@ -78,4 +78,4 @@ class Count(Contract):
 class Duration(Contract):
     kind: Literal["duration"] = "duration"
     value: Annotated[NonNegativeInt, Field(le=36_600)]
-    unit: Literal["calendar_day", "business_day", "month", "year"]
+    unit: Literal["calendar_day", "business_day", "working_day", "month", "year"]

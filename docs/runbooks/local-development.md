@@ -372,3 +372,12 @@ python -m scripts.evaluate_financial_calculations --measure --output artifacts/t
 ```
 
 Create the private output directory first if needed. Compare the result digest across environments and keep timing metadata separate. Use `CalculationResult.diagnostic()` for ordinary logs and avoid emitting model dumps, raw excerpts or validation error input details. The detailed audit record is for access-controlled callers. Reverify PDF and dataset operands before granting a snapshot. Task 401C-R source excerpts stay out of further diagnostics. [Calculation report](../../reports/financial-calculation-evaluation.md)
+
+### Regulatory extraction evaluation
+
+```text
+python -m scripts.evaluate_regulatory_extraction --split dev
+python -m scripts.evaluate_regulatory_extraction --split fresh
+```
+
+The first split selects configuration. Freeze the strategy and fixture inventory before the fresh run. The two commands work on fictional evidence offline. PostgreSQL evidence integration uses the existing disposable service. [Regulatory report](../../reports/regulatory-obligation-extraction-evaluation.md)

@@ -1,4 +1,4 @@
-"""Fictional obligations and policy requirements with explicit review metadata."""
+"""Obligations and policy requirements with explicit review metadata."""
 
 from enum import StrEnum
 from typing import Annotated, Literal, Self
@@ -8,7 +8,7 @@ from pydantic import Field, model_validator
 from bankintel.documents.identity import Contract, Key
 from bankintel.documents.manifest import AccessClassification, DateFact, EffectiveDates
 
-from .evidence import Evidence
+from .evidence import DocumentSource, Evidence
 from .identity import ObligationVersion, PolicyVersion, RegulationVersion, RequirementVersion
 from .parties import CustomerType
 from .quantities import Amount, Count, Duration, Percentage, Ratio, SourceLiteral
@@ -46,7 +46,7 @@ EvidenceRefs = Annotated[tuple[Evidence, ...], Field(min_length=1, max_length=32
 class RequirementTerms(Contract):
     subject: Key
     action: SourceLiteral
-    modality: Literal["required", "prohibited"]
+    modality: Literal["required", "prohibited", "permitted", "recommended"]
     applicability: Applicability
     effective_dates: EffectiveDates
     deadline: DateFact
@@ -58,12 +58,29 @@ class RequirementTerms(Contract):
 
 
 class RegulatoryObligation(Contract):
-    synthetic: Literal[True] = True
+    synthetic: bool = True
     version: ObligationVersion
     regulation: RegulationVersion
-    issuer: Annotated[str, Field(pattern=r"^Fictional ", max_length=100)]
+    issuer: Annotated[str, Field(min_length=1, max_length=100)]
     jurisdiction: Key
     terms: RequirementTerms
+
+    @model_validator(mode="after")
+    def consistent_origin(self) -> Self:
+        if self.synthetic:
+            if not self.issuer.startswith("Fictional "):
+                raise ValueError("synthetic_issuer_required")
+        elif (
+            self.version.logical.namespace != "bankintel-regulatory-v1"
+            or self.regulation.logical.namespace != "bankintel-regulatory-v1"
+            or self.terms.review != "review_required"
+            or not all(
+                isinstance(item, DocumentSource) and item.citation.scope.provenance.kind == "public"
+                for item in self.terms.evidence
+            )
+        ):
+            raise ValueError("reviewed_document_reference_required")
+        return self
 
 
 class PolicyRequirement(Contract):

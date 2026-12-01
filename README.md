@@ -56,6 +56,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 401 establishes the [banking domain contracts](docs/architecture/20-banking-domain-foundation.md) and [governed synthetic validation corpus](reports/banking-domain-data-validation.md) for future deterministic financial analysis.
 - Tasks 401B through 401C-R add approval-gated source intake and bounded SBP PDF extraction. The selected originals require further review before financial calculation. [Corpus report](reports/sbp-corpus-integration.md) · [Real evidence handoff](reports/sbp-401c-financial-inputs.md)
 - Task 402 adds eight versioned deterministic financial ratios using compatible governed statement evidence. [Calculation architecture](docs/architecture/22-financial-calculation-engine.md) · [Synthetic evaluation](reports/financial-calculation-evaluation.md)
+- Task 403 extracts narrowly supported regulatory obligation candidates from verified provision text and preserves unresolved material for review. [Obligation architecture](docs/architecture/23-regulatory-obligation-engine.md) · [Evaluation](reports/regulatory-obligation-extraction-evaluation.md)
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
 
 ## Prerequisites

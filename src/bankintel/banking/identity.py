@@ -28,7 +28,9 @@ def digest(value: object) -> str:
 
 
 class Identity(Contract, Generic[K]):
-    namespace: Literal["bankintel-synthetic-v1"] = "bankintel-synthetic-v1"
+    namespace: Literal["bankintel-synthetic-v1", "bankintel-regulatory-v1"] = (
+        "bankintel-synthetic-v1"
+    )
     kind: K
     key: Key
 

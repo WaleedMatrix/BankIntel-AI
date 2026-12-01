@@ -18,6 +18,7 @@ from bankintel.banking.evidence import (
     attach_verified_claim,
     attach_verified_statement_cell,
 )
+from bankintel.banking.identity import Identity, RegulationVersion
 from bankintel.banking.quantities import Amount, Currency
 from bankintel.banking.ratio_contracts import (
     CalculationCode,
@@ -25,6 +26,8 @@ from bankintel.banking.ratio_contracts import (
     TrustedFinancialScope,
 )
 from bankintel.banking.ratio_formulas import FormulaId
+from bankintel.banking.regulatory_contracts import ExtractionDisposition, RegulatoryAuthority
+from bankintel.banking.regulatory_extraction import RegulatoryExtractionService
 from bankintel.banking.statements import StatementField
 from bankintel.documents.catalog import DocumentCatalog
 from bankintel.documents.extraction import ExtractionMethod, ExtractionStatus
@@ -73,6 +76,71 @@ from tests.integration.test_document_persistence import (
 pytestmark = [pytest.mark.database, pytest.mark.anyio]
 _FIXTURES = (anyio_backend, catalog, engine_config, migrated_database, root, sessions)
 PUBLIC, INTERNAL = AccessClassification.PUBLIC, AccessClassification.INTERNAL
+
+
+async def test_regulatory_authority_requires_exact_persisted_scope(
+    catalog: DocumentCatalog,
+    sessions: async_sessionmaker[AsyncSession],
+    tmp_path: Path,
+) -> None:
+    source = await catalog.register_source(trusted_source())
+    doc = Document("regulatory-provenance", (("Synthetic rules",),), internal=True)
+    phrase = "3.1(a) Banks must retain customer records for 5 years."
+    content = _pdf([(_text(54, 650, phrase), False)])
+    manifest = source_manifest(
+        {**asdict(doc), "sha256": hashlib.sha256(content).hexdigest()}, source
+    )
+    (tmp_path / manifest.relative_path).write_bytes(content)
+    intake = evaluate_manifest(
+        manifest.model_dump_json().encode(), tmp_path, {source.source_id: source}, {}
+    )
+    assert isinstance(intake, AcceptedInput)
+    configuration = ExtractionConfiguration(pdf=PdfLimits())
+    queue = IngestionQueue(sessions, catalog)
+    job = await queue.register_and_submit(
+        intake,
+        content,
+        IngestionRequest(
+            request_key="task403-source",
+            version_id=manifest.version.version_id,
+            configuration=configuration,
+        ),
+    )
+    retry = RetryPolicy()
+    claim = await queue.claim(uuid4(), timedelta(seconds=45), retry)
+    assert claim is not None and claim.job.job_id == job.job_id
+    processor = IngestionProcessor(catalog, inspect_ocr(OcrConfig()))
+    await queue.finalize(claim, await processor.process(claim), retry)
+    completed = await queue.get(job.job_id)
+    assert completed is not None and completed.result_run_id is not None
+    target = CandidateSelection(
+        version_id=manifest.version.version_id, run_id=completed.result_run_id
+    )
+    scope = TrustedRetrievalScope(permitted_access=frozenset({INTERNAL}), targets=(target,))
+    authority = RegulatoryAuthority(
+        document=manifest.version,
+        artifact_sha256=manifest.content_sha256,
+        regulation=RegulationVersion(
+            logical=Identity(kind="regulation", key="fixture-rules"), edition="v1"
+        ),
+        issuer="Fictional Cedar Supervisory Office",
+        jurisdiction="fictional-north",
+        document_type="regulation",
+        review_ref="synthetic-pdf",
+    )
+    service = RegulatoryExtractionService(catalog, ExtractionHistory(sessions))
+    (one,) = await service.extract(authority, scope, target)
+    assert one.disposition is ExtractionDisposition.SUPPORTED
+    assert one.temporal is not None and one.temporal.duration.value == 5
+    assert one.provision.identifier == "3.1(a)" and one.provision.reference.page.page_number == 1
+    assert one.provision.text == phrase
+    assert await service.extract(authority, scope, target) == (one,)
+    with pytest.raises(ValueError, match="regulatory_authority_mismatch"):
+        await service.extract(
+            authority, scope.model_copy(update={"permitted_access": frozenset({PUBLIC})}), target
+        )
+    with pytest.raises(ValueError, match="regulatory_scope_mismatch"):
+        await service.extract(authority, scope, target.model_copy(update={"run_id": uuid4()}))
 
 
 def _statement_pdf(subject: str) -> bytes:
