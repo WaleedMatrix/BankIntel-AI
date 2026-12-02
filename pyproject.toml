@@ -24,12 +24,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+mcp = ["mcp==2.3.0"]
+workflow = ["mcp==2.3.0", "langgraph==1.2.25"]
 embedding = [
     "onnxruntime>=1.32,<1.33",
     "tokenizers>=0.23.3,<0.24",
     "numpy>=2.4.6,<2.5",
 ]
 dev = [
+    "mcp==2.3.0",
+    "langgraph==1.2.25",
     "pytest>=8.3,<10",
     "pytest-cov>=6,<8",
     "httpx2>=2.16,<3",

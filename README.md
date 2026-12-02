@@ -58,6 +58,8 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 402 adds eight versioned deterministic financial ratios using compatible governed statement evidence. [Calculation architecture](docs/architecture/22-financial-calculation-engine.md) · [Synthetic evaluation](reports/financial-calculation-evaluation.md)
 - Task 403 extracts narrowly supported regulatory obligation candidates from verified provision text and preserves unresolved material for review. [Obligation architecture](docs/architecture/23-regulatory-obligation-engine.md) · [Evaluation](reports/regulatory-obligation-extraction-evaluation.md)
 - Task 404 adds internal written-policy comparisons, synthetic financial risk indicators, and immutable analyst reports. [Banking intelligence services](docs/architecture/24-banking-intelligence-services.md) · [Phase 4 validation](reports/phase-04-banking-intelligence-validation.md)
+- Task 501 exposes eight read-only banking tools to a trusted local MCP client over stdio. [Local launch](docs/runbooks/mcp-local-development.md) · [MCP architecture](docs/architecture/25-mcp-server.md) · [Integration validation](reports/mcp-integration-validation.md)
+- Task 502 coordinates the MCP tools through bounded LangGraph workflows with explicit human review. [Workflow architecture](docs/architecture/26-multi-agent-orchestration.md) · [Local demonstrations](docs/runbooks/agent-workflow-development.md)
 
 The [seven-phase portfolio roadmap](docs/roadmap.md) places tool integration and bounded orchestration in Phase 5, assurance and observability in Phase 6, and the analyst interface and portfolio release in Phase 7.
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
