@@ -37,6 +37,7 @@ claim ::= "{\"source\":\"S" [1-9] [0-9]? "\",\"value\":" string "}"
 string ::= "\"" character{1,160} "\""
 character ::= [^"\\\x00-\x1f] | "\\" (["\\/bfnrt] | "u" [0-9a-fA-F]{4})
 """.strip()
+_ROUTING_GRAMMAR = r'root ::= "{\"priority\":\"" ("research" | "financial" | "compliance") "\"}"'
 
 
 class LlamaLocal:
@@ -135,6 +136,18 @@ class LlamaLocal:
             raise GenerationError(GenerationIssue.RUNTIME_FAILURE) from None
 
     def complete(self, prompt: PreparedPrompt, config: GenerationConfig) -> Completion:
+        return self._complete(prompt, config, _GRAMMAR)
+
+    def complete_route(self, prompt: PreparedPrompt) -> Completion:
+        return self._complete(
+            prompt,
+            GenerationConfig(input_tokens=512, output_tokens=32, timeout_seconds=15.0),
+            _ROUTING_GRAMMAR,
+        )
+
+    def _complete(
+        self, prompt: PreparedPrompt, config: GenerationConfig, grammar: str
+    ) -> Completion:
         if prompt.template_sha256 != self.template_sha256:
             raise GenerationError(GenerationIssue.INVALID_CONFIGURATION)
         count = len(prompt.tokens)
@@ -153,7 +166,7 @@ class LlamaLocal:
                     "seed": config.seed,
                     "stream": False,
                     "cache_prompt": False,
-                    "grammar": _GRAMMAR,
+                    "grammar": grammar,
                 },
                 config.timeout_seconds,
             )
