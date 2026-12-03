@@ -103,7 +103,9 @@ class WorkflowService:
             code=code,
         )
 
-    async def start(self, request: WorkflowRequest, principal: TrustedPrincipal) -> RunSummary:
+    async def start(
+        self, request: WorkflowRequest, principal: TrustedPrincipal, *, run_id: UUID | None = None
+    ) -> RunSummary:
         if principal.scope_ref != self._scope_ref or not principal.actor:
             raise WorkflowError("run_unavailable")
         request = WorkflowRequest.model_validate_json(request.model_dump_json())
@@ -112,7 +114,9 @@ class WorkflowService:
         async with self._operation:
             if len(self._owners) >= 16:
                 raise WorkflowError("retention_limit")
-            run_id = uuid4()
+            run_id = run_id or uuid4()
+            if run_id in self._owners:
+                raise WorkflowError("run_already_exists")
             self._owners[run_id] = principal.actor
             started_at, started = datetime.now(UTC), perf_counter()
             try:
@@ -221,7 +225,7 @@ class WorkflowService:
             snapshot = await self._snapshot(run_id)
             challenge = self._summary(run_id, snapshot).challenge
             if challenge is None or (
-                submission.model_dump(exclude={"decision"}) != challenge.model_dump()
+                submission.model_dump(exclude={"decision", "reason"}) != challenge.model_dump()
             ):
                 raise WorkflowError("review_stale_or_invalid")
             receipt = ReviewReceipt(

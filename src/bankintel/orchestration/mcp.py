@@ -3,6 +3,7 @@
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from os import devnull
 from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
@@ -30,9 +31,11 @@ async def local_mcp(
     if generation_root is not None:
         args.extend(("--generation-root", str(generation_root.resolve())))
     params = StdioServerParameters(command=sys.executable, args=args, cwd=checkout, env=environment)
-    async with (
-        stdio_client(params) as (receive, send),
-        ClientSession(receive, send) as session,
-    ):
-        await session.initialize()
-        yield session
+    # The SDK passes this stream to the subprocess. Captured sys.stderr can lack fileno().
+    with Path(devnull).open("w", encoding="utf-8") as diagnostics:
+        async with (
+            stdio_client(params, errlog=diagnostics) as (receive, send),
+            ClientSession(receive, send) as session,
+        ):
+            await session.initialize()
+            yield session
