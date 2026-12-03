@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, BookOpenCheck, ChartNoAxesCombined, Network, Scale, Send, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { itemLink, shortId } from "@/lib/catalog";

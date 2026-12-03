@@ -117,8 +117,26 @@ test("mobile navigation and persistent theme", async ({ page }) => {
 });
 
 test("recorded host keeps the live API unavailable", async ({ page }) => {
-  const response = await page.request.get("/api/v1/live/workspace");
-  expect(response.status()).toBe(404);
+  for (const path of ["/api/v1/live/workspace", "/api/v1/live/session", "/api/v1/live/workflows"]) {
+    expect((await page.request.get(path)).status()).toBe(404);
+  }
+  // Production static hosts normally answer missing POST paths with 404 or 405.
+  // The local static file server answers unsupported methods with 501.
+  for (const path of ["/api/v1/live/session", "/api/v1/live/workflows", "/api/v1/live/workflows/test/review"]) {
+    const response = await page.request.post(path, { data: {} });
+    expect([404, 405, 501]).toContain(response.status());
+  }
   await page.goto("/");
   await expect(page.getByText("Recorded demo", { exact: true })).toBeVisible();
+  await expect(page).toHaveTitle("BankIntel AI");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image).toBeTruthy();
+  const preview = await page.request.get(new URL(image!, page.url()).pathname);
+  expect(preview.ok()).toBe(true);
+  expect(preview.headers()["content-type"]).toContain("image/png");
+  const icon = await page.locator('link[rel="icon"]').first().getAttribute("href");
+  expect(icon).toBeTruthy();
+  expect((await page.request.get(new URL(icon!, page.url()).pathname)).ok()).toBe(true);
+  await page.goto("/financial-risk");
+  await expect(page).toHaveTitle("Financial Risk | BankIntel AI");
 });

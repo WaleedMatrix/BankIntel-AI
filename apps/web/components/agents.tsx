@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, FileCheck2, Network, Play, RotateCcw, ShieldCheck, Workflow as WorkflowIcon } from "lucide-react";
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { itemLink, workflowNames } from "@/lib/catalog";

@@ -5,6 +5,7 @@ import { Compliance } from "@/components/compliance";
 import { Copilot } from "@/components/copilot";
 import { Documents } from "@/components/documents";
 import { Finances } from "@/components/finances";
+import { sections } from "@/lib/catalog";
 import Loading from "../loading";
 
 const screens = {
@@ -17,6 +18,12 @@ const screens = {
 
 export function generateStaticParams() {
   return Object.keys(screens).map((section) => ({ section }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ section: string }> }) {
+  const { section } = await params;
+  const entry = sections.find(({ id }) => id === section);
+  return entry ? { title: entry.label } : {};
 }
 
 export default async function Section({ params }: { params: Promise<{ section: string }> }) {

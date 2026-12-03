@@ -4,10 +4,11 @@ import {
   ArrowDown, ArrowUp, ChevronRight, ChevronsLeft, ChevronsRight, Command, Database,
   FileText, Menu, Moon, Play, Search, Sun, UsersRound,
 } from "lucide-react";
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { itemLink, sections, workflowNames } from "@/lib/catalog";
+import { staticHref, staticNavigation } from "@/lib/navigation";
 import { useWorkspace } from "@/components/workspace";
 import { Dialog, Empty } from "./ui";
 
@@ -51,7 +52,11 @@ function CommandPalette({ open, close }: { open: boolean; close: () => void }) {
     .filter((item) => `${item.label} ${item.note}`.toLowerCase().includes(terms)) : [action, ...navigation, ...workflows];
 
   function dismiss() { setQuery(""); setCursor(0); close(); }
-  function go(href: string) { dismiss(); router.push(href); }
+  function go(href: string) {
+    dismiss();
+    if (staticNavigation) window.location.assign(staticHref(href));
+    else router.push(href);
+  }
 
   return <Dialog open={open} close={dismiss} title="Search workspace">
     <label className="search-box command-input"><Search size={19} />
@@ -81,7 +86,7 @@ function CommandPalette({ open, close }: { open: boolean; close: () => void }) {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { live, identity, signOut } = useWorkspace();
-  const path = usePathname();
+  const path = usePathname().replace(/\/$/, "") || "/";
   const current = sections.find((item) => item.href === path) ?? sections[0];
   const [collapsed, setCollapsed] = useState(false);
   const [menu, setMenu] = useState(false);

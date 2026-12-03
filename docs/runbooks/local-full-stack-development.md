@@ -4,6 +4,17 @@
 
 Use Python 3.11 with the repository's pinned development requirements, Node.js with the locked frontend dependencies, Docker with PostgreSQL 17 and pgvector, and an existing verified Qwen bundle. The grounded model is optional for the financial and compliance paths. Keep all database credentials, local account passphrases and generated profile JSON private. The recorded workstation has a separate launch path in the [README](../../README.md).
 
+Install the matching Windows or Linux development constraints in a Python 3.11 virtual environment. Use Node.js 22.17.1 for the web build. [Pinned Python setup](local-development.md) · [Secret-free private API template](../../configs/local-live.env.example)
+
+Provision the already selected local Qwen bundle when needed and verify it before starting the API. Provisioning retrieves only the artifacts pinned in the generation registry. Private inference uses the verified local files.
+
+```powershell
+python -m scripts.provision_generation --model qwen --root models/task306
+python -m scripts.provision_generation --model qwen --root models/task306 --verify-only
+```
+
+Keep the model and its runtime in the ignored model directory. The registry specifies the model revision, file hashes, runtime archives and applicable platform limits. MCP runs as a child of the local API per workflow, with the server-selected profile and artifacts. [Pinned generation registry](../../configs/generation-models.json)
+
 ## One-command validation
 
 From the checkout, install the frontend lockfile with `npm ci` in `apps/web`. Then run the following from the repository root with the Python environment active.
@@ -48,5 +59,7 @@ $env:BANKINTEL_LIVE_API_PORT = "8000"
 $env:NEXT_TELEMETRY_DISABLED = "1"
 npm run dev -- --hostname 127.0.0.1
 ```
+
+Keep `BANKINTEL_PUBLIC_DEMO` unset for this private build. The static public build intentionally rejects a configured live port.
 
 Open `http://127.0.0.1:3000` and sign in as `analyst` or `reviewer`. Use a separate browser session to inspect the analyst and reviewer experience. Restarting the API invalidates existing sessions and run links. Stop the API and frontend from their launch terminals when the session ends. Stop the disposable database with `docker stop bankintel-live-demo`. [Architecture](../architecture/28-full-stack-integration.md)

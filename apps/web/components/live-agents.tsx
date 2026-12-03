@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { itemLink, workflowNames } from "@/lib/catalog";
 import { api, citationsOf, launch, type LiveRun } from "@/lib/live";

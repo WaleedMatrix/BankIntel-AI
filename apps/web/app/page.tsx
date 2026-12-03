@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, ChartNoAxesCombined, FileCheck2, Files, Network, Plus, Scale, ShieldCheck } from "lucide-react";
 import { FinancialChart } from "@/components/financial-chart";
 import { Badge, Heading, Panel } from "@/components/ui";

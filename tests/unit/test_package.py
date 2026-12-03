@@ -8,4 +8,4 @@ def test_package_import_and_installed_metadata() -> None:
 
     assert bankintel.__name__ == "bankintel"
     assert metadata["Name"] == "bankintel-ai"
-    assert metadata["Version"] == "0.1.0"
+    assert metadata["Version"] == "1.0.0"

@@ -1,7 +1,7 @@
 "use client";
 
 import { FileCheck2, ShieldAlert } from "lucide-react";
-import Link from "next/link";
+import { WorkspaceLink as Link } from "@/components/workspace-link";
 import { useEffect, useState, type ReactNode } from "react";
 import { itemLink } from "@/lib/catalog";
 import type { Report, SourceDocument } from "@/lib/contracts";

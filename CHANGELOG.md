@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 release candidate
+
+- Add the standalone recorded-only static build with a fail-closed Vercel guard, a branded social preview, per-view titles and a favicon.
+- Package the six analyst views and the private live workflow with scoped evidence, deterministic financial and written-policy analysis, captured MCP traces and exact-draft human review.
+- Document the release gates, private startup, public deployment, demo journey and approval-dependent release steps. [Release notes](docs/release/v1.0.0.md) · [Release evidence](reports/phase-07-release-validation.md)
+
 ## Unreleased - Banking domain foundation
 
 - Added immutable banking records, exact financial quantities, authoritative evidence attribution, and synthetic validation fixtures for future deterministic calculations.

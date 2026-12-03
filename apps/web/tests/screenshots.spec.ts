@@ -10,6 +10,9 @@ test("capture the implemented product views", async ({ page }) => {
   await mkdir(target, { recursive: true });
   async function shot(name: string) {
     await page.evaluate(() => document.fonts.ready);
+    if (["01-overview", "05-financial-risk", "08-dark-theme", "09-mobile"].includes(name)) {
+      await expect(page.locator(".recharts-bar-rectangle").first()).toBeVisible();
+    }
     await page.screenshot({ path: resolve(target, `${name}.png`), animations: "disabled" });
   }
   await page.goto("/");
