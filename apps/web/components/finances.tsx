@@ -85,7 +85,7 @@ export function Finances() {
       <Panel title="Risk indicators" description={`Synthetic ruleset ${customer.rule}`} action={<ShieldCheck size={20} />}>
         <div className="scroll-table" tabIndex={0} aria-label="Financial risk indicators">
           <table className="data-table"><thead><tr><th scope="col">Indicator</th><th scope="col">Result</th><th scope="col">Rule trigger</th><th scope="col">Status</th></tr></thead>
-            <tbody>{customer.indicators.map((item) => <tr key={item.category}><th scope="row">{label(item.category.replaceAll("-", " "))}</th>
+            <tbody>{customer.indicators.map((item, index) => <tr key={`${customer.id}:${item.category}:${item.calculation ?? index}`}><th scope="row">{label(item.category.replaceAll("-", " "))}</th>
               <td>{ratioValue(item.value, item.unit)}</td><td>{item.operator} {ratioValue(item.threshold, item.unit)}</td><td><Badge status={item.status} /></td></tr>)}</tbody>
           </table>
         </div>

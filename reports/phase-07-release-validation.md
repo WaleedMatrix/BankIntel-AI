@@ -1,5 +1,48 @@
 # BankIntel AI v1.0.0 release validation
 
+## Release coverage hotfix
+
+The hosted Windows and Linux unit/API jobs at release candidate `c1d4b01` ran all 491 selected tests successfully and deselected the 71 PostgreSQL cases as intended. Both jobs failed the unchanged 90% branch coverage gate. The five live API modules were exercised by the PostgreSQL suite but had no executions in the database-independent suite. They accounted for 451 statements and 102 branch opportunities. The exact local Windows workflow command reproduced the gate failure at 85.26%. The hosted Linux result was 85.13%. The other six jobs passed, including PostgreSQL and both offline model jobs. [Hosted run 47199744265](https://github.com/WaleedMatrix/BankIntel-AI/actions/runs/47199744265)
+
+The hotfix adds database-independent tests for the actual FastAPI application, session authority, trusted review, workflow queue, workspace lifecycle, banking views and document scope. The tests use generated credentials, existing synthetic banking fixtures, an ASGI client and controlled repository or workflow-service boundaries. The review scenario exercises the real workflow and banking handlers over MCP's in-process transport. The required PostgreSQL suite continues to exercise the MCP subprocess under the original pytest capture configuration. No model assets, PostgreSQL service or network access is needed for the new tests. Additional runtime tests cover offline process flags, response and token bounds, retry behavior, safe errors and child cleanup using controlled HTTP responses and child-process doubles.
+
+### Hotfix test results
+
+| Check | Before | After |
+| --- | --- | --- |
+| Windows unit/API | 85.26%, 491 passed and 71 deselected | 91.26%, 516 passed and 71 deselected |
+| Linux unit/API | 85.13%, 491 passed and 71 deselected on hosted CI | 91.14%, 516 passed and 71 deselected in a network-disabled local Linux container |
+| Full suite with disposable PostgreSQL | 92.08%, 562 passed | 93.07%, 587 passed, including all 71 PostgreSQL cases, and zero skips |
+
+Combined statement and branch-opportunity coverage for the five affected modules was identical in the final Windows and Linux unit/API runs.
+
+| Module | Before | After |
+| --- | --- | --- |
+| live_auth.py | 0% | 100.00% |
+| live_routes.py | 0% | 97.28% |
+| live_runs.py | 0% | 98.98% |
+| live_views.py | 0% | 87.34% |
+| live_workspace.py | 0% | 88.12% |
+
+The 25 new cases are in `test_live_api.py` (7), `test_live_runs.py` (5), and `test_generation_runtime.py` (13). An early test revision timed out while starting the MCP child under concurrent validation. The final revision uses in-process transport for this unit scenario. Application code, test selection rules, branch coverage, and coverage thresholds are unchanged.
+
+The exact unit/API command was used for the local Windows reproduction and for both final local platform runs. Linux used Python 3.11 with the workflow's pinned Linux development dependencies. The full suite used the existing disposable PostgreSQL fixture and offline Tesseract, with the CI capture mode and XML outputs directed to a scratch folder.
+
+```text
+python -m pytest -m "not database" --cov=bankintel --cov-config=.coveragerc-unit --cov-fail-under=90 --cov-report=term-missing --cov-report=xml:coverage.xml --junitxml=junit.xml
+python -m pytest --database --require-database -rs --cov=bankintel --cov-fail-under=90 --cov-report=term-missing --cov-report=xml:<scratch-coverage.xml> --junitxml=<scratch-junit.xml> --capture=tee-sys
+python -m pip check
+python -m ruff check .
+python -m ruff format --check .
+python -m mypy src migrations scripts
+```
+
+All three final reports recorded zero failures, errors or skips. The MCP and live workspace integrations passed with the original capture mode. pip check, Ruff lint and format, mypy and Git whitespace checks passed. The development PostgreSQL volume was preserved.
+
+The hotfix is uncommitted. Its hosted CI result remains pending. Release promotion still requires the integrated commit's successful hosted workflow.
+
+Results below this section describe the original Task 701 validation. The historical 92.08% result was from the required full suite.
+
 **Recommendation:** Prepare the portfolio release for owner review. Public promotion depends on the final integrated Git SHA passing hosted CI and verification of an authorized Vercel deployment. The verified operating boundary is a static, recorded public artifact and a separate private live workstation.
 
 ## Release evidence

@@ -42,13 +42,23 @@ test("filter the catalog and withhold the inventory source preview", async ({ pa
 });
 
 test("select records, inspect calculation operands and open reports", async ({ page }) => {
+  const duplicateKeys: string[] = [];
+  page.on("console", (entry) => {
+    if (entry.text().includes("two children with the same key")) duplicateKeys.push(entry.text());
+  });
   await page.goto("/financial-risk");
   const customer = page.getByRole("combobox", { name: "Fictional customer" });
+  const profitability = page.getByLabel("Financial risk indicators").getByRole("row", { name: /Profitability/i });
   await expect(customer).toHaveValue("customer-01");
+  await expect(profitability).toHaveCount(4);
+  await expect(profitability.getByRole("cell", { name: "< 5%", exact: true })).toHaveCount(2);
   await page.getByRole("button", { name: /Current ratio/ }).click();
   await expect(page.getByRole("dialog").getByText("Attributed statement inputs")).toBeVisible();
   await page.keyboard.press("Escape");
   await customer.selectOption("customer-02");
+  await expect(profitability).toHaveCount(4);
+  await expect(profitability.getByRole("cell", { name: "< 5%", exact: true })).toHaveCount(2);
+  expect(duplicateKeys).toEqual([]);
   await page.getByText("View exact chart values").click();
   await expect(page.getByLabel("Exact chart values").getByRole("table")).toBeVisible();
   await page.goto("/compliance");
