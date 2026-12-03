@@ -60,6 +60,19 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 404 adds internal written-policy comparisons, synthetic financial risk indicators, and immutable analyst reports. [Banking intelligence services](docs/architecture/24-banking-intelligence-services.md) · [Phase 4 validation](reports/phase-04-banking-intelligence-validation.md)
 - Task 501 exposes eight read-only banking tools to a trusted local MCP client over stdio. [Local launch](docs/runbooks/mcp-local-development.md) · [MCP architecture](docs/architecture/25-mcp-server.md) · [Integration validation](reports/mcp-integration-validation.md)
 - Task 502 coordinates the MCP tools through bounded LangGraph workflows with explicit human review. [Workflow architecture](docs/architecture/26-multi-agent-orchestration.md) · [Local demonstrations](docs/runbooks/agent-workflow-development.md)
+- Task 601 adds six local analyst views for recorded, governed synthetic analysis. [Frontend architecture](docs/architecture/27-enterprise-frontend.md) · [Browser validation and screenshots](reports/frontend-validation.md)
+
+### Launch the recorded workstation
+
+Use Node.js 20.9 or newer and open `http://127.0.0.1:3000` after starting the app.
+
+```bash
+cd apps/web
+npm ci
+npm run dev -- --hostname 127.0.0.1
+```
+
+Start Analysis opens the recorded Copilot. Agent Operations contains the MCP trace and demo review checkpoint. The frontend uses packaged demonstration data, so this launch requires only Node.js and the frontend dependencies.
 
 The [seven-phase portfolio roadmap](docs/roadmap.md) places tool integration and bounded orchestration in Phase 5, assurance and observability in Phase 6, and the analyst interface and portfolio release in Phase 7.
 - [Foundation validation report](reports/phase-01-foundation-validation.md) and [changelog](CHANGELOG.md)
