@@ -9,13 +9,13 @@ from uuid import UUID
 
 import pytest
 
+from bankintel.api.live_views import report_summary
 from bankintel.orchestration.contracts import (
     ReviewSubmission,
     RunSummary,
     WorkflowRequest,
 )
 from bankintel.orchestration.service import TrustedPrincipal, WorkflowService
-from scripts.export_frontend_demo import report_summary
 
 
 def record(destination: Path, pytest_args: list[str]) -> int:

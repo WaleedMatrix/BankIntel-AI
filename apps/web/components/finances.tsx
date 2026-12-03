@@ -4,7 +4,7 @@ import { ChartNoAxesCombined, ListFilter, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { formatAmount } from "@/lib/catalog";
 import type { Ratio } from "@/lib/contracts";
-import { demo } from "@/lib/provider";
+import { useWorkspace } from "@/components/workspace";
 import { Details, ReportButton, ReviewNotice } from "./evidence";
 import { FinancialChart } from "./financial-chart";
 import { useSelection } from "./selection";
@@ -40,6 +40,7 @@ function RatioDetails({ ratio }: { ratio: Ratio }) {
 }
 
 export function Finances() {
+  const { data: demo } = useWorkspace();
   const [selected, select] = useSelection("customer-01");
   const [search, setSearch] = useState("");
   const [ratio, setRatio] = useState<Ratio | null>(null);

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { itemLink, sections, workflowNames } from "@/lib/catalog";
-import { demo } from "@/lib/provider";
+import { useWorkspace } from "@/components/workspace";
 import { Dialog, Empty } from "./ui";
 
 function Brand() {
@@ -32,6 +32,7 @@ function Navigation({ path, close }: { path: string; close?: () => void }) {
 }
 
 function CommandPalette({ open, close }: { open: boolean; close: () => void }) {
+  const { data: demo } = useWorkspace();
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
   const search = useRef<HTMLInputElement>(null);
@@ -79,6 +80,7 @@ function CommandPalette({ open, close }: { open: boolean; close: () => void }) {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
+  const { live, identity, signOut } = useWorkspace();
   const path = usePathname();
   const current = sections.find((item) => item.href === path) ?? sections[0];
   const [collapsed, setCollapsed] = useState(false);
@@ -113,7 +115,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
       <Navigation path={path} />
       <div className="sidebar-footer">
-        <div className="sidebar-status"><span className="status-led" /><div><strong>Recorded workspace</strong><small>Synthetic fixture data</small></div></div>
+        <div className="sidebar-status"><span className="status-led" /><div><strong>{live ? "Live workspace" : "Recorded workspace"}</strong><small>{identity?.username ?? "Synthetic fixture data"}</small></div></div>
       </div>
     </aside>
     <div className="workspace">
@@ -127,7 +129,8 @@ export function Shell({ children }: { children: ReactNode }) {
             </button>
             <kbd aria-hidden="true"><Command size={11} /> K</kbd>
           </div>
-          <span className="top-mode"><span className="status-led" /><span className="desktop-only">Recorded demo</span><span className="mobile-only">Demo</span></span>
+          <span className="top-mode"><span className="status-led" /><span className="desktop-only">{live ? "Live ? Synthetic" : "Recorded demo"}</span><span className="mobile-only">{live ? "Live" : "Demo"}</span></span>
+          {live && <button className="button" onClick={() => void signOut()}>Sign out</button>}
           <button className="icon-button theme-toggle" aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={toggleTheme}>
             {theme === "dark" ? <Sun size={19} /> : <Moon size={18} />}
           </button>

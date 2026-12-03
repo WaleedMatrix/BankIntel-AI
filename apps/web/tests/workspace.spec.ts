@@ -115,3 +115,10 @@ test("mobile navigation and persistent theme", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
 });
+
+test("recorded host keeps the live API unavailable", async ({ page }) => {
+  const response = await page.request.get("/api/v1/live/workspace");
+  expect(response.status()).toBe(404);
+  await page.goto("/");
+  await expect(page.getByText("Recorded demo", { exact: true })).toBeVisible();
+});

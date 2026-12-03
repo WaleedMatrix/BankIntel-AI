@@ -15,7 +15,7 @@ export type Citation = { document: string; page: number; value: string; quote: s
 export type DemoData = { schema: number; customers: Customer[]; scenarios: Scenario[]; documents: SourceDocument[]; workflows: Workflow[]; citation: Citation | null; toolCount: number };
 export type Mode = "grounded" | "research" | "financial" | "compliance" | "integrated";
 export type CopilotResult =
-  | { kind: "citation"; citation: Citation; workflow?: Workflow }
+  | { kind: "citation"; citation: Citation; additional?: Citation[]; workflow?: Workflow }
   | { kind: "financial"; customer: Customer }
   | { kind: "compliance"; scenario: Scenario }
   | { kind: "integrated"; workflow: Workflow }

@@ -1,26 +1,28 @@
+"use client";
+
 import Link from "next/link";
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, ChartNoAxesCombined, FileCheck2, Files, Network, Plus, Scale, ShieldCheck } from "lucide-react";
 import { FinancialChart } from "@/components/financial-chart";
 import { Badge, Heading, Panel } from "@/components/ui";
 import { itemLink, workflowNames } from "@/lib/catalog";
-import { demo } from "@/lib/provider";
-
-const metrics = [
-  { name: "Evidence sources", value: demo.documents.length, hint: `${demo.documents.filter((item) => item.eligibility === "eligible").length} available for inspection`, icon: Files, href: "/documents" },
-  { name: "Policy comparisons", value: demo.scenarios.length, hint: "Governed synthetic scenarios", icon: Scale, href: "/compliance" },
-  { name: "Customer records", value: demo.customers.length, hint: "Fictional financial profiles", icon: ChartNoAxesCombined, href: "/financial-risk" },
-  { name: "Workflow recordings", value: demo.workflows.length, hint: `${demo.toolCount} registered banking tools`, icon: Network, href: "/agents" },
-];
+import { useWorkspace } from "@/components/workspace";
 
 export default function Overview() {
-  const customer = demo.customers.find((item) => item.id === "customer-01");
-  const integrated = demo.workflows.find((item) => item.kind === "integrated");
+  const { data: demo, live } = useWorkspace();
+  const metrics = [
+    { name: "Evidence sources", value: demo.documents.length, hint: `${demo.documents.filter((item) => item.eligibility === "eligible").length} available for inspection`, icon: Files, href: "/documents" },
+    { name: "Policy comparisons", value: demo.scenarios.length, hint: "Governed synthetic scenarios", icon: Scale, href: "/compliance" },
+    { name: "Customer records", value: demo.customers.length, hint: "Fictional financial profiles", icon: ChartNoAxesCombined, href: "/financial-risk" },
+    { name: live ? "Live workflows" : "Workflow recordings", value: demo.workflows.length, hint: `${demo.toolCount} registered banking tools`, icon: Network, href: "/agents" },
+  ];
+  const customer = demo.customers.find((item) => item.id === "customer-01") ?? demo.customers[0];
+  const integrated = demo.workflows.find((item) => item.kind === "integrated" && (!live || item.stage === "review_required"));
   return <>
     <Heading title="Intelligence overview" description="Monitor evidence, analytical findings and review checkpoints."
       actions={<><Link className="button" href="/copilot">Explore Copilot</Link>
         <Link className="button primary" href="/copilot?start=1"><Plus size={16} />Start Analysis</Link></>} />
     <div className="stack">
-      <div className="metrics" aria-label="Recorded workspace totals">
+      <div className="metrics" aria-label="Workspace totals">
         {metrics.map(({ name, value, hint, icon: Icon, href }) =>
           <Link className="metric overview-metric" key={name} href={href}>
             <span className="row-between"><span className="marker"><Icon size={17} /></span><ArrowUpRight size={14} /></span>
@@ -35,7 +37,7 @@ export default function Overview() {
         <div className="stack">
           {integrated && <section className="panel review-feature stack">
             <span className="row-between"><span className="marker"><FileCheck2 size={19} /></span><Badge status="review_required" /></span>
-            <div><h2>Human review checkpoint</h2><p className="mt-1">Inspect the recorded integrated report, tool results and draft fingerprint before trying the review controls.</p></div>
+            <div><h2>Human review checkpoint</h2><p className="mt-1">Inspect the integrated report, tool results and draft fingerprint before opening review.</p></div>
             <Link className="button justify-self-start" href={`${itemLink("/agents", integrated.id)}&review=1`}>Inspect draft <ArrowRight size={15} /></Link>
           </section>}
           <Panel title="Policy findings" action={<Link className="text-link" href="/compliance">View comparisons</Link>}>

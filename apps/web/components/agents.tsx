@@ -6,15 +6,16 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { itemLink, workflowNames } from "@/lib/catalog";
 import type { Workflow, WorkflowStep } from "@/lib/contracts";
-import { demo } from "@/lib/provider";
+import { useWorkspace } from "@/components/workspace";
 import { Details, ReportContents, ReviewNotice } from "./evidence";
 import { Badge, Dialog, Empty, Heading, Panel, label } from "./ui";
+import { LiveAgents } from "./live-agents";
 
 function duration(value: number) {
   return value >= 1000 ? `${(value / 1000).toFixed(2)} s` : `${Math.round(value)} ms`;
 }
 
-function Event({ item }: { item: WorkflowStep }) {
+export function Event({ item }: { item: WorkflowStep }) {
   return <details className="trace-step">
     <summary>
       <span className="trace-summary"><span><strong>{item.tool ?? label(item.action)}</strong> <small className="muted">· {label(item.agent)} · Step {item.step}</small></span>
@@ -28,7 +29,8 @@ function Event({ item }: { item: WorkflowStep }) {
   </details>;
 }
 
-function Products({ workflow }: { workflow: Workflow }) {
+export function Products({ workflow }: { workflow: Workflow }) {
+  const { data: demo } = useWorkspace();
   return <div className="actions">
     {workflow.customer && <Link className="button" href={itemLink("/financial-risk", workflow.customer)}>Financial profile <ArrowRight size={14} /></Link>}
     {workflow.scenario && <Link className="button" href={itemLink("/compliance", workflow.scenario)}>Policy comparison <ArrowRight size={14} /></Link>}
@@ -38,12 +40,15 @@ function Products({ workflow }: { workflow: Workflow }) {
 }
 
 export function Agents() {
+  const { data: demo, live } = useWorkspace();
   const params = useSearchParams();
   const item = demo.workflows.find((entry) => entry.id === params.get("item")) ?? demo.workflows.find((entry) => entry.kind === "integrated");
+  if (live) return <LiveAgents selected={item?.id ?? params.get("item")} />;
   return <AgentRecording key={`${item?.id}-${params.get("review")}`} item={item} openReview={params.get("review") === "1"} />;
 }
 
 function AgentRecording({ item, openReview }: { item?: Workflow; openReview: boolean }) {
+  const { data: demo } = useWorkspace();
   const [review, setReview] = useState(openReview);
   const [decisions, setDecisions] = useState<Record<string, "approved" | "rejected">>({});
   const [cursor, setCursor] = useState<number | null>(null);

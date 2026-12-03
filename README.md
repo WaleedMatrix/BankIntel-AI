@@ -61,6 +61,7 @@ Version 0.1.0 is a Phase 1 engineering foundation for portfolio use. The impleme
 - Task 501 exposes eight read-only banking tools to a trusted local MCP client over stdio. [Local launch](docs/runbooks/mcp-local-development.md) · [MCP architecture](docs/architecture/25-mcp-server.md) · [Integration validation](reports/mcp-integration-validation.md)
 - Task 502 coordinates the MCP tools through bounded LangGraph workflows with explicit human review. [Workflow architecture](docs/architecture/26-multi-agent-orchestration.md) · [Local demonstrations](docs/runbooks/agent-workflow-development.md)
 - Task 601 adds six local analyst views for recorded, governed synthetic analysis. [Frontend architecture](docs/architecture/27-enterprise-frontend.md) · [Browser validation and screenshots](reports/frontend-validation.md)
+- Task 602 connects those views to scoped live evidence, calculations, MCP workflows and authorized review. [Local launch](docs/runbooks/local-full-stack-development.md) · [Full-stack validation](reports/full-stack-integration-validation.md)
 
 ### Launch the recorded workstation
 

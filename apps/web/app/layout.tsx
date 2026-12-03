@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { WorkspaceProvider } from "@/components/workspace";
 import { Shell } from "@/components/shell";
 import "./globals.css";
 
@@ -15,7 +16,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <head><script dangerouslySetInnerHTML={{ __html: initialTheme }} /></head>
-      <body><Shell>{children}</Shell></body>
+      <body><WorkspaceProvider live={Boolean(process.env.BANKINTEL_LIVE_API_PORT)}><Shell>{children}</Shell></WorkspaceProvider></body>
     </html>
   );
 }

@@ -2,7 +2,7 @@
 
 import { ArrowRight, Scale, ShieldCheck } from "lucide-react";
 import type { Terms } from "@/lib/contracts";
-import { demo } from "@/lib/provider";
+import { useWorkspace } from "@/components/workspace";
 import { Details, ReportButton, ReviewNotice } from "./evidence";
 import { useSelection } from "./selection";
 import { Badge, Empty, Heading, Panel, label } from "./ui";
@@ -27,6 +27,7 @@ function Requirement({ title, terms }: { title: string; terms: Terms | null }) {
 }
 
 export function Compliance() {
+  const { data: demo } = useWorkspace();
   const [selected, select] = useSelection("compliance-02");
   const scenario = demo.scenarios.find((item) => item.id === selected) ?? demo.scenarios[0];
   const counts = [

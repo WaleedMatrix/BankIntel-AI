@@ -3,7 +3,7 @@
 import { FileText, Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { demo } from "@/lib/provider";
+import { useWorkspace } from "@/components/workspace";
 import { Details, Evidence } from "./evidence";
 import { Badge, Dialog, Empty, Heading, Panel } from "./ui";
 
@@ -13,6 +13,7 @@ export function Documents() {
 }
 
 function Catalog({ initial }: { initial: string | null }) {
+  const { data: demo, live } = useWorkspace();
   const [selected, select] = useState(initial);
   const [query, setQuery] = useState("");
   const [access, setAccess] = useState("");
@@ -29,7 +30,7 @@ function Catalog({ initial }: { initial: string | null }) {
   return <>
     <Heading title="Document intelligence" description="Inspect evidence eligibility, physical pages and source provenance." />
     <div className="stack">
-      <Panel title="Evidence catalog" description={`${demo.documents.length} recorded sources`}>
+      <Panel title="Evidence catalog" description={`${demo.documents.length} ${live ? "scoped" : "recorded"} sources`}>
         <div className="fields mb-4">
           <label className="search-box grow"><Search size={17} /><input aria-label="Search documents" placeholder="Search titles, origins or types" value={query}
             onChange={(event) => setQuery(event.target.value)} /></label>
@@ -63,7 +64,7 @@ function Catalog({ initial }: { initial: string | null }) {
         </div> : <Empty title="No matching sources" description="Change the search term or reset the catalog filters."
           action={<button className="button mt-2" onClick={() => { setQuery(""); setAccess(""); setStatus(""); setKind(""); setProcessing(""); }}>Reset filters</button>} />}
       </Panel>
-      <Panel title="Evidence access" description="Recorded catalog policy">
+      <Panel title="Evidence access" description={live ? "Live catalog policy" : "Recorded catalog policy"}>
         <Details items={[["Synthetic previews", "Available for eligible fixture evidence."], ["Public inventory", "Source metadata only. Document bytes and evidence excerpts are excluded."]]} />
       </Panel>
     </div>

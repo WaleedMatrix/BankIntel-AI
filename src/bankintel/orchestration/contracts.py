@@ -104,6 +104,10 @@ class ReviewChallenge(Contract):
 
 class ReviewSubmission(ReviewChallenge):
     decision: Literal["approve", "reject"]
+    reason: (
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=240)]
+        | None
+    ) = None
 
 
 class ReviewReceipt(ReviewSubmission):
