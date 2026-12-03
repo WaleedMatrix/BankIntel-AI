@@ -1,3 +1,4 @@
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 # BankIntel AI
 
 **An evidence-backed banking intelligence workstation for exploring documents, deterministic financial analysis, and human-reviewed AI workflows.**
